@@ -3,6 +3,8 @@ from __future__ import annotations
 import pytest
 import species
 
+from bigbang import library
+
 
 def test_report(capsys: pytest.CaptureFixture[str]) -> None:
     assert species.main(["creatures", "--tick", "900"]) == 0
@@ -22,6 +24,12 @@ def test_alone_shows_what_becomes_of_a_creature(capsys: pytest.CaptureFixture[st
     assert lines[5].startswith("1050   33")
     assert "1 blinker mother" in lines[-1] and "blinker;" in lines[-1]
     assert "jellyfish" not in "".join(lines)
+
+
+def test_rule_string_with_another_start(capsys: pytest.CaptureFixture[str]) -> None:
+    rule = library.find("creatures", library.load_all()).rule.encode()
+    assert species.main([rule, "--start", "invbang", "--tick", "900"]) == 0
+    assert "walker mother" in capsys.readouterr().out
 
 
 def test_alone_until_nothing_is_left(capsys: pytest.CaptureFixture[str]) -> None:

@@ -121,10 +121,32 @@ The two liveliest, to be judged by Dani (start inv bang):
 
 So what `creatures` also has, and these do not show: **a story**. It starts wild, mothers appear and die out, and it calms down.
 
+### Measured: does evolution have a chance? (2026-12-26)
+
+Evolution needs small steps: a mutant of a good world has to be good often enough. Flipped entries of the `creatures` rule at random (inv bang, size 128, ticks 300 and 600, stopped after 70 seconds). "Crowded" means more than 5 % alive, `creatures` has 1 to 2 %.
+
+| Entries flipped | Tried | Mothers | No mothers, 2 species or more | Crowded | Less or nothing |
+|---|---|---|---|---|---|
+| 1 | 191 | **77 %** | 17 % | 6 % | 1 % |
+| 2 | 46 | 57 % | 35 % | 9 % | 0 % |
+| 4 | 54 | 61 % | 30 % | 9 % | 0 % |
+| 8 | 43 | 37 % | 30 % | 30 % | 2 % |
+| 16 | 52 | 12 % | 40 % | 46 % | 2 % |
+| 32 | 52 | 2 % | 15 % | 81 % | 2 % |
+| random rules, for comparison | 8329 | 0.04 % | | | |
+
+* **Evolution has a chance.** With up to 8 flipped entries, at least every third mutant still has mothers, about 1000 times more than random rules. The good worlds form a region, not a single lucky point.
+* No mutant showed the same world as before, so every flipped entry matters here.
+* **1 to 8 flips per generation** look like good steps.
+* **New things appear:** a mutant with 16 flips has a mother that walks to the left (3 cells in 17 ticks) and drops a falling child each time, checked alone over 240 ticks. It is the scene `walking-mother`. None of the mothers found in `creatures` walks.
+
+Limits: the few percent are based on about 50 mutants per row, so 57 % and 61 % are the same. The time limit favors worlds that are quick to analyze.
+
 ## Ideas and open questions
 
 * **Species:** give patterns that appear again and again an identity. A creature changes its shape while it moves, so a species is a cycle of shapes with a period and a displacement, not a single shape. Done, see above.
 * **Metric from trails:** how many things move, and how differently? Probably says more than density.
+* **Metric from change over time** (Dani and Claude, 2026-12-26): a world that always looks the same when we fast forward is probably not interesting. Compare early and late: which species are there, how many, how many mothers, how many cells? `creatures` thins out from 1338 cells at tick 250 to 360 at 1000, "Clouds" stays the same forever. Third metric next to mothers and room.
 * **Metric from encounters:** count how often patterns meet and species change. Next candidate after species and velocities.
 * **Reproduction:** in `creatures`, a walker and a blinker can produce a faller (see [concept.md](concept.md)). The encounters of the four main species are measured there. There are also mothers, which leave a walker or a blinker behind at regular intervals. Open: does any species reliably make more of itself?
 * **Mothers as a metric:** `pls species` recognizes them since 2026-12-26: a pattern whose own shape appears again in its future, with something added in each of the next 6 periods and all the rest unchanged. (With only 2 periods, patterns dragging something along passed as "faller mother".) A strict filter, but not enough alone, see the measurement above.

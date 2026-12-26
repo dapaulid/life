@@ -1,0 +1,201 @@
+// Checks the real player in an invisible Chrome or Edge.
+//
+// pls player             does it still simulate as recorded in tests/data/player.json,
+//                        and does it explain rules that are wrong?
+// pls player --record    record again, only after changing the simulation on purpose
+//
+// In JavaScript and not in Python, because Node speaks to the browser (DevTools
+// protocol over a WebSocket) without any package.
+
+import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const RECORDING = path.join(ROOT, "tests", "data", "player.json");
+const PLAYER = pathToFileURL(path.join(ROOT, "web", "player", "index.html")).href;
+const PROFILE = path.join(ROOT, "build", "player-profile");
+const BROWSERS = [
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+];
+const POLL_MS = 100;
+const PATIENCE_MS = 20000;
+
+// --- What is checked ----------------------------------------------------------
+
+async function main() {
+    const recorded = JSON.parse(fs.readFileSync(RECORDING, "utf-8"));
+    const browser = await openBrowser();
+    const problems = [];
+    try {
+        await browser.open(PLAYER);
+        const played = [];
+        for (const world of recorded) {
+            played.push(await play(browser, world));
+        }
+        if (process.argv.includes("--record")) {
+            fs.writeFileSync(RECORDING, JSON.stringify(played, null, 2) + "\n");
+            console.log(`recorded ${played.length} worlds in ${RECORDING}`);
+        } else {
+            played.forEach((world, i) => {
+                const isSame = JSON.stringify(world) === JSON.stringify(recorded[i]);
+                report(problems, isSame, `${world.name} ${world.size} ${world.start}, tick ${world.tick}`);
+            });
+        }
+        await checkWrongRules(browser, problems, recorded[0].rule);
+    } catch (error) {
+        problems.push(error.message);
+    } finally {
+        problems.unshift(...browser.exceptions); // these come first, they are often the cause
+        await browser.close();
+    }
+    if (problems.length > 0) {
+        console.error("FAILED:\n" + problems.join("\n"));
+        process.exitCode = 1;
+    }
+}
+
+function report(problems, isGood, what) {
+    console.log(`${isGood ? "ok     " : "WRONG  "}${what}`);
+    if (!isGood) {
+        problems.push(what);
+    }
+}
+
+async function play(browser, { name, size, start, rule, tick }) {
+    const state = await browser.evaluate(`(() => {
+        if (!paused) pause();
+        cbxSize.value = ${size}; cbxInitial.value = "${start}"; edtRule.value = "${rule}";
+        reset();
+        for (let i = 0; i < ${tick}; i++) step(1);
+        const cells = Array.from(getCurrentState());
+        return {
+            tick: world.tick,
+            cells: cells.map(x => (x >>> 24) & 31).join(""),
+            labels: cells.map(x => x >>> 29).join(""),
+        };
+    })()`);
+    const alive = [...state.cells].filter(cell => cell === "1").length;
+    const sha256 = text => createHash("sha256").update(text).digest("hex");
+    return {
+        name, size, start, rule, tick: state.tick, alive,
+        sha256: sha256(state.cells), labels_sha256: sha256(state.labels),
+    };
+}
+
+async function checkWrongRules(browser, problems, rule) {
+    const enter = text => browser.evaluate(`(() => {
+        edtRule.value = ${JSON.stringify(text)};
+        reset();
+        return { message: edtRule.validationMessage, tick: world.tick };
+    })()`);
+    const before = await browser.evaluate("world.tick");
+    const short = await enter(rule.slice(0, 84));
+    report(problems, short.message.includes("84 characters") && short.tick === before,
+        "a rule that is too short is explained, and the world goes on");
+    report(problems, (await enter(rule.slice(0, 85) + "é")).message.includes("'é'"),
+        "a wrong character is explained");
+    const good = await enter(`  ${rule} `);
+    report(problems, good.message === "" && good.tick === 0, "spaces around a rule do not matter");
+
+    await browser.open(`${PLAYER}?rule=${rule.slice(0, 84)}`);
+    const opened = await browser.evaluate(
+        "({ message: edtRule.validationMessage, hasWorld: world.rule !== null })");
+    report(problems, opened.message.includes("84 characters") && opened.hasWorld,
+        "a link with a broken rule still opens the player");
+}
+
+// --- The browser --------------------------------------------------------------
+
+async function openBrowser() {
+    const program = BROWSERS.find(file => fs.existsSync(file));
+    if (!program) {
+        throw Error(`no Chrome or Edge found in any of:\n${BROWSERS.join("\n")}`);
+    }
+    const portFile = path.join(PROFILE, "DevToolsActivePort"); // written by the browser
+    fs.rmSync(portFile, { force: true });
+    const child = spawn(program, [
+        "--headless=new", "--no-first-run", "--remote-debugging-port=0",
+        `--user-data-dir=${PROFILE}`, "--enable-unsafe-swiftshader", "about:blank",
+    ], { stdio: "ignore" });
+    try {
+        const port = await waitFor(() =>
+            fs.existsSync(portFile) && fs.readFileSync(portFile, "utf-8").split("\n")[0]);
+        const page = await waitFor(async () => {
+            const pages = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+            return pages.find(page => page.type === "page");
+        });
+        return await connect(child, page.webSocketDebuggerUrl);
+    } catch (error) {
+        child.kill();
+        throw error;
+    }
+}
+
+async function connect(child, url) {
+    const socket = new WebSocket(url);
+    await new Promise((resolve, reject) => {
+        socket.onopen = resolve;
+        socket.onerror = () => reject(Error("no connection to the browser"));
+    });
+    const waiting = new Map();
+    const exceptions = [];
+    let lastId = 0;
+    socket.onmessage = event => {
+        const message = JSON.parse(event.data);
+        if (message.id) {
+            waiting.get(message.id)(message);
+            waiting.delete(message.id);
+        } else if (message.method === "Runtime.exceptionThrown") {
+            const details = message.params.exceptionDetails;
+            exceptions.push(details.exception?.description ?? details.text);
+        }
+    };
+    const send = (method, params = {}) => new Promise(resolve => {
+        waiting.set(++lastId, resolve);
+        socket.send(JSON.stringify({ id: lastId, method, params }));
+    });
+    const evaluate = async expression => {
+        const { result } = await send("Runtime.evaluate", { expression, returnByValue: true });
+        if (result.exceptionDetails) {
+            throw Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
+        }
+        return result.result.value;
+    };
+    await send("Runtime.enable");
+    await send("Page.enable");
+    return {
+        exceptions,
+        evaluate,
+        async open(address) {
+            await send("Page.navigate", { url: address });
+            const isReady = `location.href.startsWith("${PLAYER}") && document.readyState === "complete"`;
+            await waitFor(() => evaluate(isReady));
+        },
+        async close() {
+            const closed = new Promise(resolve => child.once("exit", resolve));
+            await send("Browser.close");
+            await closed;
+        },
+    };
+}
+
+async function waitFor(condition) {
+    const end = Date.now() + PATIENCE_MS;
+    while (Date.now() < end) {
+        const result = await condition();
+        if (result) {
+            return result;
+        }
+        await new Promise(resolve => setTimeout(resolve, POLL_MS));
+    }
+    throw Error("the browser does not answer");
+}
+
+await main();

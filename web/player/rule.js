@@ -66,6 +66,11 @@ class Rule {
 
 	static decode(str) {
 		let array = [];
+		// a double click does not select beyond '.' and '-', so parts of rules are common
+		const wrong = [...str].find(c => !(c in B64_IDX));
+		if (wrong != null) {
+			throw Error("This rule contains '" + wrong + "', allowed are letters, digits, '.' and '-'");
+		}
 		// determine number of states
 		let states = null;
 		for (let i = 2; i < 256; i++) {
@@ -73,6 +78,9 @@ class Rule {
 				states = i;
 				break;
 			}
+		}
+		if (states == null) {
+			throw Error("This rule has " + str.length + " characters, it must have " + getRuleSize(2));
 		}
 		if (states == 2) {
 			// easy, needs no BigInt

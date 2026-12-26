@@ -1,0 +1,13 @@
+{
+  "about": "A mutant of creatures (16 entries flipped): a mother walks to the left and drops a falling child every 17 ticks.",
+  "size": 256,
+  "rule": "8Mb3x8gx501qDHgwga0l2i0w2cskgbEe1Ewdipk8wA8n0rgmEB4Awa0hhdGh89F103ggM96125s18R0a0B7wB3",
+  "initial": "invbang",
+  "first_tick": 1200,
+  "ticks": 100,
+  "x": -72,
+  "y": -50,
+  "width": 60,
+  "height": 80,
+  "checksum": "c260b61b"
+}

@@ -229,6 +229,14 @@ let gui;
     gui.edtRule.value = world.config.rule;
 
     reset();
+    if (world.rule == null) {
+        // the link has a broken rule: show another world, and what is wrong with the rule
+        const brokenRule = gui.edtRule.value;
+        gui.edtRule.value = default_config.rule;
+        reset();
+        gui.edtRule.value = brokenRule;
+        readRule();
+    }
     setIntervalAndRun(updateStatus, 100);
     stepTimer.start();
 }
@@ -569,19 +577,38 @@ class History {
     }
 }
 
+// the rule from the input field, or null after telling the user what is wrong with it
+function readRule() {
+    let rule = null;
+    let problem = "";
+    try {
+        rule = Rule.decode(gui.edtRule.value.trim());
+    } catch (e) {
+        problem = e.message;
+    }
+    gui.edtRule.setCustomValidity(problem);
+    gui.edtRule.reportValidity();
+    return rule;
+}
+
 function reset() {
+
+    const newRule = readRule();
+    if (newRule == null) {
+        return; // the current world goes on
+    }
 
     // update world config from GUI
     world.config = {};
     world.config.size = gui.cbxSize.value;
-    world.config.rule = gui.edtRule.value;
+    world.config.rule = gui.edtRule.value.trim();
     world.config.initial = gui.cbxInitial.value;
     setUrlParams(world.config);
 
     // initialize world state from config
     world.width = world.config.size;
     world.height = world.config.size;
-    world.rule = Rule.decode(world.config.rule);
+    world.rule = newRule;
     world.history = new History(1024*1024*100);
     world.tempLastMark = null;
 
@@ -709,15 +736,21 @@ function random() {
 }
 
 function mutate() {
-    const rule = Rule.decode(gui.edtRule.value);
+    const rule = readRule();
+    if (rule == null) {
+        return;
+    }
     rule.mutate();
     gui.edtRule.value = rule.encode();
     reset();
 }
 
 function invert() {
-    const rule = Rule.decode(gui.edtRule.value).inverted();
-    gui.edtRule.value = rule.encode();
+    const rule = readRule();
+    if (rule == null) {
+        return;
+    }
+    gui.edtRule.value = rule.inverted().encode();
     if (gui.cbxInitial.selectedIndex == 0) {
         gui.cbxInitial.selectedIndex = 1;
     } else if (gui.cbxInitial.selectedIndex == 1) {

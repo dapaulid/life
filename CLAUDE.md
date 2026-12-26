@@ -22,14 +22,15 @@ pls species creatures --tick 1500             # which species live there: count,
 pls view mother-meets-walker --colors species # each species in its own color, with a legend
 pls view mother-meets-walker --sheet          # moments of a film in one image, for Claude
 pls view creatures --trail 900                # image of the movement from tick 900 on, in build/view/
-pls species creatures --tick 1050 --alone 114 68  # what becomes of the creature closest to there, alone
+pls species creatures --tick 1050 --alone 114 68  # what becomes of the creature closest to there, alone (a rule string needs --start)
 pls view creatures --tick 900 --at 12 -24     # magnifier: an area as text, tick by tick (--width with --height, --ticks); without --at the busiest one
 pls check                                     # lint, types and tests, before every commit
 pls coverage                                  # tests with coverage, minimum 90 %
+pls player                                    # the real player in an invisible Chrome: same simulation as recorded? Before and after every change to it, not part of pls check
 pls format                                    # format and apply safe lint fixes
 ```
 
-In the terminal of VS Code, `pls view` opens its images in a tab by itself. For Claude it only prints the path.
+In the terminal of VS Code, `pls view` opens its images in a tab by itself. It always prints a link that opens the world in the public player: give Dani this link instead of a rule string. For Claude it only prints the path.
 
 **Look at worlds with `pls view`, not with throwaway scripts**, so that Dani and Claude see the same. If it does not show something you need, extend it. **Before claiming what a creature is or does, check it with `pls species --alone`.**
 
@@ -52,6 +53,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `src/bigbang/scenes.py`, `data/scenes/` | interesting moments, stored as recipe instead of images, with a checksum of what they show |
 | `src/bigbang/area.py`, `views/` | a part of a world; magnifier, trail and film |
 | `tools/view.py` | `pls view` |
+| `tools/player.mjs` | `pls player`, plain Node without packages |
 | `tests/data/player.json` | cells and labels recorded from the real player in Chrome. Must only change when the player's simulation changes on purpose |
 | `src/life.py` | the search of 2020: random rules until one passes a filter, then a live plot. Overwrites `data/rules/last_random.json` |
 | `src/rule.py`, `src/world.py` | rule and world of 2020 |
@@ -71,5 +73,5 @@ Found on 2026-12-26.
 | `src/plot.py` | `set_window_title` no longer exists on the matplotlib canvas | looking it up in matplotlib 3.11 |
 | `src/play.py` | playing a file fails: `isdir` instead of `isfile`, and `args.filename` does not exist | reading |
 | `web/player/main.js` | `default_settings` is never used, so "Fade" is off on the first visit | running it |
-| `tests/data/player.json` | recorded once from the player: if the simulation in the player changes, no test notices. Before working on the player, make a tool of the recording (drives Chrome over the DevTools protocol with plain Node: load `index.html`, set size, start and rule, `reset()`, `step(1)` in a loop, `getCurrentState()`) | reading |
+| `web/player/rule.js` | `mutate()` rounds instead of cutting off: one time in 1024 nothing changes, and entry 0 changes half as often as the others | running it |
 | `web/player/shader/ca2d-frag.glsl.js` | `labelCount` is never initialized, which GLSL does not guarantee to be zero | reading |

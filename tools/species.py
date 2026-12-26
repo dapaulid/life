@@ -22,7 +22,7 @@ from bigbang.library import UnknownWorldError
 from bigbang.names import Name, describe
 from bigbang.rule import RuleError
 from bigbang.species import Fate, Kind, Mother, Observer, Sighting, Species, SpeciesError
-from bigbang.world import World
+from bigbang.world import Start, World
 
 DEFAULT_TICK = 1000
 ALONE_TICKS = 240  # twelve children of a walker mother
@@ -39,18 +39,20 @@ def main(arguments: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("name", help="name of a world, or a rule string")
     parser.add_argument("--tick", type=int, default=DEFAULT_TICK, help="when to look")
+    parser.add_argument("--start", type=Start, choices=list(Start), help="other start")
     parser.add_argument("--alone", type=int, nargs=2, metavar=("X", "Y"), help="only this one")
     parser.add_argument("--ticks", type=int, default=ALONE_TICKS, help="how long to watch it alone")
     options = parser.parse_args(arguments)
     try:
         stored = library.find(options.name, library.load_all())
-        world = World(stored.rule, stored.size, stored.start)
+        start = options.start or stored.start
+        world = World(stored.rule, stored.size, start)
         world.advance(options.tick)
         observer = Observer(stored.rule)
         sightings = observer.observe(world.cells)
     except (UnknownWorldError, RuleError, SpeciesError) as error:
         parser.error(str(error))
-    print(f"{stored.name}, start {stored.start}, size {stored.size}, tick {options.tick}")
+    print(f"{stored.name}, start {start}, size {stored.size}, tick {options.tick}")
     print()
     known = names.load(stored.rule, observer)
     if not options.alone:

@@ -9,6 +9,11 @@ tasks:
     run: uv run python tools/species.py
     output: stream
 
+  player:
+    desc: check the real player in an invisible Chrome or Edge (--record after changing its simulation)
+    run: node tools/player.mjs
+    output: stream
+
   format:
     desc: format the code and apply safe lint fixes
     # formatting first breaks most lines that are too long; once more after the fixes

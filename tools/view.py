@@ -92,6 +92,7 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
 
     area = _chosen_area(options, stored, scene)
     print(f"{stored.name}, start {stored.start}, size {stored.size}")
+    print(stored.player_link)
     if options.trail is not None:
         _show_trail(stored, options.trail, options.ticks or TRAIL_TICKS, area, folders.output)
     elif options.tick is not None:
