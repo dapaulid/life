@@ -4,6 +4,15 @@ life: searching for interesting two-dimensional cellular automata that all start
 
 Started by Dani in September 2020, paused in February 2021, continued by Dani and Claude since December 2026. How the two work together is in Dani's private repo `claude-collaboration` (loaded via `~/.claude/CLAUDE.md`). Everything in this repo is English.
 
+## Sessions
+
+Agreed on 2026-12-27, also as an experiment with long sessions. The session **"projects/life - Main"** is Dani's main contact for this project: design, search, new finds and decisions happen there.
+
+* **The repo is the memory, the session only the thread of the conversation.** Whatever matters goes into `docs/` before the context is compacted, because a summary loses details without anyone noticing.
+* **Compact between two tasks**, after the commit. Claude says when it is a good moment.
+* **Other sessions** get well-defined tasks that need no history (Main writes the assignment), and now and then a fresh look at docs and code. Decisions they need are made in Main.
+* **Time for a fresh main session:** when Claude reopens what was decided, no longer knows what is documented, or mixes up names. Both may say so, and Claude may hand over at any time.
+
 ## Where to read what
 
 | When | File |
