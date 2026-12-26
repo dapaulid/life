@@ -62,4 +62,5 @@ Found on 2026-12-26.
 | `src/plot.py` | `set_window_title` no longer exists on the matplotlib canvas | looking it up in matplotlib 3.11 |
 | `src/play.py` | playing a file fails: `isdir` instead of `isfile`, and `args.filename` does not exist | reading |
 | `web/player/main.js` | `default_settings` is never used, so "Fade" is off on the first visit | running it |
+| `tests/data/player.json` | recorded once from the player: if the simulation in the player changes, no test notices. Before working on the player, make a tool of the recording (drives Chrome over the DevTools protocol with plain Node: load `index.html`, set size, start and rule, `reset()`, `step(1)` in a loop, `getCurrentState()`) | reading |
 | `web/player/shader/ca2d-frag.glsl.js` | `labelCount` is never initialized, which GLSL does not guarantee to be zero | reading |
