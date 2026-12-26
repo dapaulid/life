@@ -24,14 +24,38 @@ This picture is how the player sees it. `src/rule.py` uses the same numbers, but
 
 **Rule string:** the 512 bits in base 64, 86 characters, lowest bits first, with our own alphabet (`0-9a-zA-Z.-`, safe in URLs). The code allows more than two states, but the random generator of the player and its shader effects only support two.
 
-**Inversion:** swapping dead and alive in the rule and in the start gives the same world with swapped colors. The same world can thus be stored in two ways: as `bigbang`, or inverted as `invbang`. Keep this in mind when comparing rules.
+**Inversion:** swapping dead and alive, in the rule and in the start, gives the same world with swapped colors. See the next section.
+
+## Big bang and inv bang
+
+The player knows a second start, "inv bang": one dead cell in a full world. The idea was always to have only one start, and in theory **the big bang is indeed enough**: every inv bang world is the big bang world of the inverted rule, with swapped colors. Checked on 2026-12-26 with 400 random rules over 100 ticks, and with `creatures` in the player at tick 300: not a single cell deviates.
+
+Why inv bang still seemed to give more interesting worlds:
+
+1. **The display treats the two states differently.** Fade and pattern colors only work for living cells. In `creatures`, the full area takes over and the creatures are holes in it. As big bang, the player paints the background green and the creatures stay dark. As inv bang, it is the creatures that get colors and trails. Same world, same tick:
+
+   | Big bang | Inv bang, inverted rule |
+   |---|---|
+   | ![creatures as big bang](images/creatures-player-bigbang.png) | ![creatures as inv bang](images/creatures-player-invbang.png) |
+
+2. **The random generator leaves out a class of worlds** (`rule[0] = 0`, against flickering). What happens to an empty and to a full area depends on two bits only:
+
+   | `rule[0]` | `rule[511]` | Empty area | Full area | Big bang of this class |
+   |---|---|---|---|---|
+   | 0 | 0 | stays empty | becomes empty | generated |
+   | 0 | 1 | stays empty | stays full | generated |
+   | 1 | 1 | becomes full | stays full | **never generated**, only reachable by inv bang or "Mutate" |
+   | 1 | 0 | becomes full | becomes empty | flickers, left out on purpose |
+
+   The third class does not flicker and has interesting worlds: `cool_maze` is one. The filter came on 2020-10-25, inv bang four days later, so this may well be what Dani noticed back then.
+
+In inverted form, however, creatures can turn into holes. Which form we want, and what that means for the search, is in [search.md](search.md).
 
 ## Worlds
 
 * The world is a square that wraps around at the edges. The player needs a power of two as size, the default is 256.
 * Nothing travels faster than one cell per tick. From about tick `size / 2` on, a world can meet itself across the edge, so its later life **depends on its size**. The player colors the patterns at this tick.
 * There is no randomness after the start. **Rule, start, size, tick and coordinates** name a spot exactly.
-* If `rule[0]` is 1, empty space comes alive. Together with `rule[511] = 0` the whole world flickers. Our generators set `rule[0] = 0`.
 * If `rule[511]` is 1, a full area stays full. In `creatures`, the big bang grows into such a full area, and the creatures are holes in it.
 
 ## Worlds we know
@@ -66,7 +90,9 @@ Trail of ticks 900 to 959, a kind of long exposure (blue is early, orange is lat
 
 | Word | Meaning |
 |---|---|
-| big bang, inv bang | start with one living cell in an empty world, or one dead cell in a full one |
+| big bang | start with one living cell in an empty world |
+| inv bang | start with one dead cell in a full world; not needed, see above |
+| fade | the player lets dying cells fade out, which draws trails |
 | tick | one time step |
 | pattern | a connected group of cells |
 | trail | image of many ticks in one, color shows the time |

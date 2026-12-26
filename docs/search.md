@@ -33,6 +33,37 @@ Claude cannot watch a running world, only still images and text. Planned views:
 | magnifier | a small area, cell by cell and tick by tick: how is a creature built? Dani considers this one very important, it is the basis for telling species apart |
 | overview | many worlds side by side, later for the gallery |
 
+## What we are looking for
+
+Dani, 2026-12-26: **the player shows the truth.** A cell is a cell, the background is the background, no tricks in the display. (Rejected for this reason: always drawing the background dark, whichever state it has.)
+
+A world we look for therefore
+
+* starts from the true big bang, one living cell in an empty world,
+* keeps empty space empty (`rule[0] = 0`), so the filter of 2020 was right for this goal,
+* has creatures made of living cells, not of holes: after the world has grown, most of it is empty.
+
+`creatures` itself does not qualify. As big bang its creatures are holes; made of cells they need inv bang. No rule can give exactly this world from the true big bang: there, the space outside is full and the space inside is empty, but around a true big bang with `rule[0] = 0` it is empty outside as well. So we look for a world that **behaves** like it.
+
+Proposal, not decided: search only with the true big bang, and keep inv bang in the player until we have found a worthy successor to `creatures`.
+
+### Tried: small changes to creatures (2026-12-26)
+
+Took the inverted `creatures` rule (creatures are cells) and started it from the true big bang: the single cell dies in the first tick. Then flipped up to 11 entries at random, only entries that the young world really uses. 40 seconds on 8 processes, size 128, 500 ticks:
+
+| Outcome | Worlds |
+|---|---|
+| dies out | 2500 |
+| stays small (fewer than 25 cells at tick 60) | 2834 |
+| too dense (more than 20 % alive) | 2003 |
+| alive and sparse enough | 497 |
+
+Two flipped entries can already be enough for a world to live. Six of the 497 were looked at, chosen for using the rule most like `creatures` does. None has creatures: they fill up evenly, or form lines and triangles (each pair: tick 64, trail of ticks 440 to 500, size 256):
+
+![Neighbors of creatures](images/near-creatures.png)
+
+Probable reason: for the big bang to work, a single cell must grow. But then every stray single cell anywhere starts to grow as well, and the empty space fills up. Good worlds have to avoid stray single cells, or cope with them. The similarity used here (which entries of the rule are used how often) does not recognize creatures; a metric for movement is needed.
+
 ## Ideas and open questions
 
 * **Species:** give patterns that appear again and again an identity. A creature changes its shape while it moves, so a species is probably a cycle of shapes with a period and a displacement, not a single shape.
