@@ -1,0 +1,61 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bigbang"
+version = "0.1.0"
+description = "Searching for interesting cellular automata that start from a single cell."
+readme = "README.md"
+requires-python = ">=3.12"  # needed by numpy
+dependencies = ["numpy>=2.5", "pillow>=12"]
+
+# Exact versions in uv.lock.
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "pytest-xdist>=3.9",
+    "ruff>=0.17.8",
+    "ty>=1.5",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bigbang"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tools"]
+addopts = "-v"  # name every test, for pls -v test and the log
+cache_dir = "build/.cache/pytest"
+
+[tool.coverage.run]
+branch = true
+source = ["bigbang", "view"]
+data_file = "build/.cache/coverage/data"
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+
+# The tools check only our new code. The files directly in src/ are the search
+# of 2020; they are replaced step by step instead of being cleaned up.
+[tool.ty.src]
+include = ["src/bigbang", "tests", "tools"]
+
+[tool.ty.environment]
+extra-paths = ["tools"]
+
+[tool.ty.rules]
+possibly-unresolved-reference = "error"  # off by default
+
+[tool.ruff]
+include = ["src/bigbang/**/*.py", "tests/**/*.py", "tools/**/*.py"]
+line-length = 100
+cache-dir = "build/.cache/ruff"
+
+[tool.ruff.lint]
+# On top of the default rules: import order, annotations everywhere, and line
+# length, since the formatter does not break long strings and comments.
+extend-select = ["ANN", "E501", "I"]

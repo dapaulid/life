@@ -11,7 +11,22 @@ Started by Dani in September 2020, paused in February 2021, continued by Dani an
 | what a world, a rule or a rule string is; what we know about certain worlds | `docs/concept.md` |
 | anything about the search: what was tried, the plan, open questions | `docs/search.md` |
 
+## Commands
+
+```bash
+pls view                                      # list of all worlds
+pls view creatures --trail 900                # image of the movement from tick 900 on, in build/view/
+pls view creatures --tick 900 --at 12 -24     # magnifier: an area as text, tick by tick (--width, --ticks); without --at the busiest one
+pls check                                     # lint, types and tests, before every commit
+pls coverage                                  # tests with coverage, minimum 90 %
+pls format                                    # format and apply safe lint fixes
+```
+
+**Look at worlds with `pls view`, not with throwaway scripts**, so that Dani and Claude see the same. If it does not show something you need, extend it.
+
 ## Layout
+
+New code goes into `src/bigbang/`. The files directly in `src/` are the search of 2020: not checked by the tools, partly broken, to be replaced step by step.
 
 | Path | What |
 |---|---|
@@ -20,8 +35,13 @@ Started by Dani in September 2020, paused in February 2021, continued by Dani an
 | `web/player/rule.js` | rules in JavaScript: encode, decode, mutate, invert, random |
 | `web/player/shader/` | the simulation itself runs in the fragment shader (`ca2d-frag.glsl.js`) |
 | `web/player_old/` | first JavaScript version, kept as a memory |
+| `src/bigbang/rule.py`, `world.py` | rule and simulation, same orientation as the player |
+| `src/bigbang/library.py` | finds stored worlds by name: `data/`, and the examples in the player's `main.js` |
+| `src/bigbang/area.py`, `views/` | a part of a world; magnifier and trail |
+| `tools/view.py` | `pls view` |
+| `tests/data/player.json` | states recorded from the real player in Chrome. Must only change when the player's simulation changes on purpose |
 | `src/life.py` | the search of 2020: random rules until one passes a filter, then a live plot. Overwrites `data/rules/last_random.json` |
-| `src/rule.py`, `src/world.py` | rule and world in Python |
+| `src/rule.py`, `src/world.py` | rule and world of 2020 |
 | `src/metrics/` | measurements of a world, one class per file, base class in `src/metric.py` |
 | `src/np.py` | numpy and scipy, or cupy (CUDA) with `--cuda` |
 | `data/rules/` | rules as an array of 512 numbers |
@@ -30,7 +50,7 @@ Started by Dani in September 2020, paused in February 2021, continued by Dani an
 
 ## Known problems
 
-Found on 2026-12-26. No tests, no list of dependencies and no `pls.yml` yet.
+Found on 2026-12-26.
 
 | Where | Problem | Checked by |
 |---|---|---|

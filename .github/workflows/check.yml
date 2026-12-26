@@ -1,0 +1,37 @@
+# Checks every push to master: pls check on Windows and Linux, with the oldest
+# Python we support and the newest. Nothing is published here.
+name: Check
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false # see all combinations, not only the first failure
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.12", "3.15"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+      UV_LOCKED: "1" # fail if uv.lock does not match pyproject.toml
+    steps:
+      - uses: actions/checkout@v7
+      # Full version: setup-uv has no moving tag like v10.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.14.0"
+      # pls from the branch release, so always the last released version.
+      - run: pipx install git+https://github.com/dapaulid/pls-run@release
+      - run: pls -v check
+      # Runs the tests again, so only once per system.
+      - run: pls -v coverage
+        if: matrix.python == '3.15'

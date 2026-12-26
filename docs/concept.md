@@ -20,7 +20,7 @@ Conway only counts living neighbors. Our rules look at the **exact arrangement**
  6 | 7 | 8
 ```
 
-This picture is how the player sees it. `src/rule.py` uses the same numbers, but scipy's `convolve` flips the kernel, so Python worlds should appear **rotated by 180 degrees** compared to the player (derived from the code, not yet compared side by side). Our shared view should follow the player.
+This picture is how the player and `src/bigbang/` see it. The old `src/rule.py` uses the same numbers, but scipy's `convolve` flips the kernel, so its worlds are rotated by 180 degrees. A test compares `src/bigbang/` with states recorded from the real player, cell by cell.
 
 **Rule string:** the 512 bits in base 64, 86 characters, lowest bits first, with our own alphabet (`0-9a-zA-Z.-`, safe in URLs). The code allows more than two states, but the random generator of the player and its shader effects only support two.
 
@@ -55,6 +55,7 @@ In inverted form, however, creatures can turn into holes. Which form we want, an
 
 * The world is a square that wraps around at the edges. The player needs a power of two as size, the default is 256.
 * Nothing travels faster than one cell per tick. From about tick `size / 2` on, a world can meet itself across the edge, so its later life **depends on its size**. The player colors the patterns at this tick.
+* **Coordinates:** the big bang is at (0, 0), x points right, y points up. A spot thus has the same coordinates in worlds of any size.
 * There is no randomness after the start. **Rule, start, size, tick and coordinates** name a spot exactly.
 * If `rule[511]` is 1, a full area stays full. In `creatures`, the big bang grows into such a full area, and the creatures are holes in it.
 
@@ -64,14 +65,37 @@ In inverted form, however, creatures can turn into holes. Which form we want, an
 
 Dani's favorite, and the reason to go on in 2020. It is the same rule as `data/rules/life.json`, added on 2020-09-27 in the commit "Reproduction!", and, inverted, as `data/worlds/invbang/creatures.json` (compared bit by bit on 2026-12-26).
 
-First observations by Claude, size 256, from the images below:
+Observations by Claude, size 256, creatures made of cells (`worlds/invbang/creatures`). Period and speed were measured by putting one creature alone into an empty world. The names are provisional.
+
+| Species | Cells | Period | Movement | In the trail |
+|---|---|---|---|---|
+| faller | 3 to 5, some with more attached (6 to 10) | 4 ticks | 4 cells down per period, as fast as anything can be | long vertical lines |
+| walker | 3 or 4 | 4 ticks | 1 cell to the left per period | short horizontal lines, often several at regular distances |
+| blinker | 2 | 2 ticks | none | dots |
+
+There are also larger, irregular things that move down; the one tested had no period within 400 ticks.
+
+One period of each (`pls view creatures --tick 900 --at ...`):
+
+```
+faller   ..#..   .#...   .##..   .#...
+         ..##.   ..#..   .....   #.#..
+         .....   ..##.   ..#..   .#...
+         .....   .....   ..##.   ..#..
+         .....   .....   .....   ..##.
+
+walker   .....   ...#.   .....   ..#..
+         ..##.   .##..   .##..   #....
+         .#...   ...#.   .#...   .#...
+
+blinker  #.      .#
+         .#      #.
+```
+
+**Something new comes out of an encounter:** at tick 918 a walker hits a blinker near (12, -25). The two become a growing, irregular thing, and from tick 928 on a faller leaves it downwards (`pls view creatures --tick 912 --at 12 -24 --width 18 --ticks 20`). This may be what "Reproduction!" was about.
 
 | What | Observation |
 |---|---|
-| fast ones | move down, about 1 cell per tick, leave long vertical trails |
-| slow ones | move left, often several at regular distances |
-| dots | stand still |
-| encounters | trails bend, end or start; sometimes something new seems to come out |
 | population | thins out: 1338 cells at tick 250, 730 at 500, 360 at 1000 |
 
 Life of the world (white is always the rarer state, so the colors swap once the full area has taken over):

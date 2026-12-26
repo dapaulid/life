@@ -13,7 +13,7 @@ Why it stalled, as we see it today (an assumption): the filter looks at a single
 
 ## Plan
 
-Agreed on 2026-12-26. Status: nothing built yet, there is only a prototype of the strip and the trail.
+Agreed on 2026-12-26. Status: `pls view` has trail and magnifier since 2026-12-26; strip and overview are still open.
 
 | Step | What | Result |
 |---|---|---|
@@ -68,6 +68,7 @@ Probable reason: for the big bang to work, a single cell must grow. But then eve
 
 * **Species:** give patterns that appear again and again an identity. A creature changes its shape while it moves, so a species is probably a cycle of shapes with a period and a displacement, not a single shape.
 * **Metric from trails:** how many things move, and how differently? Probably says more than density.
-* **Reproduction:** Dani suspects that something in `creatures` reproduces. Does it, and who?
+* **Reproduction:** in `creatures`, a walker and a blinker can produce a faller (see [concept.md](concept.md)). Which encounters are there, and does any species make more of itself?
+* **Finding species automatically:** put each pattern alone into an empty world and look for its period and displacement. Worked by hand for three species; could be the metric for movement we need.
 * **Coordinates in the player** under the mouse, so that Dani can tell Claude a spot. Not decided.
 * **One file format** for `data/rules` and `data/worlds`. Not decided.
