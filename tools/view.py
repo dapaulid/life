@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from bigbang import library, scenes, species_colors
+from bigbang import library, player, scenes, species_colors
 from bigbang.area import Area, busiest_area, whole_world
 from bigbang.labels import LABEL_COLORS, Frame, LabeledWorld
 from bigbang.library import StoredWorld, UnknownWorldError
@@ -92,12 +92,19 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
 
     area = _chosen_area(options, stored, scene)
     print(f"{stored.name}, start {stored.start}, size {stored.size}")
-    print(stored.player_link)
+    is_outdated = False
+    image: Path | None = None
+    first_tick = 0
     if options.trail is not None:
-        _show_trail(stored, options.trail, options.ticks or TRAIL_TICKS, area, folders.output)
+        first_tick = options.trail
+        image = _show_trail(
+            stored, options.trail, options.ticks or TRAIL_TICKS, area, folders.output
+        )
     elif options.tick is not None:
-        _show_magnifier(stored, options.tick, options.ticks or MAGNIFIER_TICKS, area)
+        first_tick = options.tick
+        area = _show_magnifier(stored, options.tick, options.ticks or MAGNIFIER_TICKS, area)
     elif options.film is not None:
+        first_tick = options.film
         ticks = options.ticks or FILM_TICKS
         area = area or whole_world(stored.size)
         frames = _play(stored, options.film, ticks)
@@ -105,28 +112,36 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
             checksum = scenes.checksum(frames, area)
             new = Scene(options.save, options.about, stored, options.film, ticks, area, checksum)
             try:
-                print(scenes.save(new, folders.scenes))
+                print(f"saved as {scenes.save(new, folders.scenes)}")
             except SceneError as error:
                 parser.error(str(error))
         try:
-            _show_film(stored, frames, options.film, area, folders.output, options)
+            image = _show_film(stored, frames, options.film, area, folders.output, options)
         except SpeciesError as error:
             parser.error(str(error))
     elif scene:
         print(scene.about)
+        first_tick = scene.first_tick
         area = area or scene.area
         frames = _play(stored, scene.first_tick, options.ticks or scene.ticks)
         try:
-            _show_film(stored, frames, scene.first_tick, area, folders.output, options)
+            image = _show_film(stored, frames, scene.first_tick, area, folders.output, options)
         except SpeciesError as error:
             parser.error(str(error))
         is_unchanged = (stored, len(frames), area) == (scene.world, scene.ticks, scene.area)
         if is_unchanged and scenes.checksum(frames, area) != scene.checksum:
             print(OUTDATED_SCENE, file=sys.stderr)
-            return 1
+            is_outdated = True
     else:
         parser.error("what do you want to see? --film, --trail or --tick, each with a TICK")
-    return 0
+
+    print()
+    if image:
+        print(f"Image   {image}")
+    print(f"Player  {player.link(stored, first_tick, area)}")
+    if image:
+        _open_in_vscode(image)
+    return 1 if is_outdated else 0
 
 
 # --- Views --------------------------------------------------------------------
@@ -145,7 +160,7 @@ def _show_film(
     area: Area,
     output: Path,
     options: argparse.Namespace,
-) -> None:
+) -> Path:
     view, palette = "film", LABEL_COLORS
     if options.colors is Colors.SPECIES:
         colored = species_colors.color(stored.rule, [cells for cells, _ in frames])
@@ -164,12 +179,12 @@ def _show_film(
     else:
         path = _output_path(output, stored, view, first_tick, len(frames), area, ".gif")
         film.save(frames, first_tick, area, path, palette)
-    _present(path)
+    return path
 
 
 def _show_trail(
     stored: StoredWorld, first_tick: int, ticks: int, area: Area | None, output: Path
-) -> None:
+) -> Path:
     area = area or whole_world(stored.size)
     world = World(stored.rule, stored.size, stored.start)
     world.advance(first_tick)
@@ -179,25 +194,25 @@ def _show_trail(
     title = f"{stored.name[:MAX_FILE_NAME_LENGTH]}  ticks {first_tick} to {world.tick}"
     path = _output_path(output, stored, "trail", first_tick, ticks, area, ".png")
     trail.render(frames, area, f"{title}, blue is early, orange is late").save(path)
-    _present(path)
+    return path
 
 
-def _show_magnifier(stored: StoredWorld, first_tick: int, ticks: int, area: Area | None) -> None:
+def _show_magnifier(stored: StoredWorld, first_tick: int, ticks: int, area: Area | None) -> Area:
     world = World(stored.rule, stored.size, stored.start)
     world.advance(first_tick)
     area = area or busiest_area(world.cells, *_default_size(stored))
     print(f"alive: {world.alive_count}, area around {area.x} {area.y}")
     print()
     print(magnifier.render(list(world.frames(ticks)), first_tick, area))
+    return area
 
 
-def _present(path: Path) -> None:
-    """Print where the image is, and open it if we are in the terminal of VS Code.
-    The terminal itself shows images only with a setting that is off by default."""
-    print(path)
+def _open_in_vscode(path: Path) -> None:
+    """Only if we are in its terminal. The terminal itself shows images only with
+    a setting that is off by default."""
     editor = shutil.which("code")
     if editor and os.environ.get("TERM_PROGRAM") == "vscode":
-        # if it does not open, the path above is still there to click
+        # if it does not open, the path is still there to click
         subprocess.run([editor, "--reuse-window", str(path)], check=False)
 
 

@@ -7,13 +7,11 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.parse import urlencode
 
 from .rule import RULE_STRING_LENGTH, Rule
 from .world import DEFAULT_SIZE, Start
 
 ROOT = Path(__file__).parents[2]
-PLAYER_URL = "https://dapaulid.github.io/life/web/player"
 
 # The player keeps its examples in its source code. Reading them from there
 # avoids a second list that would get out of date.
@@ -34,12 +32,6 @@ class StoredWorld:
     @property
     def short_name(self) -> str:
         return self.name.rsplit("/", 1)[-1]
-
-    @property
-    def player_link(self) -> str:
-        """Safer than copying the rule: a double click selects only a part of it."""
-        config = {"size": self.size, "initial": self.start, "rule": self.rule.encode()}
-        return f"{PLAYER_URL}?{urlencode(config)}"
 
 
 def load_all(root: Path = ROOT) -> list[StoredWorld]:

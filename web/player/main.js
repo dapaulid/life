@@ -223,7 +223,8 @@ let gui;
     });
 
     // read configuration from URL
-    world.config = getUrlParams(default_config);
+    const params = getUrlParams(default_config);
+    world.config = params;
     gui.cbxSize.value =  Math.min(world.config.size, maxSize);
     gui.cbxInitial.value = world.config.initial;
     gui.edtRule.value = world.config.rule;
@@ -239,6 +240,9 @@ let gui;
     }
     setIntervalAndRun(updateStatus, 100);
     stepTimer.start();
+    if (world.rule != null && !gui.edtRule.validationMessage) {
+        showMoment(params);
+    }
 }
 
 function makeRandomArray(rgba){
@@ -604,6 +608,8 @@ function reset() {
     world.config.rule = gui.edtRule.value.trim();
     world.config.initial = gui.cbxInitial.value;
     setUrlParams(world.config);
+    // a moment of the world before means nothing in this one
+    setUrlParams({ tick: null, x: null, y: null, width: null, height: null });
 
     // initialize world state from config
     world.width = world.config.size;
@@ -700,6 +706,26 @@ function reset() {
     updateControls();
     updateTicksPerSec();
     changed();
+}
+
+// goes to the tick and the area of a link, if it has any, and pauses there
+function showMoment({ tick, x, y, width, height }) {
+    if (!(Number(tick) > 0)) {
+        return;
+    }
+    pause();
+    step(Math.floor(Number(tick)));
+    const area = [x, y, width, height].map(Number);
+    if (area.every(Number.isFinite) && area[2] > 0 && area[3] > 0) {
+        // as in src/bigbang/area.py
+        const left = area[0] - Math.floor(area[2] / 2);
+        const bottom = area[1] - Math.floor(area[3] / 2);
+        gui.viewPort.showRectangle(
+            (2 * left + area[2]) / world.width, (2 * bottom + area[3]) / world.height,
+            2 * area[2] / world.width, 2 * area[3] / world.height);
+    }
+    // reset() has removed them, but reloading the page should lead here again
+    setUrlParams({ tick, x, y, width, height });
 }
 
 function zoomIn() {
@@ -878,6 +904,8 @@ function setUrlParams(params) {
     for (let key in params) {
         if ((params[key] != null) && (params[key] != "")) {
             searchParams.set(key, params[key]);
+        } else {
+            searchParams.delete(key);
         }
     }
     window.history.replaceState(null, '', location.pathname + '?' + searchParams.toString());

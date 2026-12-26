@@ -61,6 +61,18 @@ class ViewportControl {
 		this.changed();	
 	}
 
+	// shows a rectangle as large as possible, the whole world goes from -1 to 1
+	showRectangle(centerX, centerY, width, height) {
+		const c = this.canvas;
+		const m = Math.min(c.clientWidth, c.clientHeight);
+		// the camera moves after the aspect ratio is applied, see updateViewProjection
+		const [scaleX, scaleY] = [m / c.clientWidth, m / c.clientHeight];
+		this.camera.x = centerX * scaleX;
+		this.camera.y = centerY * scaleY;
+		this.camera.zoom = Math.min(2 / (width * scaleX), 2 / (height * scaleY));
+		this.changed();
+	}
+
 	zoom(factor) {
 		this.camera.zoom *= factor;
 		this.changed();

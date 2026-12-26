@@ -30,7 +30,7 @@ pls player                                    # the real player in an invisible 
 pls format                                    # format and apply safe lint fixes
 ```
 
-In the terminal of VS Code, `pls view` opens its images in a tab by itself. It always prints a link that opens the world in the public player: give Dani this link instead of a rule string. For Claude it only prints the path.
+In the terminal of VS Code, `pls view` opens its images in a tab by itself. At the end it prints a link that opens the player of this folder (not the public one) at the same tick and area, paused: give Dani this link instead of a rule string. For Claude it only prints the path.
 
 **Look at worlds with `pls view`, not with throwaway scripts**, so that Dani and Claude see the same. If it does not show something you need, extend it. **Before claiming what a creature is or does, check it with `pls species --alone`.**
 
@@ -47,6 +47,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `web/player_old/` | first JavaScript version, kept as a memory |
 | `src/bigbang/rule.py`, `world.py` | rule and simulation, same orientation as the player |
 | `src/bigbang/library.py` | finds stored worlds by name: `data/`, and the examples in the player's `main.js` |
+| `src/bigbang/player.py` | links into the player, also to a tick and an area |
 | `src/bigbang/labels.py` | colors of patterns, exactly as in the player |
 | `src/bigbang/species.py`, `tools/species.py` | recognizes species and mothers; `pls species` |
 | `src/bigbang/names.py`, `species_colors.py`, `data/species/` | names and colors we gave to species, one file per rule |

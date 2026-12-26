@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from urllib.parse import parse_qs, urlsplit
-
 import pytest
 
 from bigbang import library
@@ -35,16 +33,6 @@ def test_creatures_is_stored_three_times() -> None:
 def test_rule_string_works_as_name() -> None:
     rule = library.find("sand", WORLDS).rule
     assert library.find(rule.encode(), WORLDS).rule == rule
-
-
-def test_link_opens_the_same_world_in_the_player() -> None:
-    creatures = library.find("creatures", WORLDS)
-    link = urlsplit(creatures.player_link)
-    assert parse_qs(link.query) == {
-        "size": ["256"],
-        "initial": ["invbang"],
-        "rule": [creatures.rule.encode()],
-    }
 
 
 def test_unknown_name_gets_a_hint() -> None:

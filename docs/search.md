@@ -139,6 +139,7 @@ Evolution needs small steps: a mutant of a good world has to be good often enoug
 * No mutant showed the same world as before, so every flipped entry matters here.
 * **1 to 8 flips per generation** look like good steps.
 * **New things appear:** a mutant with 16 flips has a mother that walks to the left (3 cells in 17 ticks) and drops a falling child each time, checked alone over 240 ticks. It is the scene `walking-mother`. None of the mothers found in `creatures` walks.
+* **But she is rare in her world:** between ticks 300 and 2400 she is there from about tick 1070 to 1300 near (-39, -29) to (-79, -36), and twice for some 25 to 35 ticks. Dani did not see her in the player, although it shows the same cells (compared at tick 1200). To judge a world we have to know when and where to look.
 
 Limits: the few percent are based on about 50 mutants per row, so 57 % and 61 % are the same. The time limit favors worlds that are quick to analyze.
 
@@ -151,6 +152,7 @@ Limits: the few percent are based on about 50 mutants per row, so 57 % and 61 % 
 * **Reproduction:** in `creatures`, a walker and a blinker can produce a faller (see [concept.md](concept.md)). The encounters of the four main species are measured there. There are also mothers, which leave a walker or a blinker behind at regular intervals. Open: does any species reliably make more of itself?
 * **Mothers as a metric:** `pls species` recognizes them since 2026-12-26: a pattern whose own shape appears again in its future, with something added in each of the next 6 periods and all the rest unchanged. (With only 2 periods, patterns dragging something along passed as "faller mother".) A strict filter, but not enough alone, see the measurement above.
 * **Colors by species** in films: done (`--colors species`), because in late films everything around has the same label and is green. The colors of the player stay the default. Named species have a fixed color (`data/species/`), strong ones only: pink was too close to white, which means not recognized (Dani, 2026-12-26).
+* **Links to a moment:** done. `pls view` prints a link that opens the player at the same tick and area, paused. A local web server for this was built and dropped on the same day: VS Code shows the file in its integrated browser as well (Dani, 2026-12-26).
 * **Coordinates in the player** under the mouse, so that Dani can tell Claude a spot. Not decided.
 * **Replacing the search of 2020:** the files directly in `src/` stay until the new search takes over their job, then they go. `rule_gen.py` and the metrics are the parts worth a look.
 * **One file format** for `data/rules` and `data/worlds`. Not decided.

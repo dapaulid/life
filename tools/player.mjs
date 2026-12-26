@@ -49,6 +49,7 @@ async function main() {
             });
         }
         await checkWrongRules(browser, problems, recorded[0].rule);
+        await checkMoment(browser, problems, recorded[2]);
     } catch (error) {
         problems.push(error.message);
     } finally {
@@ -109,6 +110,29 @@ async function checkWrongRules(browser, problems, rule) {
         "({ message: edtRule.validationMessage, hasWorld: world.rule !== null })");
     report(problems, opened.message.includes("84 characters") && opened.hasWorld,
         "a link with a broken rule still opens the player");
+}
+
+async function checkMoment(browser, problems, { size, start, rule, tick, sha256 }) {
+    const link = `${PLAYER}?size=${size}&initial=${start}&rule=${rule}`;
+    await browser.open(`${link}&tick=${tick}&x=-60&y=20&width=40&height=30`);
+    const seen = await browser.evaluate(`(() => {
+        const box = canvas.getBoundingClientRect();
+        // like the vertex shader, backwards: from the canvas to the cell
+        const cellAt = (x, y) => m3.transformPoint(m3.inverse(gui.viewPort.matrix),
+            [x * 2 - 1, y * 2 - 1]).map(position => (position + 1) / 2 * ${size} - ${size} / 2);
+        const cells = Array.from(getCurrentState(), x => (x >>> 24) & 31).join("");
+        return { paused, tick: world.tick, cells, lower: cellAt(0, 0), upper: cellAt(1, 1), url: location.href };
+    })()`);
+    report(problems, seen.paused && seen.tick === tick &&
+        createHash("sha256").update(seen.cells).digest("hex") === sha256, "a link to a tick stops there");
+    const close = (a, b) => Math.abs(a - b) < 0.01;
+    const [left, bottom, right, top] = [...seen.lower, ...seen.upper];
+    report(problems, close((left + right) / 2, -60) && close((bottom + top) / 2, 20) &&
+        left <= -79.99 && right >= -40.01 && bottom <= 5.01 && top >= 34.99 &&
+        (close(right - left, 40) || close(top - bottom, 30)), "and shows the area, as large as possible");
+    const after = await browser.evaluate("reset(), { url: location.href, tick: world.tick }");
+    report(problems, seen.url.includes("tick=900") && !/tick|width/.test(after.url) && after.tick === 0,
+        "the link stays the same until the world is reset");
 }
 
 // --- The browser --------------------------------------------------------------
