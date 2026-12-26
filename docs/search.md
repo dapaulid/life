@@ -42,13 +42,13 @@ Dani, 2026-12-26: **the player shows the truth.** A cell is a cell, the backgrou
 
 A world we look for therefore
 
-* starts from the true big bang, one living cell in an empty world,
+* starts from a single cell: the true big bang, or inv bang, one dead cell in a full world (accepted by Dani on 2026-12-26, see the measurement below),
 * keeps empty space empty (`rule[0] = 0`), so the filter of 2020 was right for this goal,
 * has creatures made of living cells, not of holes: after the world has grown, most of it is empty.
 
-`creatures` itself does not qualify. As big bang its creatures are holes; made of cells they need inv bang. No rule can give exactly this world from the true big bang: there, the space outside is full and the space inside is empty, but around a true big bang with `rule[0] = 0` it is empty outside as well. So we look for a world that **behaves** like it.
+`creatures` qualifies only as inv bang. As big bang its creatures are holes. No rule can give exactly this world from the true big bang: there, the space outside is full and the space inside is empty, but around a true big bang with `rule[0] = 0` it is empty outside as well.
 
-Proposal, not decided: search only with the true big bang, and keep inv bang in the player until we have found a worthy successor to `creatures`.
+Rejected: searching only with the true big bang. In random rules, worlds with several species were found only among inv bang worlds (0 against 255, see below).
 
 ### Tried: small changes to creatures (2026-12-26)
 
@@ -97,8 +97,7 @@ Limits of the method: worlds with more than 15 % living cells are not looked at,
 * **Species:** give patterns that appear again and again an identity. A creature changes its shape while it moves, so a species is a cycle of shapes with a period and a displacement, not a single shape. Done, see above.
 * **Metric from trails:** how many things move, and how differently? Probably says more than density.
 * **Metric from encounters:** count how often patterns meet and species change. Next candidate after species and velocities.
-* **Accept inv bang after all?** Follows from the measurement above. Open, for Dani to decide.
-* **Reproduction:** in `creatures`, a walker and a blinker can produce a faller (see [concept.md](concept.md)). Which encounters are there, and does any species make more of itself?
+* **Reproduction:** in `creatures`, a walker and a blinker can produce a faller (see [concept.md](concept.md)). The encounters of the four main species are measured there. Open: does any species reliably make more of itself?
 * **Colors by species** in films, as an alternative to labels: always the same color for fallers, for example.
 * **Coordinates in the player** under the mouse, so that Dani can tell Claude a spot. Not decided.
 * **Replacing the search of 2020:** the files directly in `src/` stay until the new search takes over their job, then they go. `rule_gen.py` and the metrics are the parts worth a look.

@@ -10,12 +10,16 @@ pls view walker-meets-blinker             a stored scene as film
 The big bang is at 0 0, x points right and y points up.
 --width and --height always come together; without them the area is 24 x 24.
 --save NAME stores a film as scene: only the recipe, not the images.
+In the terminal of VS Code, films and trails open in a tab by themselves.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import re
+import shutil
+import subprocess
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -119,7 +123,7 @@ def _show_film(
 ) -> None:
     path = _output_path(output, stored, "film", first_tick, len(frames), area, ".gif")
     film.save(frames, first_tick, area, path)
-    print(path)
+    _present(path)
 
 
 def _show_trail(
@@ -134,7 +138,7 @@ def _show_trail(
     title = f"{stored.name[:MAX_FILE_NAME_LENGTH]}  ticks {first_tick} to {world.tick}"
     path = _output_path(output, stored, "trail", first_tick, ticks, area, ".png")
     trail.render(frames, area, f"{title}, blue is early, orange is late").save(path)
-    print(path)
+    _present(path)
 
 
 def _show_magnifier(stored: StoredWorld, first_tick: int, ticks: int, area: Area | None) -> None:
@@ -144,6 +148,16 @@ def _show_magnifier(stored: StoredWorld, first_tick: int, ticks: int, area: Area
     print(f"alive: {world.alive_count}, area around {area.x} {area.y}")
     print()
     print(magnifier.render(list(world.frames(ticks)), first_tick, area))
+
+
+def _present(path: Path) -> None:
+    """Print where the image is, and open it if we are in the terminal of VS Code.
+    The terminal itself shows images only with a setting that is off by default."""
+    print(path)
+    editor = shutil.which("code")
+    if editor and os.environ.get("TERM_PROGRAM") == "vscode":
+        # if it does not open, the path above is still there to click
+        subprocess.run([editor, "--reuse-window", str(path)], check=False)
 
 
 def _output_path(

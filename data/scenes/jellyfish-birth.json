@@ -1,0 +1,13 @@
+{
+  "about": "Something irregular runs into a walker around tick 1054, and a jellyfish falls out of it at tick 1078.",
+  "size": 256,
+  "rule": "8Mb3x0gx501qDHgwg20l0i0w2cskgbya1EwdipQ8wA8n8rgkE74Awa0hh5Gh81F1g7ggM96125s18R080B7wB3",
+  "initial": "invbang",
+  "first_tick": 1050,
+  "ticks": 45,
+  "x": 108,
+  "y": 45,
+  "width": 40,
+  "height": 56,
+  "checksum": "6ec94b1c"
+}

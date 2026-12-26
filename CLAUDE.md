@@ -25,6 +25,8 @@ pls coverage                                  # tests with coverage, minimum 90 
 pls format                                    # format and apply safe lint fixes
 ```
 
+In the terminal of VS Code, `pls view` opens its images in a tab by itself. For Claude it only prints the path.
+
 **Look at worlds with `pls view`, not with throwaway scripts**, so that Dani and Claude see the same. If it does not show something you need, extend it.
 
 ## Layout

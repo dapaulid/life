@@ -97,6 +97,22 @@ blinker  #.      .#
          .#      #.
 ```
 
+**Who was first?** (measured 2026-12-26) First time each shape stands alone in the young world: blinker at tick 31, faller 33, walker 39, jellyfish 57.
+
+**Who can come from whom?** Two species alone in an empty world, random phase and distance, 25 to 1000 encounters per pair (23 seconds each):
+
+| Encounter | What can come out |
+|---|---|
+| walker and blinker | a faller in 136 of 753, never a jellyfish |
+| faller and walker | a jellyfish in 18 of 905 |
+| faller and blinker | a jellyfish in 5 of 1000 |
+| jellyfish and walker or blinker | fallers, walkers and blinkers, each in 4 to 26 % |
+| two walkers, two blinkers | none of the four anew |
+
+So walkers and blinkers are enough to make everything else: first a faller, and with it a jellyfish. And a jellyfish can break up into the small ones again. In the world itself, larger irregular things take part as well: in the scene `jellyfish-birth` one of them runs into a walker around tick 1054, and a jellyfish falls out of it at tick 1078.
+
+![Birth of a jellyfish](images/jellyfish-birth.gif)
+
 **Something new comes out of an encounter:** at tick 918 a walker hits a blinker near (12, -25). The two become a growing, irregular thing, and from tick 928 on a faller leaves it downwards. Around tick 946 this faller hits another walker, and both vanish. Of the irregular thing, only a new blinker remains. This may be what "Reproduction!" was about. Not every encounter ends like this: between ticks 980 and 1000, another walker and blinker simply vanish.
 
 ![A walker meets a blinker](images/walker-meets-blinker.gif)

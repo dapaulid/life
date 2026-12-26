@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -7,6 +9,12 @@ import view
 from view import Folders
 
 from bigbang import scenes
+
+
+@pytest.fixture(autouse=True)
+def outside_of_vscode(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Otherwise the tests would open tabs when started in the terminal of VS Code."""
+    monkeypatch.delenv("TERM_PROGRAM", raising=False)
 
 
 def test_without_arguments_lists_the_worlds(capsys: pytest.CaptureFixture[str]) -> None:
@@ -39,6 +47,20 @@ def test_trail_writes_an_image(tmp_path: Path, capsys: pytest.CaptureFixture[str
         "worlds-invbang-creatures-trail-5-3-32.png",
     ]
     assert names[1] in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(("terminal", "opened"), [("vscode", 1), ("other", 0)])
+def test_images_open_in_vscode_only_in_its_terminal(
+    terminal: str, opened: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    commands: list[list[str]] = []
+    monkeypatch.setenv("TERM_PROGRAM", terminal)
+    monkeypatch.setattr(shutil, "which", lambda name: name)
+    monkeypatch.setattr(subprocess, "run", lambda command, check: commands.append(command))
+    arguments = ["creatures", "--trail", "5", "--ticks", "3", "--size", "32"]
+    view.main(arguments, Folders(output=tmp_path))
+    assert len(commands) == opened
+    assert all(Path(command[-1]).is_file() for command in commands)
 
 
 def test_film_saved_as_scene_can_be_shown_again(
