@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
 
 from ..area import Area
-from ..labels import LABEL_COLORS, Labels
+from ..labels import LABEL_COLORS, Frame, Labels
 from ..world import Cells
 
 TICK_MS = 120
@@ -17,7 +17,8 @@ TICK_MS = 120
 _FIRST_TICK_MS = 1000
 _LAST_TICK_MS = 2000
 
-_FILM_WIDTH = 672  # pixels aimed at; cells get as large as fits
+_WORLD_PIXELS = 672  # aimed at for the longer side; cells get as large as fits
+_MIN_WIDTH = 80  # pixels, room for the title above a narrow area
 _MIN_SCALE_FOR_GRID = 5  # pixels; in smaller cells the lines would dominate
 _TITLE_HEIGHT = 22  # pixels
 _TITLE_POSITION = (6, 5)
@@ -29,7 +30,7 @@ _DEAD, _GRID, _TITLE_BACKGROUND = range(len(LABEL_COLORS), len(_PALETTE))
 _TITLE_COLOR = 0  # white
 
 
-def save(frames: Iterable[tuple[Cells, Labels]], first_tick: int, area: Area, path: Path) -> None:
+def save(frames: Sequence[Frame], first_tick: int, area: Area, path: Path) -> None:
     images = [
         _render(area.cut(cells), area.cut(labels), f"tick {tick}")
         for tick, (cells, labels) in enumerate(frames, first_tick)
@@ -41,13 +42,15 @@ def save(frames: Iterable[tuple[Cells, Labels]], first_tick: int, area: Area, pa
 
 
 def _render(cells: Cells, labels: Labels, title: str) -> Image.Image:
-    scale = max(1, _FILM_WIDTH // len(cells))
+    scale = max(1, _WORLD_PIXELS // max(cells.shape))
     colors = np.where(cells == 1, labels, _DEAD).astype(np.uint8)
     pixels = colors.repeat(scale, axis=0).repeat(scale, axis=1)
     if scale >= _MIN_SCALE_FOR_GRID:
         pixels[::scale] = _GRID
         pixels[:, ::scale] = _GRID
-    pixels = np.pad(pixels, ((_TITLE_HEIGHT, 0), (0, 0)), constant_values=_TITLE_BACKGROUND)
+    room_for_title = max(0, _MIN_WIDTH - pixels.shape[1])
+    margins = ((_TITLE_HEIGHT, 0), (0, room_for_title))
+    pixels = np.pad(pixels, margins, constant_values=_TITLE_BACKGROUND)
     image = Image.fromarray(pixels)
     image.putpalette([channel for color in _PALETTE for channel in color])
     ImageDraw.Draw(image).text(_TITLE_POSITION, title, fill=_TITLE_COLOR)

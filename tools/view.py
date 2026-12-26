@@ -8,6 +8,7 @@ pls view creatures --tick 900 --at 12 -40 text: the area around x = 12, y = -40
 pls view walker-meets-blinker             a stored scene as film
 
 The big bang is at 0 0, x points right and y points up.
+--width and --height always come together; without them the area is 24 x 24.
 --save NAME stores a film as scene: only the recipe, not the images.
 """
 
@@ -22,7 +23,7 @@ from pathlib import Path
 
 from bigbang import library, scenes
 from bigbang.area import Area, busiest_area, whole_world
-from bigbang.labels import LabeledWorld
+from bigbang.labels import Frame, LabeledWorld
 from bigbang.library import StoredWorld, UnknownWorldError
 from bigbang.rule import RuleError
 from bigbang.scenes import Scene, SceneError
@@ -32,8 +33,13 @@ from bigbang.world import MIN_SIZE, Start, World
 FILM_TICKS = 100
 TRAIL_TICKS = 60
 MAGNIFIER_TICKS = 4
-MAGNIFIER_WIDTH = 24  # cells
+AREA_SIZE = 24  # cells, width and height unless given
 MAX_FILE_NAME_LENGTH = 40  # rule strings would make very long names
+OUTDATED_SCENE = (
+    "WARNING: this is not what the scene showed when it was saved, the checksum differs. "
+    "The simulation or the labels have changed since; git log on the scene file leads to "
+    "the code of that time."
+)
 
 
 @dataclass(frozen=True)
@@ -60,12 +66,14 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
     stored = StoredWorld(
         stored.name, stored.rule, options.size or stored.size, options.start or stored.start
     )
-    if options.width and options.width > stored.size:
-        parser.error(f"--width {options.width} is wider than the world ({stored.size})")
+    if (options.width is None) != (options.height is None):
+        parser.error("--width and --height belong together")
+    if options.width and max(options.width, options.height) > stored.size:
+        parser.error(f"the area is larger than the world ({stored.size} x {stored.size})")
     if options.save and options.film is None:
         parser.error("--save needs --film: a scene is a film")
 
-    area = _chosen_area(options, scene)
+    area = _chosen_area(options, stored, scene)
     print(f"{stored.name}, start {stored.start}, size {stored.size}")
     if options.trail is not None:
         _show_trail(stored, options.trail, options.ticks or TRAIL_TICKS, area, folders.output)
@@ -74,17 +82,24 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
     elif options.film is not None:
         ticks = options.ticks or FILM_TICKS
         area = area or whole_world(stored.size)
+        frames = _play(stored, options.film, ticks)
         if options.save:
-            new = Scene(options.save, options.about, stored, options.film, ticks, area)
+            checksum = scenes.checksum(frames, area)
+            new = Scene(options.save, options.about, stored, options.film, ticks, area, checksum)
             try:
                 print(scenes.save(new, folders.scenes))
             except SceneError as error:
                 parser.error(str(error))
-        _show_film(stored, options.film, ticks, area, folders.output)
+        _show_film(stored, frames, options.film, area, folders.output)
     elif scene:
         print(scene.about)
-        ticks = options.ticks or scene.ticks
-        _show_film(stored, scene.first_tick, ticks, area or scene.area, folders.output)
+        area = area or scene.area
+        frames = _play(stored, scene.first_tick, options.ticks or scene.ticks)
+        _show_film(stored, frames, scene.first_tick, area, folders.output)
+        is_unchanged = (stored, len(frames), area) == (scene.world, scene.ticks, scene.area)
+        if is_unchanged and scenes.checksum(frames, area) != scene.checksum:
+            print(OUTDATED_SCENE, file=sys.stderr)
+            return 1
     else:
         parser.error("what do you want to see? --film, --trail or --tick, each with a TICK")
     return 0
@@ -93,11 +108,17 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
 # --- Views --------------------------------------------------------------------
 
 
-def _show_film(stored: StoredWorld, first_tick: int, ticks: int, area: Area, output: Path) -> None:
+def _play(stored: StoredWorld, first_tick: int, ticks: int) -> list[Frame]:
     world = LabeledWorld(stored.rule, stored.size, stored.start)
     world.advance(first_tick)
-    path = _output_path(output, stored, "film", first_tick, ticks, area, ".gif")
-    film.save(((cells, world.labels) for cells in world.frames(ticks)), first_tick, area, path)
+    return world.labeled_frames(ticks)
+
+
+def _show_film(
+    stored: StoredWorld, frames: list[Frame], first_tick: int, area: Area, output: Path
+) -> None:
+    path = _output_path(output, stored, "film", first_tick, len(frames), area, ".gif")
+    film.save(frames, first_tick, area, path)
     print(path)
 
 
@@ -119,7 +140,7 @@ def _show_trail(
 def _show_magnifier(stored: StoredWorld, first_tick: int, ticks: int, area: Area | None) -> None:
     world = World(stored.rule, stored.size, stored.start)
     world.advance(first_tick)
-    area = area or busiest_area(world.cells, min(MAGNIFIER_WIDTH, stored.size))
+    area = area or busiest_area(world.cells, *_default_size(stored))
     print(f"alive: {world.alive_count}, area around {area.x} {area.y}")
     print()
     print(magnifier.render(list(world.frames(ticks)), first_tick, area))
@@ -136,7 +157,7 @@ def _output_path(
 ) -> Path:
     parts = [stored.name[:MAX_FILE_NAME_LENGTH], view, first_tick, ticks, stored.size]
     if area != whole_world(stored.size):
-        parts += ["at", area.x, area.y, area.width]
+        parts += ["at", area.x, area.y, area.width, area.height]
     output.mkdir(parents=True, exist_ok=True)
     return output / (re.sub(r"[^\w.\-]", "-", "-".join(map(str, parts))) + extension)
 
@@ -169,6 +190,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--at", type=int, nargs=2, metavar=("X", "Y"), help="middle of the area")
     parser.add_argument("--width", type=_at_least(1), help="width of the area in cells")
+    parser.add_argument("--height", type=_at_least(1), help="height of the area in cells")
     parser.add_argument("--size", type=_at_least(MIN_SIZE), help="size of the world")
     parser.add_argument("--start", type=Start, choices=list(Start), help="other start")
     parser.add_argument("--save", metavar="NAME", help="store the film as scene")
@@ -176,12 +198,24 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _chosen_area(options: argparse.Namespace, scene: Scene | None) -> Area | None:
+def _chosen_area(
+    options: argparse.Namespace, stored: StoredWorld, scene: Scene | None
+) -> Area | None:
     """The area asked for. What is missing comes from the scene, if there is one."""
     if options.at is None and options.width is None:
         return scene.area if scene else None
     x, y = options.at or ((scene.area.x, scene.area.y) if scene else (0, 0))
-    return Area(x, y, options.width or (scene.area.width if scene else MAGNIFIER_WIDTH))
+    if options.width:
+        return Area(x, y, options.width, options.height)
+    if scene:
+        return Area(x, y, scene.area.width, scene.area.height)
+    return Area(x, y, *_default_size(stored))
+
+
+def _default_size(stored: StoredWorld) -> tuple[int, int]:
+    """Width and height of an area."""
+    side = min(AREA_SIZE, stored.size)
+    return side, side
 
 
 def _at_least(minimum: int) -> Callable[[str], int]:

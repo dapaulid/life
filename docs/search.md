@@ -34,7 +34,7 @@ Claude cannot watch a running world, only still images and text. Planned views:
 | magnifier | a small area, cell by cell and tick by tick: how is a creature built? Dani considers this one very important, it is the basis for telling species apart |
 | overview | many worlds side by side, later for the gallery |
 
-**Scenes are stored as recipes** (rule, start, size, ticks, area), not as images: about 300 bytes instead of 270 KB for a film, and any view can show them, also future ones. Possible because there is no randomness. GIFs are only committed when a document shows them. A sheet with all ticks side by side was tried and dropped for now, the film shows movement better (Dani, 2026-12-26).
+**Scenes are stored as recipes** (rule, start, size, ticks, area), not as images: about 350 bytes instead of 270 KB for a film, and any view can show them, also future ones. Possible because there is no randomness. A **checksum** of the cells and labels shown tells if a scene no longer looks as it did when it was saved, as in economy1267 (Dani); `pls check` compares all scenes. No version number: `git log` on the scene file leads to the code of that time. GIFs are only committed when a document shows them. A sheet with all ticks side by side was tried and dropped for now, the film shows movement better (Dani, 2026-12-26).
 
 ## What we are looking for
 

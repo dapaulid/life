@@ -18,22 +18,24 @@ _NEVER_ALIVE = (0, 0, 0)
 
 _FRAME_COLOR = (60, 60, 60)
 _LABEL_COLOR = (230, 230, 230)
-_IMAGE_WIDTH = 1024  # pixels aimed at; cells get as large as fits
+_WORLD_PIXELS = 1024  # aimed at for the longer side; cells get as large as fits
+_MIN_WIDTH = 480  # pixels, room for the title above a narrow area
 _MARGIN = 36  # pixels, room for the labels
 _MIN_LABEL_DISTANCE = 50  # pixels
 _LABEL_STEPS = (1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024)  # cells
 
 
 def render(frames: Sequence[Cells], area: Area, title: str) -> Image.Image:
-    pixels = np.full((area.width, area.width, 3), _NEVER_ALIVE, dtype=np.uint8)
+    pixels = np.full((area.height, area.width, 3), _NEVER_ALIVE, dtype=np.uint8)
     for i, cells in enumerate(frames):
         progress = i / max(1, len(frames) - 1)
         pixels[area.cut(cells) == 1] = _color(progress)
-    scale = max(1, _IMAGE_WIDTH // area.width)
+    scale = max(1, _WORLD_PIXELS // max(area.width, area.height))
     world = Image.fromarray(pixels).resize(
-        (area.width * scale, area.width * scale), Image.Resampling.NEAREST
+        (area.width * scale, area.height * scale), Image.Resampling.NEAREST
     )
-    image = Image.new("RGB", (world.width + 2 * _MARGIN, world.height + 2 * _MARGIN), _FRAME_COLOR)
+    image_size = (max(world.width, _MIN_WIDTH) + 2 * _MARGIN, world.height + 2 * _MARGIN)
+    image = Image.new("RGB", image_size, _FRAME_COLOR)
     image.paste(world, (_MARGIN, _MARGIN))
     _draw_labels(ImageDraw.Draw(image), area, scale, title)
     return image
@@ -50,16 +52,22 @@ def _color(progress: float) -> tuple[int, ...]:
 def _draw_labels(draw: ImageDraw.ImageDraw, area: Area, scale: int, title: str) -> None:
     """The title above, x below and y on the left."""
     draw.text((_MARGIN, _MARGIN // 2), title, fill=_LABEL_COLOR, anchor="lm")
-    end = _MARGIN + area.width * scale
+    bottom = _MARGIN + area.height * scale
     step = next(
         (step for step in _LABEL_STEPS if step * scale >= _MIN_LABEL_DISTANCE), _LABEL_STEPS[-1]
     )
-    for cell in range(area.width):
-        middle = _MARGIN + cell * scale + scale // 2
-        x, y = area.left + cell, area.top - cell
+    for column in range(area.width):
+        x, middle = area.left + column, _middle(column, scale)
         if x % step == 0:
-            draw.line((middle, end, middle, end + 4), fill=_LABEL_COLOR)
-            draw.text((middle, end + 6), str(x), fill=_LABEL_COLOR, anchor="mt")
+            draw.line((middle, bottom, middle, bottom + 4), fill=_LABEL_COLOR)
+            draw.text((middle, bottom + 6), str(x), fill=_LABEL_COLOR, anchor="mt")
+    for row in range(area.height):
+        y, middle = area.top - row, _middle(row, scale)
         if y % step == 0:
             draw.line((_MARGIN - 4, middle, _MARGIN, middle), fill=_LABEL_COLOR)
             draw.text((_MARGIN - 6, middle), str(y), fill=_LABEL_COLOR, anchor="rm")
+
+
+def _middle(cell: int, scale: int) -> int:
+    """Pixel in the middle of a row or column."""
+    return _MARGIN + cell * scale + scale // 2

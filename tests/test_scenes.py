@@ -16,7 +16,8 @@ SCENE = Scene(
     world=library.find("creatures", library.load_all()),
     first_tick=5,
     ticks=7,
-    area=Area(1, -2, 9),
+    area=Area(1, -2, 9, 5),
+    checksum="0123abcd",
 )
 
 
@@ -43,4 +44,20 @@ def test_bad_names_are_refused(name: str, tmp_path: Path) -> None:
 def test_stored_scenes_are_valid() -> None:
     for scene in scenes.load_all():
         assert scene.about
-        assert scene.area.width <= scene.world.size
+        assert max(scene.area.width, scene.area.height) <= scene.world.size
+
+
+@pytest.mark.parametrize("scene", scenes.load_all(), ids=lambda scene: scene.name)
+def test_stored_scenes_show_what_they_did(scene: Scene) -> None:
+    assert scenes.checksum(scene.play(), scene.area) == scene.checksum
+
+
+def test_checksum_notices_cells_and_labels() -> None:
+    cells, labels = SCENE.play()[0]
+    same = scenes.checksum([(cells, labels)], SCENE.area)
+    x, y = SCENE.area.x + 128, SCENE.area.y + 128
+    other_cells, other_labels = cells.copy(), labels.copy()
+    other_cells[y, x] ^= 1
+    other_labels[y, x] += 1
+    assert scenes.checksum([(other_cells, labels)], SCENE.area) != same
+    assert scenes.checksum([(cells, other_labels)], SCENE.area) != same

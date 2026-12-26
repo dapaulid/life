@@ -17,7 +17,7 @@ _GAP = "   "
 def render(frames: Sequence[Cells], first_tick: int, area: Area) -> str:
     """Ticks side by side. Each row starts with its y, each block names the
     x of its first and last column."""
-    y_labels = [str(area.top - row) for row in range(area.width)]
+    y_labels = [str(area.top - row) for row in range(area.height)]
     label_width = max(len(label) for label in y_labels)
     last_title = _title(first_tick + len(frames) - 1)
     frame_width = max(area.width, len(_x_axis(area)), len(last_title))

@@ -13,6 +13,7 @@ from .rule import NEIGHBORS, Rule
 from .world import DEFAULT_SIZE, Cells, Start, World
 
 type Labels = npt.NDArray[np.uint8]
+type Frame = tuple[Cells, Labels]  # one tick
 
 NO_LABEL = 0
 # As LABEL_COLORS in web/player/main.js, checked by a test.
@@ -47,6 +48,10 @@ class LabeledWorld(World):
             self.labels = _inherit(self.labels, self.cells)
             if self.tick == self.size // 2:
                 self.labels = _label_patterns(self.cells)
+
+    def labeled_frames(self, count: int) -> list[Frame]:
+        """This tick and the following ones, `count` in total."""
+        return [(cells, self.labels) for cells in self.frames(count)]
 
 
 def _inherit(labels: Labels, cells: Cells) -> Labels:

@@ -6,6 +6,8 @@ import pytest
 import view
 from view import Folders
 
+from bigbang import scenes
+
 
 def test_without_arguments_lists_the_worlds(capsys: pytest.CaptureFixture[str]) -> None:
     assert view.main([]) == 0
@@ -13,7 +15,7 @@ def test_without_arguments_lists_the_worlds(capsys: pytest.CaptureFixture[str]) 
 
 
 def test_magnifier_at_a_spot(capsys: pytest.CaptureFixture[str]) -> None:
-    arguments = "sand --tick 0 --ticks 1 --at -1 0 --width 4 --size 32"
+    arguments = "sand --tick 0 --ticks 1 --at -1 0 --width 4 --height 4 --size 32"
     assert view.main(arguments.split()) == 0
     out = capsys.readouterr().out
     assert " 0   ...#" in out
@@ -33,7 +35,7 @@ def test_trail_writes_an_image(tmp_path: Path, capsys: pytest.CaptureFixture[str
     assert view.main([*arguments.split(), "--at", "3", "-4"], Folders(output=tmp_path)) == 0
     names = sorted(path.name for path in tmp_path.iterdir())
     assert names == [
-        "worlds-invbang-creatures-trail-5-3-32-at-3--4-24.png",
+        "worlds-invbang-creatures-trail-5-3-32-at-3--4-24-24.png",
         "worlds-invbang-creatures-trail-5-3-32.png",
     ]
     assert names[1] in capsys.readouterr().out
@@ -43,8 +45,8 @@ def test_film_saved_as_scene_can_be_shown_again(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     folders = Folders(output=tmp_path / "output", scenes=tmp_path / "scenes")
-    film = "creatures --film 5 --ticks 3 --size 32 --at 1 2 --width 8 --save my-scene --about"
-    assert view.main([*film.split(), "Something happens"], folders) == 0
+    film = "creatures --film 5 --ticks 3 --size 32 --at 1 2 --width 8 --height 6 --save my-scene"
+    assert view.main([*film.split(), "--about", "Something happens"], folders) == 0
     assert view.main(["my-scene"], folders) == 0
     first, second = sorted(folders.output.iterdir())
     assert first.read_bytes() == second.read_bytes()
@@ -52,17 +54,28 @@ def test_film_saved_as_scene_can_be_shown_again(
     assert view.main([], folders) == 0
     assert "Something happens" in capsys.readouterr().out
     with pytest.raises(SystemExit):  # the name is taken
-        view.main([*film.split(), "Again"], folders)
+        view.main(film.split(), folders)
+
+
+def test_changed_scene_gives_a_warning(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    folders = Folders(output=tmp_path / "output", scenes=tmp_path / "scenes")
+    view.main(["creatures", "--film", "5", "--ticks", "2", "--size", "32", "--save", "s"], folders)
+    path = folders.scenes / "s.json"
+    checksum = scenes.load_all(folders.scenes)[0].checksum
+    path.write_text(path.read_text("utf-8").replace(checksum, "00000000"), encoding="utf-8")
+    assert view.main(["s"], folders) == 1
+    assert "checksum differs" in capsys.readouterr().err
+    assert view.main(["s", "--ticks", "1"], folders) == 0  # another excerpt, nothing to compare
 
 
 def test_scene_gives_its_area_to_other_views(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     folders = Folders(output=tmp_path / "output", scenes=tmp_path / "scenes")
-    film = "creatures --film 5 --ticks 1 --at 1 2 --width 8 --save s"
+    film = "creatures --film 5 --ticks 1 --at 1 2 --width 8 --height 6 --save s"
     view.main(film.split(), folders)
     view.main(["s", "--tick", "5"], folders)
-    view.main(["s", "--tick", "5", "--width", "4"], folders)
+    view.main(["s", "--tick", "5", "--width", "4", "--height", "4"], folders)
     out = capsys.readouterr().out
     assert out.count("area around 1 2") == 2
 
@@ -73,8 +86,9 @@ def test_scene_gives_its_area_to_other_views(
         ("creatures", "--film, --trail or --tick"),
         ("creaturs --tick 1", "did you mean 'creatures'"),
         ("creatures --tick -1", "at least 0"),
-        ("creatures --tick 1 --size 16 --width 20", "wider than the world"),
+        ("creatures --tick 1 --size 16 --width 20 --height 5", "larger than the world"),
         ("creatures --tick 1 --trail 1", "not allowed with"),
+        ("creatures --tick 1 --width 5", "belong together"),
         ("creatures --tick 1 --save x", "--save needs --film"),
     ],
 )
