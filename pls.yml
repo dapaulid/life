@@ -4,6 +4,11 @@ tasks:
     run: uv run python tools/view.py
     output: stream
 
+  species:
+    desc: which species live in a world (NAME, --tick TICK)
+    run: uv run python tools/species.py
+    output: stream
+
   format:
     desc: format the code and apply safe lint fixes
     run: |

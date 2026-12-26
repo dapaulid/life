@@ -69,16 +69,36 @@ Two flipped entries can already be enough for a world to live. Six of the 497 we
 
 Probable reason: for the big bang to work, a single cell must grow. But then every stray single cell anywhere starts to grow as well, and the empty space fills up. Good worlds have to avoid stray single cells, or cope with them. The similarity used here (which entries of the rule are used how often) does not recognize creatures; a metric for movement is needed.
 
+### Measured: how rare are species? (2026-12-26)
+
+`pls species` recognizes species: it puts each pattern alone into an empty world and watches if its shape comes back. With it, two samples of random rules (random density, `rule[0] = 0`, size 128, tick 600, 40 seconds on 8 processes each):
+
+| | Creatures are cells | Creatures are holes |
+|---|---|---|
+| start | true big bang | true big bang, looked at with inverted colors (the same as inv bang) |
+| rules tried | 4733 | 3889 |
+| sparse enough to see patterns | 181 | 419 |
+| at least 1 species | 41 | 337 |
+| **at least 2 species** | **0** | **255** |
+| at least 2 different velocities | 0 | 1 |
+
+What this says:
+
+* **Dani's suspicion of a problem of principle looks right.** Worlds with several species are common (about 7 %) when the big bang grows into a full area and the creatures are what the front leaves behind. With creatures made of cells, random search found none. This does not prove that there are none, but they are at least much rarer.
+* **`creatures` is special:** it has two different moving velocities (walker and faller) besides the blinkers. Only 1 of 3889 rules reached two.
+* **The number of species is not enough as a metric.** Many worlds have dozens of species that are only different clumps moving the same way, so they never meet. The number of velocities is better, but can be fooled too: the one hit consists of lines gliding left and right without ever touching ([image](images/gliding-lines.png)). What seems to be missing is **encounters**: things that meet, and something new comes out.
+
+For comparison, our favorites at tick 1000: `blockades` 17 species, 12 of them moving; `comets` 10 and 10; `creatures` 8 and 5; `diagonal` 3 and 3; `settlers` 12 and none.
+
+Limits of the method: worlds with more than 15 % living cells are not looked at, and cells up to 3 apart count as one pattern (measured on `creatures`: 2 leaves 15 % of the cells without species at tick 1500, 3 none).
+
 ## Ideas and open questions
 
-* **Species:** give patterns that appear again and again an identity. A creature changes its shape while it moves, so a species is probably a cycle of shapes with a period and a displacement, not a single shape.
+* **Species:** give patterns that appear again and again an identity. A creature changes its shape while it moves, so a species is a cycle of shapes with a period and a displacement, not a single shape. Done, see above.
 * **Metric from trails:** how many things move, and how differently? Probably says more than density.
+* **Metric from encounters:** count how often patterns meet and species change. Next candidate after species and velocities.
+* **Accept inv bang after all?** Follows from the measurement above. Open, for Dani to decide.
 * **Reproduction:** in `creatures`, a walker and a blinker can produce a faller (see [concept.md](concept.md)). Which encounters are there, and does any species make more of itself?
-* **Finding species automatically** (proposed as the next step, e.g. `pls species creatures`; not started): put each pattern alone into an empty world and look for its period and displacement. Could be the metric for movement we need. What we learned doing it by hand:
-  * Compare the shape relative to its lowest x and y, and remember the tick of each shape: the first repetition gives period and displacement. 400 ticks were plenty for the three species.
-  * Cells of one creature need not touch: a walker has gaps of one cell, some fallers carry a part even further away. The connected patterns of the labels are therefore too small as creatures; joining cells up to 2 apart kept walker and blinker separate until they met.
-  * A species must not depend on the phase in which it is caught: use the whole cycle of shapes as identity.
-  * Irregular things without a period exist too, and some patterns die when they are alone.
 * **Colors by species** in films, as an alternative to labels: always the same color for fallers, for example.
 * **Coordinates in the player** under the mouse, so that Dani can tell Claude a spot. Not decided.
 * **Replacing the search of 2020:** the files directly in `src/` stay until the new search takes over their job, then they go. `rule_gen.py` and the metrics are the parts worth a look.

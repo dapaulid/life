@@ -1,0 +1,13 @@
+{
+  "about": "The largest species seen in creatures so far: 14 to 20 cells, falls at full speed, repeats every 8 ticks.",
+  "size": 256,
+  "rule": "8Mb3x0gx501qDHgwg20l0i0w2cskgbya1EwdipQ8wA8n8rgkE74Awa0hh5Gh81F1g7ggM96125s18R080B7wB3",
+  "initial": "invbang",
+  "first_tick": 1500,
+  "ticks": 41,
+  "x": -112,
+  "y": 50,
+  "width": 40,
+  "height": 40,
+  "checksum": "4d961f76"
+}

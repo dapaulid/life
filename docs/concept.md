@@ -72,8 +72,13 @@ Observations by Claude, size 256, creatures made of cells (`worlds/invbang/creat
 | faller | 3 to 5, some with more attached (6 to 10) | 4 ticks | 4 cells down per period, as fast as anything can be | long vertical lines |
 | walker | 3 or 4 | 4 ticks | 1 cell to the left per period | short horizontal lines, often several at regular distances |
 | blinker | 2 | 2 ticks | none | dots |
+| jellyfish | 14 to 20 | 8 ticks | 8 cells down per period | broad vertical lines |
 
-There are also larger, irregular things that move down; the one tested had no period within 400 ticks.
+While the world is young there are also irregular things without a period. They disappear: at tick 1500, `pls species` assigns **every single cell** to one of 8 species (27 walkers, 17 blinkers, 8 plain fallers, 3 jellyfish and a few larger relatives of the faller and the blinker).
+
+![A jellyfish](images/jellyfish.gif)
+
+The scene `jellyfish`: ticks 1500, 1508, 1516 and so on show the same shape, 8 cells lower each time.
 
 One period of each (`pls view creatures --tick 900 --at ...`):
 
@@ -126,4 +131,4 @@ Trail of ticks 900 to 959, a kind of long exposure (blue is early, orange is lat
 | trail | image of many ticks in one, color shows the time |
 | label | color of a pattern, given to all patterns at tick `size / 2` and passed on: a new cell takes the most frequent label among its neighbors. Shows ancestry, not species. The same in the player and in films |
 | scene | an interesting moment, stored in `data/scenes/` as the recipe to compute it again |
-| species | a kind of pattern that appears again and again; how to tell species apart is open, see [search.md](search.md) |
+| species | a pattern whose shape comes back when it is alone in an empty world, at rest or on the move; identified by its whole cycle of shapes (`src/bigbang/species.py`) |

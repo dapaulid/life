@@ -31,7 +31,7 @@ cache_dir = "build/.cache/pytest"
 
 [tool.coverage.run]
 branch = true
-source = ["bigbang", "view"]
+source = ["bigbang", "species", "view"]
 data_file = "build/.cache/coverage/data"
 
 [tool.coverage.report]

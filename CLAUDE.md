@@ -17,6 +17,7 @@ Started by Dani in September 2020, paused in February 2021, continued by Dani an
 pls view                                      # list of all worlds
 pls view creatures --film 850 --at 8 -36 --width 48 --height 48   # GIF for Dani, tick by tick in the colors of the player; --save NAME --about TEXT stores it as scene
 pls view walker-meets-blinker                 # a stored scene
+pls species creatures --tick 1500             # which species live there: count, period, movement, and where to find one
 pls view creatures --trail 900                # image of the movement from tick 900 on, in build/view/
 pls view creatures --tick 900 --at 12 -24     # magnifier: an area as text, tick by tick (--width with --height, --ticks); without --at the busiest one
 pls check                                     # lint, types and tests, before every commit
@@ -40,6 +41,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `src/bigbang/rule.py`, `world.py` | rule and simulation, same orientation as the player |
 | `src/bigbang/library.py` | finds stored worlds by name: `data/`, and the examples in the player's `main.js` |
 | `src/bigbang/labels.py` | colors of patterns, exactly as in the player |
+| `src/bigbang/species.py`, `tools/species.py` | recognizes species; `pls species` |
 | `src/bigbang/scenes.py`, `data/scenes/` | interesting moments, stored as recipe instead of images, with a checksum of what they show |
 | `src/bigbang/area.py`, `views/` | a part of a world; magnifier, trail and film |
 | `tools/view.py` | `pls view` |
