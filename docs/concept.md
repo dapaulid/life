@@ -109,11 +109,22 @@ blinker  #.      .#
 | jellyfish and walker or blinker | fallers, walkers and blinkers, each in 4 to 26 % |
 | two walkers, two blinkers | none of the four anew |
 
-So walkers and blinkers are enough to make everything else: first a faller, and with it a jellyfish. And a jellyfish can break up into the small ones again. In the world itself, larger irregular things take part as well: in the scene `jellyfish-birth` one of them runs into a walker around tick 1054, and a jellyfish falls out of it at tick 1078.
+So walkers and blinkers are enough to make everything else: first a faller, and with it a jellyfish. And a jellyfish can break up into the small ones again. In the world itself, larger things take part as well, see the next section.
 
-![Birth of a jellyfish](images/jellyfish-birth.gif)
+**Mothers** (provisional name) fall at full speed like a jellyfish, but leave a trail of children behind. Found on 2026-12-26, because Dani did not believe the first explanation of the scene below. Each was taken out of the world and watched alone for 240 ticks:
 
-**Something new comes out of an encounter:** at tick 918 a walker hits a blinker near (12, -25). The two become a growing, irregular thing, and from tick 928 on a faller leaves it downwards. Around tick 946 this faller hits another walker, and both vanish. Of the irregular thing, only a new blinker remains. This may be what "Reproduction!" was about. Not every encounter ends like this: between ticks 980 and 1000, another walker and blinker simply vanish.
+| Mother | Where | Leaves behind |
+|---|---|---|
+| of walkers | tick 1000, around (110, 80) | one walker every 20 ticks |
+| of blinkers | tick 1050, around (114, 70) | one blinker every 16 ticks |
+
+The lower part of each repeats exactly with this period. `pls species` does not recognize them, because with the trail their shape as a whole never comes back.
+
+In the scene `mother-meets-walker`, the mother of blinkers runs into a walker around tick 1054, falls on as a jellyfish, and has no more children. The walker had been left there by the mother of walkers, which fell through the same place before. Checked by taking the walker away: then no jellyfish appears, and the mother goes on leaving blinkers. Taking away the other jellyfish nearby changes nothing.
+
+![A mother meets a walker](images/mother-meets-walker.gif)
+
+**Something new comes out of an encounter:** at tick 918 a walker hits a blinker near (12, -25). The two become a growing, irregular thing, and from tick 928 on a faller leaves it downwards. Around tick 946 this faller hits another walker, and both vanish. Of the irregular thing, only a new blinker remains. This, or the mothers above, may be what "Reproduction!" was about. Not every encounter ends like this: between ticks 980 and 1000, another walker and blinker simply vanish.
 
 ![A walker meets a blinker](images/walker-meets-blinker.gif)
 

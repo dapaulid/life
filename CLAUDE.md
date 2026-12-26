@@ -10,6 +10,7 @@ Started by Dani in September 2020, paused in February 2021, continued by Dani an
 |---|---|
 | what a world, a rule or a rule string is; what we know about certain worlds | `docs/concept.md` |
 | anything about the search: what was tried, the plan, open questions | `docs/search.md` |
+| thoughts beyond the project, Dani likes to philosophize; add to it when a good one comes up | `docs/philosophy.md` |
 
 ## Commands
 

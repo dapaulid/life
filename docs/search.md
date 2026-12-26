@@ -97,8 +97,9 @@ Limits of the method: worlds with more than 15 % living cells are not looked at,
 * **Species:** give patterns that appear again and again an identity. A creature changes its shape while it moves, so a species is a cycle of shapes with a period and a displacement, not a single shape. Done, see above.
 * **Metric from trails:** how many things move, and how differently? Probably says more than density.
 * **Metric from encounters:** count how often patterns meet and species change. Next candidate after species and velocities.
-* **Reproduction:** in `creatures`, a walker and a blinker can produce a faller (see [concept.md](concept.md)). The encounters of the four main species are measured there. Open: does any species reliably make more of itself?
-* **Colors by species** in films, as an alternative to labels: always the same color for fallers, for example.
+* **Reproduction:** in `creatures`, a walker and a blinker can produce a faller (see [concept.md](concept.md)). The encounters of the four main species are measured there. There are also mothers, which leave a walker or a blinker behind at regular intervals. Open: does any species reliably make more of itself?
+* **Recognize mothers:** `pls species` misses them. Their front repeats while the trail behind them grows. Perhaps a good sign of an interesting world.
+* **Colors by species** in films, as an alternative to labels: always the same color for fallers, for example. Dani finds late films hard to follow because everything around has the same label and is green. Preview made on 2026-12-26, not decided.
 * **Coordinates in the player** under the mouse, so that Dani can tell Claude a spot. Not decided.
 * **Replacing the search of 2020:** the files directly in `src/` stay until the new search takes over their job, then they go. `rule_gen.py` and the metrics are the parts worth a look.
 * **One file format** for `data/rules` and `data/worlds`. Not decided.
