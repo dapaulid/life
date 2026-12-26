@@ -63,6 +63,18 @@ def test_film_shows_cells_in_the_color_of_their_label(tmp_path: Path) -> None:
         assert image.convert("RGB").getpixel(last) == (255, 255, 0)
 
 
+def test_sheet_shows_first_and_last_tick(tmp_path: Path) -> None:
+    first, last = single_cell(-4, 3), single_cell(3, -4)  # top left, bottom right
+    empty = np.zeros((8, 8), dtype=np.uint8)
+    cells = [first, *[empty] * 20, last]
+    film.save_sheet([(c, c * 3) for c in cells], 0, whole_world(8), tmp_path / "sheet.png")
+    with Image.open(tmp_path / "sheet.png") as image:
+        assert image.size == (4 * 672, 2 * (672 + 22))
+        assert image.getpixel((42, 22 + 42)) == (255, 165, 0)
+        assert image.getpixel((image.width - 42, image.height - 42)) == (255, 165, 0)
+        assert image.getpixel((672 + 42, 22 + 42)) == (18, 18, 22)
+
+
 def test_narrow_areas_leave_room_for_the_title(tmp_path: Path) -> None:
     area = Area(0, 0, 1, 8)
     cells = single_cell(0, 0)

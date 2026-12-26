@@ -10,6 +10,7 @@ pls view mother-meets-walker --colors species    each species in its own color, 
 
 The big bang is at 0 0, x points right and y points up.
 --width and --height always come together; without them the area is 24 x 24.
+--sheet shows moments of a film side by side in one image, for Claude.
 --save NAME stores a film as scene: only the recipe, not the images.
 In the terminal of VS Code, films and trails open in a tab by themselves.
 """
@@ -86,6 +87,8 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
         parser.error("--save needs --film: a scene is a film")
     if options.colors is Colors.SPECIES and (options.tick, options.trail) != (None, None):
         parser.error("--colors is only for films")
+    if options.sheet and (options.tick, options.trail) != (None, None):
+        parser.error("--sheet is only for films")
 
     area = _chosen_area(options, stored, scene)
     print(f"{stored.name}, start {stored.start}, size {stored.size}")
@@ -105,7 +108,7 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
             except SceneError as error:
                 parser.error(str(error))
         try:
-            _show_film(stored, frames, options.film, area, folders.output, options.colors)
+            _show_film(stored, frames, options.film, area, folders.output, options)
         except SpeciesError as error:
             parser.error(str(error))
     elif scene:
@@ -113,7 +116,7 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
         area = area or scene.area
         frames = _play(stored, scene.first_tick, options.ticks or scene.ticks)
         try:
-            _show_film(stored, frames, scene.first_tick, area, folders.output, options.colors)
+            _show_film(stored, frames, scene.first_tick, area, folders.output, options)
         except SpeciesError as error:
             parser.error(str(error))
         is_unchanged = (stored, len(frames), area) == (scene.world, scene.ticks, scene.area)
@@ -140,10 +143,10 @@ def _show_film(
     first_tick: int,
     area: Area,
     output: Path,
-    colors: Colors,
+    options: argparse.Namespace,
 ) -> None:
     view, palette = "film", LABEL_COLORS
-    if colors is Colors.SPECIES:
+    if options.colors is Colors.SPECIES:
         colored = species_colors.color(stored.rule, [cells for cells, _ in frames])
         view, palette, frames = "film-species", species_colors.PALETTE, colored.frames
         visible = {
@@ -154,8 +157,12 @@ def _show_film(
         for number, color, meaning in colored.legend:
             if number in visible:
                 print(f"{color:<8}{meaning}")
-    path = _output_path(output, stored, view, first_tick, len(frames), area, ".gif")
-    film.save(frames, first_tick, area, path, palette)
+    if options.sheet:
+        path = _output_path(output, stored, f"{view}-sheet", first_tick, len(frames), area, ".png")
+        film.save_sheet(frames, first_tick, area, path, palette)
+    else:
+        path = _output_path(output, stored, view, first_tick, len(frames), area, ".gif")
+        film.save(frames, first_tick, area, path, palette)
     _present(path)
 
 
@@ -247,6 +254,7 @@ def _parser() -> argparse.ArgumentParser:
         default=Colors.PLAYER,
         help="of a film: ancestry as in the player (default), or species",
     )
+    parser.add_argument("--sheet", action="store_true", help="one image instead of a film")
     parser.add_argument("--save", metavar="NAME", help="store the film as scene")
     parser.add_argument("--about", default="", metavar="TEXT", help="what the scene shows")
     return parser

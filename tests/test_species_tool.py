@@ -14,6 +14,21 @@ def test_report(capsys: pytest.CaptureFixture[str]) -> None:
     assert any("without species" in line for line in lines)
 
 
+def test_alone_shows_what_becomes_of_a_creature(capsys: pytest.CaptureFixture[str]) -> None:
+    """In the world this one meets a walker instead and becomes a jellyfish."""
+    assert species.main(["creatures", "--tick", "1050", "--alone", "114", "68"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[2].endswith("not recognized")
+    assert lines[5].startswith("1050   33")
+    assert "1 blinker mother" in lines[-1] and "blinker;" in lines[-1]
+    assert "jellyfish" not in "".join(lines)
+
+
+def test_alone_until_nothing_is_left(capsys: pytest.CaptureFixture[str]) -> None:
+    assert species.main(["creatures", "--tick", "1052", "--alone", "113", "75"]) == 0
+    assert capsys.readouterr().out.splitlines()[-1].endswith("nothing")
+
+
 @pytest.mark.parametrize(
     ("arguments", "message"),
     [("creaturs", "did you mean"), ("player/creatures", "too dense")],

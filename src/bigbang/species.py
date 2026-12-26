@@ -119,9 +119,11 @@ class Observer:
         density = cells.mean()
         if density > MAX_DENSITY:
             raise SpeciesError(f"{density:.0%} of the cells are alive, too dense to see patterns")
-        patterns = find_patterns(cells)
-        kinds = [self.identify(pattern) for pattern in patterns]
-        return self._put_together(patterns, kinds, len(cells))
+        return self._recognize(find_patterns(cells), len(cells))
+
+    def observe_plane(self, spots: Iterable[Spot]) -> list[Sighting]:
+        """The same on an endless plane."""
+        return self._recognize(_groups(spots), None)
 
     def identify(self, pattern: Iterable[Spot]) -> Kind:
         spots = list(pattern)
@@ -237,10 +239,9 @@ class Observer:
             seen_from_here = tuple(sorted((other_x - x, other_y - y) for other_x, other_y in spots))
             self._phases[shape].add(_Phase(kind, seen_from_here))
 
-    def _put_together(
-        self, patterns: list[list[Spot]], kinds: list[Kind], size: int
-    ) -> list[Sighting]:
+    def _recognize(self, patterns: list[list[Spot]], size: int | None) -> list[Sighting]:
         """Creatures that consist of several patterns at the moment become one again."""
+        kinds = [self.identify(pattern) for pattern in patterns]
         owners = {
             _wrapped(spot, size): number
             for number, pattern in enumerate(patterns)
@@ -289,7 +290,7 @@ def _groups(spots: Iterable[Spot], size: int | None = None) -> list[list[Spot]]:
             for dx in offsets:
                 for dy in offsets:
                     beyond = (x + dx, y + dy)
-                    inside = _wrapped(beyond, size) if size else beyond
+                    inside = _wrapped(beyond, size)
                     if inside in unvisited:
                         unvisited.remove(inside)
                         group.append(beyond)
@@ -323,7 +324,9 @@ def _find_alone(shape: Shape, spots: list[Spot]) -> set[Spot]:
     return found
 
 
-def _wrapped(spot: Spot, size: int) -> Spot:
+def _wrapped(spot: Spot, size: int | None) -> Spot:
+    if size is None:
+        return spot
     middle = size // 2
     x, y = spot
     return (x + middle) % size - middle, (y + middle) % size - middle

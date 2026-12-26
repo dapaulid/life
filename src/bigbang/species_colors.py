@@ -9,9 +9,9 @@ from dataclasses import dataclass
 import numpy as np
 
 from .labels import Color, Frame, Labels
-from .names import load
+from .names import describe, load
 from .rule import Rule
-from .species import Fate, Kind, Mother, Observer, Species
+from .species import Fate, Observer
 from .world import Cells
 
 # Strong colors, easy to tell from white.
@@ -60,25 +60,9 @@ def color(rule: Rule, worlds: Sequence[Cells]) -> ColoredFilm:
                 numbers[(y + size // 2) % size, (x + size // 2) % size] = number
         frames.append((cells, numbers))
 
-    legend = [
-        (_NUMBERS[color], color, names[kind].text if kind in names else describe(kind))
-        for kind, color in colors.items()
-    ]
+    legend = [(_NUMBERS[color], color, describe(kind, names)) for kind, color in colors.items()]
     legend += [
         (_NUMBERS[_OTHERS], _OTHERS, "other species"),
         (_NUMBERS[_UNKNOWN], _UNKNOWN, "not recognized"),
     ]
     return ColoredFilm(frames, legend)
-
-
-def describe(kind: Kind) -> str:
-    match kind:
-        case Species():
-            cells = str(kind.min_cells)
-            if kind.max_cells > kind.min_cells:
-                cells += f"-{kind.max_cells}"
-            return f"{cells} cells, period {kind.period}, movement {kind.direction}"
-        case Mother():
-            return f"mother, period {kind.period}, movement {kind.direction}"
-        case Fate():
-            return kind.value

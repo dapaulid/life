@@ -5,13 +5,15 @@ tasks:
     output: stream
 
   species:
-    desc: which species live in a world (NAME, --tick TICK)
+    desc: which species live in a world (NAME, --tick TICK, --alone X Y)
     run: uv run python tools/species.py
     output: stream
 
   format:
     desc: format the code and apply safe lint fixes
+    # formatting first breaks most lines that are too long; once more after the fixes
     run: |
+      uv run ruff format .
       uv run ruff check --fix .
       uv run ruff format .
     sources: [src/bigbang/**, tests/**, tools/**, pyproject.toml, uv.lock]  # as for lint

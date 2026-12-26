@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
 from .library import ROOT
 from .rule import Rule
-from .species import Kind, Observer, Spot
+from .species import Fate, Kind, Mother, Observer, Species, Spot
 
 FOLDER = ROOT / "data" / "species"
 
@@ -33,6 +34,22 @@ def load(rule: Rule, observer: Observer, folder: Path = FOLDER) -> dict[Kind, Na
             kind = observer.identify(_spots(species["shape"]))
             names[kind] = Name(species["name"], species["color"])
     return names
+
+
+def describe(kind: Kind, names: Mapping[Kind, Name]) -> str:
+    """The name, or what we know about it."""
+    if kind in names:
+        return names[kind].text
+    match kind:
+        case Species():
+            cells = str(kind.min_cells)
+            if kind.max_cells > kind.min_cells:
+                cells += f"-{kind.max_cells}"
+            return f"{cells} cells, period {kind.period}, movement {kind.direction}"
+        case Mother():
+            return f"mother, period {kind.period}, movement {kind.direction}"
+        case Fate():
+            return "not recognized"
 
 
 def _spots(rows: list[str]) -> list[Spot]:

@@ -70,6 +70,14 @@ def test_film_in_the_colors_of_species(tmp_path: Path, capsys: pytest.CaptureFix
     assert [path.name.count("film-species") for path in tmp_path.iterdir()] == [1]
 
 
+def test_sheet_is_one_image(tmp_path: Path) -> None:
+    film = "creatures --film 5 --ticks 3 --size 32 --sheet"
+    assert view.main(film.split(), Folders(output=tmp_path)) == 0
+    assert [path.name for path in tmp_path.iterdir()] == [
+        "worlds-invbang-creatures-film-sheet-5-3-32.png"
+    ]
+
+
 def test_film_saved_as_scene_can_be_shown_again(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -120,6 +128,7 @@ def test_scene_gives_its_area_to_other_views(
         ("creatures --tick 1 --width 5", "belong together"),
         ("creatures --tick 1 --save x", "--save needs --film"),
         ("creatures --tick 1 --colors species", "only for films"),
+        ("creatures --trail 1 --sheet", "only for films"),
         ("creatures --film 1 --ticks 1 --colors species", "too dense"),
     ],
 )

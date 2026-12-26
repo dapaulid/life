@@ -20,7 +20,9 @@ pls view creatures --film 850 --at 8 -36 --width 48 --height 48   # GIF for Dani
 pls view walker-meets-blinker                 # a stored scene
 pls species creatures --tick 1500             # which species live there: count, period, movement, and where to find one
 pls view mother-meets-walker --colors species # each species in its own color, with a legend
+pls view mother-meets-walker --sheet          # moments of a film in one image, for Claude
 pls view creatures --trail 900                # image of the movement from tick 900 on, in build/view/
+pls species creatures --tick 1050 --alone 114 68  # what becomes of the creature closest to there, alone
 pls view creatures --tick 900 --at 12 -24     # magnifier: an area as text, tick by tick (--width with --height, --ticks); without --at the busiest one
 pls check                                     # lint, types and tests, before every commit
 pls coverage                                  # tests with coverage, minimum 90 %
@@ -29,7 +31,7 @@ pls format                                    # format and apply safe lint fixes
 
 In the terminal of VS Code, `pls view` opens its images in a tab by itself. For Claude it only prints the path.
 
-**Look at worlds with `pls view`, not with throwaway scripts**, so that Dani and Claude see the same. If it does not show something you need, extend it.
+**Look at worlds with `pls view`, not with throwaway scripts**, so that Dani and Claude see the same. If it does not show something you need, extend it. **Before claiming what a creature is or does, check it with `pls species --alone`.**
 
 ## Layout
 
