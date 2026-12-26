@@ -92,7 +92,11 @@ blinker  #.      .#
          .#      #.
 ```
 
-**Something new comes out of an encounter:** at tick 918 a walker hits a blinker near (12, -25). The two become a growing, irregular thing, and from tick 928 on a faller leaves it downwards (`pls view creatures --tick 912 --at 12 -24 --width 18 --ticks 20`). This may be what "Reproduction!" was about.
+**Something new comes out of an encounter:** at tick 918 a walker hits a blinker near (12, -25). The two become a growing, irregular thing, and from tick 928 on a faller leaves it downwards. Around tick 946 this faller hits another walker, and both vanish. Of the irregular thing, only a new blinker remains. This may be what "Reproduction!" was about. Not every encounter ends like this: between ticks 980 and 1000, another walker and blinker simply vanish.
+
+![A walker meets a blinker](images/walker-meets-blinker.gif)
+
+This is the scene `walker-meets-blinker` (`pls view walker-meets-blinker`).
 
 | What | Observation |
 |---|---|
@@ -120,4 +124,6 @@ Trail of ticks 900 to 959, a kind of long exposure (blue is early, orange is lat
 | tick | one time step |
 | pattern | a connected group of cells |
 | trail | image of many ticks in one, color shows the time |
+| label | color of a pattern, given to all patterns at tick `size / 2` and passed on: a new cell takes the most frequent label among its neighbors. Shows ancestry, not species. The same in the player and in films |
+| scene | an interesting moment, stored in `data/scenes/` as the recipe to compute it again |
 | species | a kind of pattern that appears again and again; how to tell species apart is open, see [search.md](search.md) |

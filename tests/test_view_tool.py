@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 import view
+from view import Folders
 
 
 def test_without_arguments_lists_the_worlds(capsys: pytest.CaptureFixture[str]) -> None:
@@ -28,8 +29,8 @@ def test_magnifier_finds_the_busiest_area(capsys: pytest.CaptureFixture[str]) ->
 
 def test_trail_writes_an_image(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     arguments = "creatures --trail 5 --ticks 3 --size 32"
-    assert view.main(arguments.split(), tmp_path) == 0
-    assert view.main([*arguments.split(), "--at", "3", "-4"], tmp_path) == 0
+    assert view.main(arguments.split(), Folders(output=tmp_path)) == 0
+    assert view.main([*arguments.split(), "--at", "3", "-4"], Folders(output=tmp_path)) == 0
     names = sorted(path.name for path in tmp_path.iterdir())
     assert names == [
         "worlds-invbang-creatures-trail-5-3-32-at-3--4-24.png",
@@ -38,14 +39,43 @@ def test_trail_writes_an_image(tmp_path: Path, capsys: pytest.CaptureFixture[str
     assert names[1] in capsys.readouterr().out
 
 
+def test_film_saved_as_scene_can_be_shown_again(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    folders = Folders(output=tmp_path / "output", scenes=tmp_path / "scenes")
+    film = "creatures --film 5 --ticks 3 --size 32 --at 1 2 --width 8 --save my-scene --about"
+    assert view.main([*film.split(), "Something happens"], folders) == 0
+    assert view.main(["my-scene"], folders) == 0
+    first, second = sorted(folders.output.iterdir())
+    assert first.read_bytes() == second.read_bytes()
+
+    assert view.main([], folders) == 0
+    assert "Something happens" in capsys.readouterr().out
+    with pytest.raises(SystemExit):  # the name is taken
+        view.main([*film.split(), "Again"], folders)
+
+
+def test_scene_gives_its_area_to_other_views(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    folders = Folders(output=tmp_path / "output", scenes=tmp_path / "scenes")
+    film = "creatures --film 5 --ticks 1 --at 1 2 --width 8 --save s"
+    view.main(film.split(), folders)
+    view.main(["s", "--tick", "5"], folders)
+    view.main(["s", "--tick", "5", "--width", "4"], folders)
+    out = capsys.readouterr().out
+    assert out.count("area around 1 2") == 2
+
+
 @pytest.mark.parametrize(
     ("arguments", "message"),
     [
-        ("creatures", "--trail TICK or --tick TICK"),
+        ("creatures", "--film, --trail or --tick"),
         ("creaturs --tick 1", "did you mean 'creatures'"),
         ("creatures --tick -1", "at least 0"),
         ("creatures --tick 1 --size 16 --width 20", "wider than the world"),
         ("creatures --tick 1 --trail 1", "not allowed with"),
+        ("creatures --tick 1 --save x", "--save needs --film"),
     ],
 )
 def test_mistakes_are_explained(

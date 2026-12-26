@@ -13,7 +13,7 @@ Why it stalled, as we see it today (an assumption): the filter looks at a single
 
 ## Plan
 
-Agreed on 2026-12-26. Status: `pls view` has trail and magnifier since 2026-12-26; strip and overview are still open.
+Agreed on 2026-12-26. Status: `pls view` has trail, magnifier, film and scenes since 2026-12-26; strip and overview are still open.
 
 | Step | What | Result |
 |---|---|---|
@@ -30,8 +30,11 @@ Claude cannot watch a running world, only still images and text. Planned views:
 |---|---|
 | strip | the life of a world since the big bang |
 | trail | what moves, where to, how fast |
+| film | an area tick by tick as GIF, for Dani: the characters of the magnifier are hard to read for a human |
 | magnifier | a small area, cell by cell and tick by tick: how is a creature built? Dani considers this one very important, it is the basis for telling species apart |
 | overview | many worlds side by side, later for the gallery |
+
+**Scenes are stored as recipes** (rule, start, size, ticks, area), not as images: about 300 bytes instead of 270 KB for a film, and any view can show them, also future ones. Possible because there is no randomness. GIFs are only committed when a document shows them. A sheet with all ticks side by side was tried and dropped for now, the film shows movement better (Dani, 2026-12-26).
 
 ## What we are looking for
 
@@ -70,5 +73,6 @@ Probable reason: for the big bang to work, a single cell must grow. But then eve
 * **Metric from trails:** how many things move, and how differently? Probably says more than density.
 * **Reproduction:** in `creatures`, a walker and a blinker can produce a faller (see [concept.md](concept.md)). Which encounters are there, and does any species make more of itself?
 * **Finding species automatically:** put each pattern alone into an empty world and look for its period and displacement. Worked by hand for three species; could be the metric for movement we need.
+* **Colors by species** in films, as an alternative to labels: always the same color for fallers, for example.
 * **Coordinates in the player** under the mouse, so that Dani can tell Claude a spot. Not decided.
 * **One file format** for `data/rules` and `data/worlds`. Not decided.

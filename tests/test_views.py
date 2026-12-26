@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
+from PIL import Image
 
 from bigbang.area import Area, whole_world
-from bigbang.views import magnifier, trail
+from bigbang.views import film, magnifier, trail
 
 
 def single_cell(x: int, y: int) -> np.ndarray:
@@ -41,3 +44,20 @@ def test_trail_shows_time_as_color() -> None:
     assert top_left == (0, 80, 255)
     assert bottom_right == (255, 80, 0)
     assert image.getpixel((margin + 512, margin + 512)) == (0, 0, 0)
+
+
+def test_film_shows_cells_in_the_color_of_their_label(tmp_path: Path) -> None:
+    cells = [single_cell(-4, 3), single_cell(3, -4)]  # top left, then bottom right
+    labels = [cells[0] * 3, cells[1] * 6]  # orange, yellow
+    path = tmp_path / "film.gif"
+    film.save(zip(cells, labels, strict=True), 10, whole_world(8), path)
+
+    title, cell = 22, 672 // 8
+    first, last = (cell // 2, title + cell // 2), (672 - cell // 2, title + 672 - cell // 2)
+    with Image.open(path) as image:
+        assert image.info["duration"] == 1000
+        assert image.convert("RGB").getpixel(first) == (255, 165, 0)
+        assert image.convert("RGB").getpixel(last) == (18, 18, 22)
+        image.seek(1)
+        assert image.convert("RGB").getpixel(first) == (18, 18, 22)
+        assert image.convert("RGB").getpixel(last) == (255, 255, 0)
