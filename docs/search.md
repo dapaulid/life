@@ -92,13 +92,42 @@ For comparison, our favorites at tick 1000: `blockades` 17 species, 12 of them m
 
 Limits of the method: worlds with more than 15 % living cells are not looked at, and cells up to 3 apart count as one pattern (measured on `creatures`: 2 leaves 15 % of the cells without species at tick 1500, 3 none).
 
+### Measured: how rare are mothers? (2026-12-26)
+
+Mothers, patterns that leave children behind forever (see [concept.md](concept.md)), in worlds from inv bang, size 128, looked at in ticks 300 and 600.
+
+**Our stored worlds:** only `creatures` has any. `blockades`, `comets`, `diagonal` and `settlers` have none at these ticks, although they have several species.
+
+**Random rules** (random density, `rule[0] = 0`, 50 seconds on 8 processes):
+
+| | Rules |
+|---|---|
+| tried | 8329 |
+| full area does not stay full | 4271 |
+| does not become empty (more than 30 % alive at tick 150) | 3665 |
+| empty or too dense at ticks 300 and 600 | 257 |
+| something to see | 136 |
+| of these, at least 2 species | 101 |
+| **of these, at least 1 mother** | **3** |
+
+So mothers are about 30 times rarer than several species, and gliding lines have none. As a filter they are much stricter. But none of the three comes close to `creatures`: they are crowded, 2200 to 2900 cells in both moments together, `creatures` has 408. In `creatures` it is the empty space that lets one follow a creature and lets encounters matter. **Next: mothers and room together**, and evolution instead of pure chance, because chance alone needs thousands of rules for one mother.
+
+The two liveliest, to be judged by Dani (start inv bang):
+
+| Rule | What we see |
+|---|---|
+| `0a3HRN07sw2E4Nn0yN7r18IX0ETXEyqPY2n0VoO1q08g8PkEMkQyyWy6Ia0hJiKE4z5iG99do426wgjkhg9a-3` | "Rain": 2 mothers, 48 species, nearly everything falls down. Dani: a motorway with all lanes in the same direction, or a mix of Conway and Tetris |
+| `22640xE9151C8ghOhzQgja0V0j2o86g9dw2k28322084tqywUa1k2283db62Y0o8NhaeHwwe81gSA1040pq202` | "Clouds": no mothers, the only one with 2 velocities, irregular clouds between resting and rising things. Dani: like bacteria under a microscope; fast forward shows that it stays the same forever, drifting from left to right and upwards |
+
+So what `creatures` also has, and these do not show: **a story**. It starts wild, mothers appear and die out, and it calms down.
+
 ## Ideas and open questions
 
 * **Species:** give patterns that appear again and again an identity. A creature changes its shape while it moves, so a species is a cycle of shapes with a period and a displacement, not a single shape. Done, see above.
 * **Metric from trails:** how many things move, and how differently? Probably says more than density.
 * **Metric from encounters:** count how often patterns meet and species change. Next candidate after species and velocities.
 * **Reproduction:** in `creatures`, a walker and a blinker can produce a faller (see [concept.md](concept.md)). The encounters of the four main species are measured there. There are also mothers, which leave a walker or a blinker behind at regular intervals. Open: does any species reliably make more of itself?
-* **Mothers as a metric:** `pls species` recognizes them since 2026-12-26: a pattern whose own shape appears again in its future, with something added in each of the next 6 periods and all the rest unchanged. (With only 2 periods, patterns dragging something along passed as "faller mother".) Perhaps a good sign of an interesting world. Not measured yet with random rules.
+* **Mothers as a metric:** `pls species` recognizes them since 2026-12-26: a pattern whose own shape appears again in its future, with something added in each of the next 6 periods and all the rest unchanged. (With only 2 periods, patterns dragging something along passed as "faller mother".) A strict filter, but not enough alone, see the measurement above.
 * **Colors by species** in films: done (`--colors species`), because in late films everything around has the same label and is green. The colors of the player stay the default. Named species have a fixed color (`data/species/`), strong ones only: pink was too close to white, which means not recognized (Dani, 2026-12-26).
 * **Coordinates in the player** under the mouse, so that Dani can tell Claude a spot. Not decided.
 * **Replacing the search of 2020:** the files directly in `src/` stay until the new search takes over their job, then they go. `rule_gen.py` and the metrics are the parts worth a look.
