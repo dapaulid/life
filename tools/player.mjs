@@ -130,6 +130,21 @@ async function checkMoment(browser, problems, { size, start, rule, tick, sha256 
     report(problems, close((left + right) / 2, -60) && close((bottom + top) / 2, 20) &&
         left <= -79.99 && right >= -40.01 && bottom <= 5.01 && top >= 34.99 &&
         (close(right - left, 40) || close(top - bottom, 30)), "and shows the area, as large as possible");
+    const query = `size=${size}&initial=${start}&rule=${rule}&tick=50&x=-60&y=20&width=40&height=30`;
+    const encoded = encodeURIComponent(query);
+    for (const [what, search] of [
+        ["a link encoded by VS Code works", encoded],
+        ["also with a default world behind it", `${encoded}=&size=128&rule=${rule}&initial=bigbang`],
+    ]) {
+        await browser.open(`${PLAYER}?${search}`);
+        const { address, ...opened } = await browser.evaluate(`({
+            tick: world.tick, size: Number(world.config.size), start: world.config.initial,
+            rule: world.config.rule, address: location.search })`);
+        report(problems, JSON.stringify(opened) === JSON.stringify({ tick: 50, size, start, rule }) &&
+            !address.includes("%3D"), what);
+    }
+
+    await browser.open(`${link}&tick=${tick}`);
     const after = await browser.evaluate("reset(), { url: location.href, tick: world.tick }");
     report(problems, seen.url.includes("tick=900") && !/tick|width/.test(after.url) && after.tick === 0,
         "the link stays the same until the world is reset");

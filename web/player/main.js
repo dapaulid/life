@@ -899,8 +899,21 @@ function setIntervalAndRun(handler, timeout) {
     return setInterval(handler, timeout);
 }
 
-function setUrlParams(params) {
+// VS Code encodes the '=' and '&' of links that it opens. Then all parameters
+// arrive as the name of a single one, and have to be taken apart again.
+function readSearchParams() {
     const searchParams = new URLSearchParams(location.search);
+    for (const name of [...searchParams.keys()]) {
+        if (name.includes("=")) {
+            searchParams.delete(name);
+            new URLSearchParams(name).forEach((value, key) => searchParams.set(key, value));
+        }
+    }
+    return searchParams;
+}
+
+function setUrlParams(params) {
+    const searchParams = readSearchParams();
     for (let key in params) {
         if ((params[key] != null) && (params[key] != "")) {
             searchParams.set(key, params[key]);
@@ -913,7 +926,7 @@ function setUrlParams(params) {
 
 function getUrlParams(defaults) {
     const params = Object.assign({}, defaults);
-    const searchParams = new URLSearchParams(location.search);
+    const searchParams = readSearchParams();
     for (let entry of searchParams.entries()) {
         params[entry[0]] = entry[1];
     }
