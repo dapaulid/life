@@ -111,16 +111,19 @@ blinker  #.      .#
 
 So walkers and blinkers are enough to make everything else: first a faller, and with it a jellyfish. And a jellyfish can break up into the small ones again. In the world itself, larger things take part as well, see the next section.
 
-**Mothers** (provisional name) fall at full speed like a jellyfish, but leave a trail of children behind. Found on 2026-12-26, because Dani did not believe the first explanation of the scene below. Each was taken out of the world and watched alone for 240 ticks:
+**Mothers** (provisional name) fall at full speed like a jellyfish, but leave a trail of children behind. Found on 2026-12-26, because Dani did not believe the first explanation of the scene below. Each was put alone into an empty world and watched for at least eight periods. They live in the young world; the last one was seen at tick 1410:
 
-| Mother | Where | Leaves behind |
-|---|---|---|
-| of walkers | tick 1000, around (110, 80) | one walker every 20 ticks |
-| of blinkers | tick 1050, around (114, 70) | one blinker every 16 ticks |
+| Mother | Leaves behind | Seen at ticks (from 250 on) | Most at once |
+|---|---|---|---|
+| walker mother | a walker every 20 ticks | 250 to 1410 | 15 |
+| blinker mother | a blinker every 16 ticks | 250 to 570 | 3 |
+| fast blinker mother | a blinker every 8 ticks | 418 to 740 | 1 |
+| no name yet | a walker and a blinker every 20 ticks | 254 to 321 | 1 |
+| no name yet | a resting species of 4 cells every 16 ticks | 273 to 432 | 1 |
+| no name yet | three walkers every 40 ticks | 290 to 299 | 1 |
+| no name yet | a blinker every 20 ticks | 302 to 321 | 1 |
 
-The lower part of each repeats exactly with this period. `pls species` does not recognize them, because with the trail their shape as a whole never comes back.
-
-In the scene `mother-meets-walker`, the mother of blinkers runs into a walker around tick 1054, falls on as a jellyfish, and has no more children. The walker had been left there by the mother of walkers, which fell through the same place before. Checked by taking the walker away: then no jellyfish appears, and the mother goes on leaving blinkers. Taking away the other jellyfish nearby changes nothing.
+In the scene `mother-meets-walker`, a young blinker mother runs into a walker around tick 1054, falls on as a jellyfish, and has no children. "Young" means that she is still irregular (white in the colors of species) and would have been a finished mother about 35 ticks later. The walker had been left there by a walker mother, which fell through the same place before. Checked by taking the walker away: then no jellyfish appears, and she becomes a blinker mother. Taking away the other jellyfish nearby changes nothing.
 
 ![A mother meets a walker](images/mother-meets-walker.gif)
 

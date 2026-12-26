@@ -10,6 +10,7 @@ def test_report(capsys: pytest.CaptureFixture[str]) -> None:
     assert lines[0] == "worlds/invbang/creatures, start invbang, size 256, tick 900"
     assert any("1 left " in line and "0.25" in line for line in lines)  # walker
     assert any("4 down " in line and "1.00" in line for line in lines)  # faller
+    assert any(line.startswith("walker mother") and line.endswith("walker") for line in lines)
     assert any("without species" in line for line in lines)
 
 

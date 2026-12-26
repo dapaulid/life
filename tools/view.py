@@ -6,6 +6,7 @@ pls view creatures --trail 900            image: who moved where from tick 900 o
 pls view creatures --tick 900             text: the busiest area, cell by cell
 pls view creatures --tick 900 --at 12 -40 text: the area around x = 12, y = -40
 pls view walker-meets-blinker             a stored scene as film
+pls view mother-meets-walker --colors species    each species in its own color, with a legend
 
 The big bang is at 0 0, x points right and y points up.
 --width and --height always come together; without them the area is 24 x 24.
@@ -23,14 +24,16 @@ import subprocess
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
-from bigbang import library, scenes
+from bigbang import library, scenes, species_colors
 from bigbang.area import Area, busiest_area, whole_world
-from bigbang.labels import Frame, LabeledWorld
+from bigbang.labels import LABEL_COLORS, Frame, LabeledWorld
 from bigbang.library import StoredWorld, UnknownWorldError
 from bigbang.rule import RuleError
 from bigbang.scenes import Scene, SceneError
+from bigbang.species import SpeciesError
 from bigbang.views import film, magnifier, trail
 from bigbang.world import MIN_SIZE, Start, World
 
@@ -44,6 +47,11 @@ OUTDATED_SCENE = (
     "The simulation or the labels have changed since; git log on the scene file leads to "
     "the code of that time."
 )
+
+
+class Colors(StrEnum):
+    PLAYER = "player"  # ancestry, exactly as in the player
+    SPECIES = "species"
 
 
 @dataclass(frozen=True)
@@ -76,6 +84,8 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
         parser.error(f"the area is larger than the world ({stored.size} x {stored.size})")
     if options.save and options.film is None:
         parser.error("--save needs --film: a scene is a film")
+    if options.colors is Colors.SPECIES and (options.tick, options.trail) != (None, None):
+        parser.error("--colors is only for films")
 
     area = _chosen_area(options, stored, scene)
     print(f"{stored.name}, start {stored.start}, size {stored.size}")
@@ -94,12 +104,18 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
                 print(scenes.save(new, folders.scenes))
             except SceneError as error:
                 parser.error(str(error))
-        _show_film(stored, frames, options.film, area, folders.output)
+        try:
+            _show_film(stored, frames, options.film, area, folders.output, options.colors)
+        except SpeciesError as error:
+            parser.error(str(error))
     elif scene:
         print(scene.about)
         area = area or scene.area
         frames = _play(stored, scene.first_tick, options.ticks or scene.ticks)
-        _show_film(stored, frames, scene.first_tick, area, folders.output)
+        try:
+            _show_film(stored, frames, scene.first_tick, area, folders.output, options.colors)
+        except SpeciesError as error:
+            parser.error(str(error))
         is_unchanged = (stored, len(frames), area) == (scene.world, scene.ticks, scene.area)
         if is_unchanged and scenes.checksum(frames, area) != scene.checksum:
             print(OUTDATED_SCENE, file=sys.stderr)
@@ -119,10 +135,27 @@ def _play(stored: StoredWorld, first_tick: int, ticks: int) -> list[Frame]:
 
 
 def _show_film(
-    stored: StoredWorld, frames: list[Frame], first_tick: int, area: Area, output: Path
+    stored: StoredWorld,
+    frames: list[Frame],
+    first_tick: int,
+    area: Area,
+    output: Path,
+    colors: Colors,
 ) -> None:
-    path = _output_path(output, stored, "film", first_tick, len(frames), area, ".gif")
-    film.save(frames, first_tick, area, path)
+    view, palette = "film", LABEL_COLORS
+    if colors is Colors.SPECIES:
+        colored = species_colors.color(stored.rule, [cells for cells, _ in frames])
+        view, palette, frames = "film-species", species_colors.PALETTE, colored.frames
+        visible = {
+            number
+            for cells, numbers in frames
+            for number in area.cut(numbers)[area.cut(cells) == 1].tolist()
+        }
+        for number, color, meaning in colored.legend:
+            if number in visible:
+                print(f"{color:<8}{meaning}")
+    path = _output_path(output, stored, view, first_tick, len(frames), area, ".gif")
+    film.save(frames, first_tick, area, path, palette)
     _present(path)
 
 
@@ -207,6 +240,13 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--height", type=_at_least(1), help="height of the area in cells")
     parser.add_argument("--size", type=_at_least(MIN_SIZE), help="size of the world")
     parser.add_argument("--start", type=Start, choices=list(Start), help="other start")
+    parser.add_argument(
+        "--colors",
+        type=Colors,
+        choices=list(Colors),
+        default=Colors.PLAYER,
+        help="of a film: ancestry as in the player (default), or species",
+    )
     parser.add_argument("--save", metavar="NAME", help="store the film as scene")
     parser.add_argument("--about", default="", metavar="TEXT", help="what the scene shows")
     return parser

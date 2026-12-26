@@ -98,8 +98,8 @@ Limits of the method: worlds with more than 15 % living cells are not looked at,
 * **Metric from trails:** how many things move, and how differently? Probably says more than density.
 * **Metric from encounters:** count how often patterns meet and species change. Next candidate after species and velocities.
 * **Reproduction:** in `creatures`, a walker and a blinker can produce a faller (see [concept.md](concept.md)). The encounters of the four main species are measured there. There are also mothers, which leave a walker or a blinker behind at regular intervals. Open: does any species reliably make more of itself?
-* **Recognize mothers:** `pls species` misses them. Their front repeats while the trail behind them grows. Perhaps a good sign of an interesting world.
-* **Colors by species** in films, as an alternative to labels: always the same color for fallers, for example. Dani finds late films hard to follow because everything around has the same label and is green. Preview made on 2026-12-26, not decided.
+* **Mothers as a metric:** `pls species` recognizes them since 2026-12-26: a pattern whose own shape appears again in its future, with something added in each of the next 6 periods and all the rest unchanged. (With only 2 periods, patterns dragging something along passed as "faller mother".) Perhaps a good sign of an interesting world. Not measured yet with random rules.
+* **Colors by species** in films: done (`--colors species`), because in late films everything around has the same label and is green. The colors of the player stay the default. Named species have a fixed color (`data/species/`), strong ones only: pink was too close to white, which means not recognized (Dani, 2026-12-26).
 * **Coordinates in the player** under the mouse, so that Dani can tell Claude a spot. Not decided.
 * **Replacing the search of 2020:** the files directly in `src/` stay until the new search takes over their job, then they go. `rule_gen.py` and the metrics are the parts worth a look.
 * **One file format** for `data/rules` and `data/worlds`. Not decided.

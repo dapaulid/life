@@ -63,6 +63,13 @@ def test_images_open_in_vscode_only_in_its_terminal(
     assert all(Path(command[-1]).is_file() for command in commands)
 
 
+def test_film_in_the_colors_of_species(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    film = "creatures --film 900 --ticks 2 --at 12 -24 --width 48 --height 48 --colors species"
+    assert view.main(film.split(), Folders(output=tmp_path)) == 0
+    assert "yellow  blinker" in capsys.readouterr().out
+    assert [path.name.count("film-species") for path in tmp_path.iterdir()] == [1]
+
+
 def test_film_saved_as_scene_can_be_shown_again(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -112,6 +119,8 @@ def test_scene_gives_its_area_to_other_views(
         ("creatures --tick 1 --trail 1", "not allowed with"),
         ("creatures --tick 1 --width 5", "belong together"),
         ("creatures --tick 1 --save x", "--save needs --film"),
+        ("creatures --tick 1 --colors species", "only for films"),
+        ("creatures --film 1 --ticks 1 --colors species", "too dense"),
     ],
 )
 def test_mistakes_are_explained(

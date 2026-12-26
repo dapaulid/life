@@ -13,11 +13,12 @@ from .rule import NEIGHBORS, Rule
 from .world import DEFAULT_SIZE, Cells, Start, World
 
 type Labels = npt.NDArray[np.uint8]
+type Color = tuple[int, int, int]
 type Frame = tuple[Cells, Labels]  # one tick
 
 NO_LABEL = 0
 # As LABEL_COLORS in web/player/main.js, checked by a test.
-LABEL_COLORS = (
+LABEL_COLORS: tuple[Color, ...] = (
     (255, 255, 255),  # white, no label
     (255, 0, 0),  # red, only given by a click in the player
     (0, 128, 0),  # green
