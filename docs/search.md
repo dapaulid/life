@@ -143,6 +143,18 @@ Evolution needs small steps: a mutant of a good world has to be good often enoug
 
 Limits: the few percent are based on about 50 mutants per row, so 57 % and 61 % are the same. The time limit favors worlds that are quick to analyze.
 
+## Next: a first small evolution
+
+Proposed by Claude on 2026-12-26, Dani wants to go on with it. The weights of the points are still open.
+
+1. **Make recognizing species faster first.** It decides how many worlds we can judge per minute. Crowded worlds are the slow ones: the film of "Clouds" in the colors of species took more than a minute, because nearly every pattern there is new and is watched alone for up to 120 ticks. Cheap checks (density, empty, unchanged) come before it.
+2. **Start** with `creatures` and some of its mutants, always from inv bang. Random rules as start come later: stranger worlds, but only 0.04 % of them have mothers.
+3. **Points** for mothers, for room (few living cells, `creatures` has 1 to 2 %) and for change over time (early against late: species, mothers, number of cells).
+4. **Next generation:** mutate the best with 1 to 8 flipped entries, but keep only one world of each kind, so that we get different worlds and not the same one a hundred times. What makes two worlds the same kind is open; a first idea is the set of movements of their species and mothers.
+5. **Result:** the best five for Dani, each with film and link to the right moment. Dani's judgment tells if the points are right.
+
+Check first, then build: the points have to put `creatures` and the world of `walking-mother` clearly above "Rain", "Clouds" and the gliding lines. The worlds of our measurements so far were judged at size 128, ticks 300 and 600; the walking mother was only there from tick 1070 on at size 256, so later ticks matter.
+
 ## Ideas and open questions
 
 * **Species:** give patterns that appear again and again an identity. A creature changes its shape while it moves, so a species is a cycle of shapes with a period and a displacement, not a single shape. Done, see above.
