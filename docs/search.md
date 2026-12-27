@@ -217,6 +217,24 @@ Took the 427 random worlds with room from the symmetry measurement and looked fr
 
 Stored as scenes: `clockwork`, `river-delta` (no repeat within 43000 ticks) and `pachinko` (none within 44000, although the number of cells hardly changes after tick 5000). The names are proposals.
 
+## `pls search`: random search with an album (2026-12-27)
+
+Dani's idea: a search that can run for a night, and in the morning we look through the results, turn the screws, and repeat.
+
+| Step | What happens | Why |
+|---|---|---|
+| 1. Rule | random with random density, always inv bang; half of them mirrored with 0 to 8 breaks | the mirrored ones gave the three worlds with mothers |
+| 2. Small world (128) | out if it repeats before tick 64, has more than 30 % alive at tick 150, or nothing or more than 5 % at 300 and 600 | cheap, removes 93 % |
+| 3. Story (256) | out if it repeats from a tick before 1000, or has more than 5 % alive there. We watch up to tick 5000 | see the measurement above |
+| 4. Species | sorted into a category: mothers, several directions, wild (mostly irregular, or too slow to recognize within 15 seconds), several speeds, one way, resting | variety instead of one list |
+| 5. Album | the best 5 per category and share of living cells (up to 1 %, 2.5 %, 5 %) get a picture, all others only a line in `finds/all.jsonl` | a night brings thousands of finds |
+
+Checked with known worlds: `creatures`, `oncoming-traffic`, `cathedral`, `clockwork`, `pachinko`, `river-delta`, `walking-mother` and `comets` are finds, "Rain" and "Clouds" are not. `blockades`, `diagonal` and `settlers` are lost, their story is too short.
+
+First run: 2684 rules and 17 finds in 72 seconds with 14 processes. So a night of 8 hours should bring about 6000 finds.
+
+**Provisional, to be changed after Dani's judgment:** the order on a shelf (number of different velocities, then mothers, then story), the size of a shelf, and the limits. "Wild" fills up first, often with bands of irregular triangles.
+
 ## Next: a first small evolution
 
 Proposed by Claude on 2026-12-26, Dani wants to go on with it. The weights of the points are still open.

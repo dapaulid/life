@@ -3,4 +3,5 @@ __pycache__/
 debug.log
 build/
 scratchpad/
+finds/
 .venv/

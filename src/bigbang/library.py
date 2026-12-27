@@ -12,10 +12,12 @@ from .rule import RULE_STRING_LENGTH, Rule
 from .world import DEFAULT_SIZE, Start
 
 ROOT = Path(__file__).parents[2]
+FINDS = ROOT / "finds" / "all.jsonl"  # written by the search, one world per line
 
 # The player keeps its examples in its source code. Reading them from there
 # avoids a second list that would get out of date.
 _PLAYER_EXAMPLE = re.compile(rf'"(\w+)"\s*:\s*"([\w.\-]{{{RULE_STRING_LENGTH}}})"')
+_FIND_NAME = re.compile(r"find-\d+")
 
 
 class UnknownWorldError(LookupError):
@@ -40,8 +42,8 @@ def load_all(root: Path = ROOT) -> list[StoredWorld]:
     return [*_saved_worlds(root), *_player_examples(root), *_rules(root)]
 
 
-def find(name: str, worlds: list[StoredWorld]) -> StoredWorld:
-    """By full name, short name or rule string."""
+def find(name: str, worlds: list[StoredWorld], finds: Path = FINDS) -> StoredWorld:
+    """By full name, short name, rule string, or the number of a find like "find-12"."""
     for world in worlds:
         if world.name == name:
             return world
@@ -50,6 +52,12 @@ def find(name: str, worlds: list[StoredWorld]) -> StoredWorld:
             return world
     if len(name) == RULE_STRING_LENGTH:
         return StoredWorld(name, Rule.decode(name))
+    if _FIND_NAME.fullmatch(name) and finds.exists():
+        for line in finds.read_text(encoding="utf-8").splitlines():
+            world = json.loads(line)
+            if world["name"] == name:
+                rule, start = Rule.decode(world["rule"]), Start(world["initial"])
+                return StoredWorld(name, rule, world["size"], start)
     known = {known for world in worlds for known in (world.name, world.short_name)}
     similar = difflib.get_close_matches(name, sorted(known), n=1)
     hint = f", did you mean {similar[0]!r}?" if similar else ""

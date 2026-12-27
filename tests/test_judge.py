@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from bigbang import library, scenes
+from bigbang.cycle import Cycle, CycleFinder
+from bigbang.judge import Category, Outcome, describe_life, judge
+from bigbang.random_rules import random_rule
+from bigbang.rule import Rule
+from bigbang.world import Start, World
+
+RAIN = "0a3HRN07sw2E4Nn0yN7r18IX0ETXEyqPY2n0VoO1q08g8PkEMkQyyWy6Ia0hJiKE4z5iG99do426wgjkhg9a-3"
+CLOUDS = "22640xE9151C8ghOhzQgja0V0j2o86g9dw2k28322084tqywUa1k2283db62Y0o8NhaeHwwe81gSA1040pq202"
+
+
+def _rule(name: str) -> Rule:
+    stored = {scene.name: scene.world for scene in scenes.load_all()}
+    return stored[name].rule if name in stored else library.find(name, library.load_all()).rule
+
+
+def test_cycle_of_a_whole_world() -> None:
+    world = World(_rule("oncoming-traffic"), 128, Start.INV_BANG)
+    finder = CycleFinder(world)
+    assert finder.run(500) is None
+    assert world.tick == 500
+    assert finder.run(5000) == Cycle(start=316, period=384)
+
+
+def test_traffic_is_a_find() -> None:
+    verdict = judge(_rule("oncoming-traffic"))
+    assert (verdict.outcome, verdict.story) == (Outcome.FIND, 1920)
+    assert verdict.life and verdict.life.category is Category.MOTHERS
+
+
+@pytest.mark.parametrize("rule", [RAIN, CLOUDS])
+def test_crowded_worlds_are_not(rule: str) -> None:
+    assert judge(Rule.decode(rule)).outcome is Outcome.DULL
+
+
+def test_short_story_is_not() -> None:
+    assert judge(_rule("diagonal")).outcome is Outcome.SHORT
+
+
+@pytest.mark.parametrize(
+    ("name", "category"),
+    [
+        ("clockwork", Category.RESTING),
+        ("pachinko", Category.SPEEDS),
+        ("comets", Category.DIRECTIONS),
+        ("river-delta", Category.WILD),
+    ],
+)
+def test_categories(name: str, category: Category) -> None:
+    assert describe_life(_rule(name), max_seconds=60).category is category
+
+
+def test_too_slow_to_recognize_counts_as_wild() -> None:
+    assert describe_life(_rule("clockwork"), max_seconds=0).category is Category.WILD
+
+
+def test_most_random_rules_are_dull() -> None:
+    rng = np.random.default_rng(5)
+    outcomes = [judge(random_rule(rng)).outcome for _ in range(20)]
+    assert outcomes.count(Outcome.DULL) > 10

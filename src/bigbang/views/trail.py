@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 import numpy as np
+import numpy.typing as npt
 from PIL import Image, ImageDraw
 
 from ..area import Area
@@ -26,10 +27,7 @@ _LABEL_STEPS = (1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024)  # cells
 
 
 def render(frames: Sequence[Cells], area: Area, title: str) -> Image.Image:
-    pixels = np.full((area.height, area.width, 3), _NEVER_ALIVE, dtype=np.uint8)
-    for i, cells in enumerate(frames):
-        progress = i / max(1, len(frames) - 1)
-        pixels[area.cut(cells) == 1] = _color(progress)
+    pixels = paint(frames, area)
     scale = max(1, _WORLD_PIXELS // max(area.width, area.height))
     world = Image.fromarray(pixels).resize(
         (area.width * scale, area.height * scale), Image.Resampling.NEAREST
@@ -39,6 +37,15 @@ def render(frames: Sequence[Cells], area: Area, title: str) -> Image.Image:
     image.paste(world, (_MARGIN, _MARGIN))
     _draw_labels(ImageDraw.Draw(image), area, scale, title)
     return image
+
+
+def paint(frames: Sequence[Cells], area: Area) -> npt.NDArray[np.uint8]:
+    """One pixel per cell, without any labels."""
+    pixels = np.full((area.height, area.width, 3), _NEVER_ALIVE, dtype=np.uint8)
+    for i, cells in enumerate(frames):
+        progress = i / max(1, len(frames) - 1)
+        pixels[area.cut(cells) == 1] = _color(progress)
+    return pixels
 
 
 def _color(progress: float) -> tuple[int, ...]:

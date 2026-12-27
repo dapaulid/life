@@ -9,6 +9,11 @@ tasks:
     run: uv run python tools/species.py
     output: stream
 
+  search:
+    desc: search for new worlds until Ctrl+C, the best ones are in finds/index.html (--minutes N)
+    run: uv run python tools/search.py
+    output: live  # it draws its own status line
+
   player:
     desc: check the real player in an invisible Chrome or Edge (--record after changing its simulation)
     run: node tools/player.mjs
