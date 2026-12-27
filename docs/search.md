@@ -181,6 +181,23 @@ Worth a look (start inv bang, the first two at size 256, the others at 128):
 | `4220iicjegeEw030L042S0gv0c63b1g5yc4w0hkl6d020GzMcyI04030Pz30w93N2.I0cg41Al1O603Ne4NMM2` | turns and mirror with 8 breaks: a perfect square that falls apart at tick 66 |
 | `y2Hs338wqE3k2640g0yw20NM508n0gM81i402M080g9A2m0200gA20UE086w0Ewk10208Ngg2484IBx1we5252` | left and right alike: the third one with mothers (2 kinds at size 256), not looked at yet |
 
+### Measured: when does a world repeat? (2026-12-27)
+
+There is no randomness and a world has a limited size, so sooner or later it must repeat. Asked by Dani after he saw the lanes in `oncoming-traffic` settle down after some "accidents". Compared the whole world with all earlier ticks:
+
+| World (inv bang) | Size | Repeats from tick | Period |
+|---|---|---|---|
+| `creatures` | 128 | 2049 | 512 |
+| `creatures` | 256 | 3050 | 1024 |
+| `oncoming-traffic` | 128 | 316 | 384 |
+| `oncoming-traffic` | 256 | 1920 | 768 |
+| `cathedral` | 128 | 1196 | 768 |
+| `cathedral` | 256 | 9507 | 1536 |
+
+* All periods are multiples of the size: in the end things only walk around the world, on lanes where they no longer meet.
+* **The tick from which a world repeats tells how long its story lasts.** Candidate for the metric "change over time": one number, no thresholds, cheap. To be compared with dull worlds first. A world that never settles (chaos) would get a high number too, so it only works together with room.
+* In `oncoming-traffic` "down" wins, as Dani saw: from tick 600 to the end 6 to 8 things walk up and 75 to 95 down (size 256). Its mothers seem not to survive: none at ticks 2400 and 2688.
+
 ## Next: a first small evolution
 
 Proposed by Claude on 2026-12-26, Dani wants to go on with it. The weights of the points are still open.
