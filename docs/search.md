@@ -242,7 +242,7 @@ Dani's idea: a search that can run for a night, and in the morning we look throu
 | 2. Small world (128) | out if it repeats before tick 64, has more than 30 % alive at tick 150, or nothing or more than 5 % at 300 and 600 | cheap, removes 93 % |
 | 3. Story (256) | out if it repeats from a tick before 1000, or has more than 5 % alive there. We watch up to tick 5000 | see the measurement above |
 | 4. Species | sorted into a category: mothers, several directions, wild, several speeds, unknown, several speeds, one way, resting. Bands are sorted out before. "Unknown" is what we cannot tell yet: irregular, or too slow to recognize within 15 seconds. So every find has a category | variety instead of one list |
-| 5. Album | the best 5 per category and share of living cells (up to 1 %, 2.5 %, 5 %) get a picture, at most 90 per search, none for bands, all others only a line in `finds/all.jsonl`. Each search has its own folder and album, the numbers of the finds go on. The page explains itself: shelves, places ("#2 of 14"), columns, ⭐ for the highest numbers | a night brings thousands of finds, and in the morning we want to see only the new ones |
+| 5. Album | the best 5 per category and shelf (almost empty, sparse, dense: up to 1 %, 2.5 %, 5 % living cells) get a picture, at most 120 per search, none for bands, all others only a line in `finds/all.jsonl`. Each search has its own folder and album, the numbers of the finds go on. The page explains itself: shelves, places ("#2 of 14"), columns, ⭐ for the highest numbers. Unknown finds cannot be compared: there chance chooses, 15 per shelf, so that the whole night is represented | a night brings thousands of finds, and in the morning we want to see only the new ones |
 
 Checked with known worlds: `creatures`, `oncoming-traffic`, `cathedral`, `clockwork`, `pachinko`, `river-delta`, `walking-mother` and `comets` are finds, "Rain" and "Clouds" are not. `blockades`, `diagonal` and `settlers` are lost, their story is too short.
 
@@ -278,7 +278,7 @@ So `bands` is a category of its own, and `unknown` is the rest. **Dani: bands ar
 | What | State |
 |---|---|
 | First night with `pls search` | not done. Before it, look at the first finds: what is junk? |
-| Dani's judgments as data | idea: rate finds in the album (dull, motorway, wow) and compare them with our numbers. So far they are only in this document |
+| Dani's judgments as data | for later (Dani, 2026-12-27): a command like `pls rate 8 wow "tadpoles"` stores them, then we measure which numbers match his taste. So far they are only in this document |
 | The order on a shelf | a guess. Several speeds and directions count most, which fits what Dani likes so far |
 | A category "fractal" | Dani's idea. No measurement works yet, see above. Next idea: count empty triangles of different sizes, also with noise as in some bands |
 | Good worlds with a short story | `blockades`, `diagonal`, `settlers` are lost |

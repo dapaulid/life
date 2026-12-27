@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 from bigbang import library
-from bigbang.album import SHELF_SIZE, Album
+from bigbang.album import SHELF_SIZE, UNKNOWN_SHELF_SIZE, Album
 from bigbang.judge import Category, Life, Outcome, Verdict
 from bigbang.random_rules import random_rule
 from bigbang.rule import Rule
@@ -30,10 +30,10 @@ def test_only_the_best_keep_their_picture(tmp_path: Path) -> None:
     album = Album(tmp_path, SEARCH)
     rules = _rules(SHELF_SIZE + 3)
     for i, rule in enumerate(rules[: SHELF_SIZE + 1]):
-        assert album.add(_verdict(2000 + i), rule, "random", b"png")
-    assert "unknown/find-00001.png" not in _pictures(tmp_path / SEARCH)  # had the shortest story
+        assert album.add(_verdict(2000 + i, Category.ONE_WAY), rule, "random", b"png")
+    assert "one-way/find-00001.png" not in _pictures(tmp_path / SEARCH)  # had the shortest story
     assert len(_pictures(tmp_path / SEARCH)) == SHELF_SIZE
-    assert album.add(_verdict(1500), rules[-2], "random", b"png") is None
+    assert album.add(_verdict(1500, Category.ONE_WAY), rules[-2], "random", b"png") is None
     assert album.add(_verdict(1500, Category.RESTING), rules[-1], "random", b"png")
     assert album.count == len(rules)
 
@@ -104,16 +104,30 @@ def test_bands_are_kept_without_picture(tmp_path: Path) -> None:
     assert library.find("find-1", [], tmp_path / library.FINDS.name).rule == rule
 
 
+def test_chance_chooses_among_unknown_finds(tmp_path: Path) -> None:
+    rules = _rules(3 * UNKNOWN_SHELF_SIZE)
+    album = Album(tmp_path, SEARCH)
+    for rule in rules:
+        album.add(_verdict(None), rule, "random", b"png")
+    kept = {int(Path(name).stem.removeprefix("find-")) for name in _pictures(tmp_path / SEARCH)}
+    assert len(kept) == UNKNOWN_SHELF_SIZE
+    thirds = {(number - 1) // UNKNOWN_SHELF_SIZE for number in kept}
+    assert thirds == {0, 1, 2}  # from the beginning, the middle and the end
+    assert Album(tmp_path, SEARCH).shown == album.shown
+
+
 def test_the_page_tells_places_and_records(tmp_path: Path) -> None:
-    album, rules = Album(tmp_path, SEARCH), _rules(SHELF_SIZE + 2)
-    for i, rule in enumerate(rules):
-        album.add(_verdict(2000 + i), rule, "random", b"png")
+    album, rules = Album(tmp_path, SEARCH), _rules(SHELF_SIZE + 3)
+    for i, rule in enumerate(rules[:-1]):
+        album.add(_verdict(2000 + i, Category.RESTING), rule, "random", b"png")
+    album.add(_verdict(None), rules[-1], "random", b"png")
     album.save({Outcome.FIND: len(rules)})
-    page = Album(tmp_path, SEARCH)._render()
-    assert page == album.page.read_text(encoding="utf-8")
-    assert f"### Airy, 1 to 2.5 % alive: {SHELF_SIZE} of {len(rules)}" in page
-    assert f"#### find-{len(rules):05} (#1 of {len(rules)})" in page
-    assert "Almost empty" not in page
-    assert page.count("**3** ⭐") == SHELF_SIZE
-    assert "| ? | **1** ⭐ | ? | **3** ⭐ |" in page  # unknown: nobody saw a direction
-    assert "\n\n[unknown (5)](#unknown)\n" in page
+    page = album.page.read_text(encoding="utf-8")
+    ranked = len(rules) - 1
+    assert f"### Sparse: {SHELF_SIZE} of {ranked}\n" in page
+    assert f"#### find-{ranked:05} (#1 of {ranked})\n" in page
+    assert "### Almost empty" not in page
+    assert page.count("**3** ⭐") == SHELF_SIZE + 1
+    assert f"#### find-{len(rules):05}\n" in page  # unknown: no place
+    assert "| ? | **1** ⭐ | ? | **3** ⭐ |" in page  # and nobody saw a direction
+    assert "\n\n[unknown (1)](#unknown)\n" in page

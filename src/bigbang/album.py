@@ -19,28 +19,30 @@ in all.jsonl: some look like fractals, and we may want to search them later.
 from __future__ import annotations
 
 import json
+import zlib
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
 from . import player
-from .judge import MAX_ALIVE, MAX_STORY, MIN_STORY, Category, Life, Outcome, Verdict
+from .judge import MAX_STORY, MIN_STORY, Category, Life, Outcome, Verdict
 from .library import FINDS, StoredWorld, find_name
 from .rule import Rule
 from .views.strip import STRIP_TICKS, TRAIL_TICKS
 from .world import DEFAULT_SIZE, Start
 
 SHELF_SIZE = 5  # finds with a picture per shelf
+UNKNOWN_SHELF_SIZE = 15  # new things may hide there, and no number tells which
 _PAGE_NAME = "index.md"
 _PROGRESS = "progress.json"
 _TAB = "album"  # all links open the player in the same tab
 _SHELF_LIMITS = (0.01, 0.025)  # share of living cells; more is on the third shelf
-_SHELF_TITLES = (
-    "Almost empty, up to 1 % alive",
-    "Airy, 1 to 2.5 % alive",
-    f"Fuller, 2.5 to {MAX_ALIVE:.0%} alive".replace("%", " %"),
-)
+_SHELVES = {  # name and share of living cells
+    "Almost empty": "up to 1 %",
+    "Sparse": "1 to 2.5 %",
+    "Dense": "2.5 to 5 %; still far from full, but more never becomes a find",
+}
 _RECORD = "⭐"
 
 type Records = dict[str, int | None]
@@ -177,8 +179,8 @@ class Album:
         self._totals[key] += 1
         shelf = self._shelves[key]
         shelf.append(find)
-        shelf.sort(key=_quality, reverse=True)  # of equal ones, the older stays in front
-        return shelf.pop() if len(shelf) > SHELF_SIZE else None
+        shelf.sort(key=_quality, reverse=True)
+        return shelf.pop() if len(shelf) > _shelf_size(find.life.category) else None
 
     def _render(self) -> str:
         shown = self.shown
@@ -201,6 +203,8 @@ class Album:
             shown=sum(map(len, shown.values())),
             bands=f"{self.bands:,}",
             shelf_size=SHELF_SIZE,
+            unknown_size=UNKNOWN_SHELF_SIZE,
+            shelves=_table(("Shelf", "Living cells"), _SHELVES.items()),
             ticks=", ".join(map(str, STRIP_TICKS)),
             trail=TRAIL_TICKS,
             columns=_table(("Column", "Meaning"), _COLUMNS.items()),
@@ -210,20 +214,32 @@ class Album:
 
     def _section(self, category: Category, finds: list[Find], records: Records) -> str:
         parts = [f"## {category}\n\n{_MEANINGS[category]}\n"]
-        for shelf, title in enumerate(_SHELF_TITLES):
+        for shelf, title in enumerate(_SHELVES):
             total = self._totals[category, shelf]
             on_shelf = [find for find in finds if _shelf(find) == shelf]
             if on_shelf:
                 parts.append(f"### {title}: {len(on_shelf)} of {total:,}\n")
             for place, find in enumerate(on_shelf, start=1):
-                parts.append(_entry(self.folder, find, f"#{place} of {total:,}", records))
+                is_ranked = category is not Category.UNKNOWN
+                rank = f" (#{place} of {total:,})" if is_ranked else ""
+                parts.append(_entry(self.folder, find, rank, records))
         return "\n".join(parts)
 
 
-def _quality(find: Find) -> tuple[int, int, int, int]:
-    """Provisional: variety of movements first, then mothers, then the story."""
+def _quality(find: Find) -> tuple[int, ...]:
+    """Provisional: variety of movements first, then mothers, then the story.
+    What is unknown cannot be compared, so there chance alone chooses. Otherwise
+    the album would only show what the search found in its first minutes."""
+    # By chance, but always the same: an album that is loaded again must not change.
+    chance = zlib.crc32(find.rule.encode())
+    if find.life.category is Category.UNKNOWN:
+        return (chance,)
     story = MAX_STORY + 1 if find.story is None else find.story
-    return find.life.directions, find.life.velocities, find.life.mothers, story
+    return find.life.directions, find.life.velocities, find.life.mothers, story, chance
+
+
+def _shelf_size(category: Category) -> int:
+    return UNKNOWN_SHELF_SIZE if category is Category.UNKNOWN else SHELF_SIZE
 
 
 def _shelf(find: Find) -> int:
@@ -279,7 +295,7 @@ def _from_json(line: str) -> Find:
 # --- The pages -----------------------------------------------------------------
 
 
-def _entry(folder: Path, find: Find, place: str, records: Records) -> str:
+def _entry(folder: Path, find: Find, rank: str, records: Records) -> str:
     world = StoredWorld(find.name, Rule.decode(find.rule), DEFAULT_SIZE, Start.INV_BANG)
     facts = {
         "Story": find.story_text,
@@ -292,7 +308,7 @@ def _entry(folder: Path, find: Find, place: str, records: Records) -> str:
     }
     return _ENTRY.format(
         name=find.name,
-        place=place,
+        rank=rank,
         picture=_picture(find),
         link=player.markdown_link(world, folder, _TAB),
         table=_table(facts, [facts.values()]),
@@ -346,7 +362,7 @@ def _table(header: Iterable[str], rows: Iterable[Iterable[object]]) -> str:
     return "\n".join(f"| {' | '.join(map(str, line))} |" for line in lines)
 
 
-_ENTRY = """#### {name} ({place})
+_ENTRY = """#### {name}{rank}
 
 [![{name}]({picture})]({link})
 
@@ -367,9 +383,13 @@ _PAGE = """# Finds of {search}
 A picture shows the same world at ticks {ticks}, from left to right. Each shows {trail} ticks,
 blue is early, orange is late, so what rests is orange only. **A click opens the player.**
 
-Each category has three shelves, by the share of living cells, and shows the best {shelf_size}
-of each. "#2 of 14" is the second best of 14 finds that belong on this shelf. The best has the
-most directions; if equal, the most velocities, then the most mothers, then the longest story.
+Each category has three shelves:
+
+{shelves}
+
+Of each shelf you see the best {shelf_size}. "#2 of 14" is the second best of 14 finds that belong
+there. The best has the most directions; if equal, the most velocities, then the most mothers,
+then the longest story. What is unknown has no order: there you see {unknown_size} by chance.
 
 {columns}
 
