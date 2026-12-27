@@ -102,3 +102,18 @@ def test_bands_are_kept_without_picture(tmp_path: Path) -> None:
     assert "1 are only bands" in " ".join(album.page.read_text(encoding="utf-8").split())
     assert Album(tmp_path, SEARCH).bands == 1
     assert library.find("find-1", [], tmp_path / library.FINDS.name).rule == rule
+
+
+def test_the_page_tells_places_and_records(tmp_path: Path) -> None:
+    album, rules = Album(tmp_path, SEARCH), _rules(SHELF_SIZE + 2)
+    for i, rule in enumerate(rules):
+        album.add(_verdict(2000 + i), rule, "random", b"png")
+    album.save({Outcome.FIND: len(rules)})
+    page = Album(tmp_path, SEARCH)._render()
+    assert page == album.page.read_text(encoding="utf-8")
+    assert f"### Airy, 1 to 2.5 % alive: {SHELF_SIZE} of {len(rules)}" in page
+    assert f"#### find-{len(rules):05} (#1 of {len(rules)})" in page
+    assert "Almost empty" not in page
+    assert page.count("**3** ⭐") == SHELF_SIZE
+    assert "| ? | **1** ⭐ | ? | **3** ⭐ |" in page  # unknown: nobody saw a direction
+    assert "\n\n[unknown (5)](#unknown)\n" in page

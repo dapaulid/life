@@ -52,10 +52,10 @@ class Category(StrEnum):
 
     MOTHERS = "mothers"
     DIRECTIONS = "several-directions"
-    UNKNOWN = "unknown"
     SPEEDS = "several-speeds"
     ONE_WAY = "one-way"
     RESTING = "resting"
+    UNKNOWN = "unknown"
     BANDS = "bands"
 
 

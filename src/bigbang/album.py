@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import player
-from .judge import MAX_STORY, Category, Life, Outcome, Verdict
+from .judge import MAX_ALIVE, MAX_STORY, MIN_STORY, Category, Life, Outcome, Verdict
 from .library import FINDS, StoredWorld, find_name
 from .rule import Rule
 from .views.strip import STRIP_TICKS, TRAIL_TICKS
@@ -36,6 +36,24 @@ _PAGE_NAME = "index.md"
 _PROGRESS = "progress.json"
 _TAB = "album"  # all links open the player in the same tab
 _SHELF_LIMITS = (0.01, 0.025)  # share of living cells; more is on the third shelf
+_SHELF_TITLES = (
+    "Almost empty, up to 1 % alive",
+    "Airy, 1 to 2.5 % alive",
+    f"Fuller, 2.5 to {MAX_ALIVE:.0%} alive".replace("%", " %"),
+)
+_RECORD = "⭐"
+
+type Records = dict[str, int | None]
+
+_COLUMNS = {
+    "Story": f"ticks until the world repeats itself; we do not look further than {MAX_STORY}",
+    "Alive": f"share of living cells at tick {MIN_STORY}",
+    "Directions": "how many different ways things move",
+    "Velocities": "how many different velocities (speed and direction), standing still counts too",
+    "Mothers": "how many kinds of creatures leave children behind",
+    "Species": "how many kinds of other creatures",
+    "Origin": "a random rule, or one with left and right alike, except for some breaks",
+}
 
 _MEANINGS = {
     Category.MOTHERS: "something leaves children behind",
@@ -71,6 +89,7 @@ class Album:
         self.count = 0  # of this search
         self.total = 0  # of all searches
         self.bands = 0  # of this search, they have no picture
+        self._totals: Counter[tuple[Category, int]] = Counter()  # also without a picture
         self._shelves: defaultdict[tuple[Category, int], list[Find]] = defaultdict(list)
         self._rules: set[str] = set()
         self._list = root / FINDS.name
@@ -154,39 +173,61 @@ class Album:
         if find.life.category is Category.BANDS:
             self.bands += 1
             return find
-        shelf = self._shelves[find.life.category, sum(find.alive > x for x in _SHELF_LIMITS)]
+        key = find.life.category, _shelf(find)
+        self._totals[key] += 1
+        shelf = self._shelves[key]
         shelf.append(find)
         shelf.sort(key=_quality, reverse=True)  # of equal ones, the older stays in front
         return shelf.pop() if len(shelf) > SHELF_SIZE else None
 
     def _render(self) -> str:
         shown = self.shown
-        links = " · ".join(
-            f"[{category} ({len(finds)})](#{category})"
+        sections = [
+            self._section(category, finds, _records(shown))
             for category, finds in shown.items()
             if finds
-        )
-        sections = "\n".join(
-            _section(self.folder, category, finds) for category, finds in shown.items() if finds
-        )
-        ticks = ", ".join(map(str, STRIP_TICKS))
+        ]
+        links = {
+            category: f"[{category} ({len(finds)})](#{category})"
+            for category, finds in shown.items()
+            if finds
+        }
+        # its own line: it is no kind of world, but what we cannot sort yet
+        unknown = links.pop(Category.UNKNOWN, "")
         return _PAGE.format(
             search=self.search,
             tried=f"{self.outcomes.total():,}",
             found=f"{self.outcomes[Outcome.FIND]:,}",
             shown=sum(map(len, shown.values())),
             bands=f"{self.bands:,}",
-            ticks=ticks,
+            shelf_size=SHELF_SIZE,
+            ticks=", ".join(map(str, STRIP_TICKS)),
             trail=TRAIL_TICKS,
-            links=links,
-            sections=sections,
+            columns=_table(("Column", "Meaning"), _COLUMNS.items()),
+            links="\n\n".join(filter(None, [" · ".join(links.values()), unknown])),
+            sections="\n".join(sections),
         )
+
+    def _section(self, category: Category, finds: list[Find], records: Records) -> str:
+        parts = [f"## {category}\n\n{_MEANINGS[category]}\n"]
+        for shelf, title in enumerate(_SHELF_TITLES):
+            total = self._totals[category, shelf]
+            on_shelf = [find for find in finds if _shelf(find) == shelf]
+            if on_shelf:
+                parts.append(f"### {title}: {len(on_shelf)} of {total:,}\n")
+            for place, find in enumerate(on_shelf, start=1):
+                parts.append(_entry(self.folder, find, f"#{place} of {total:,}", records))
+        return "\n".join(parts)
 
 
 def _quality(find: Find) -> tuple[int, int, int, int]:
     """Provisional: variety of movements first, then mothers, then the story."""
     story = MAX_STORY + 1 if find.story is None else find.story
     return find.life.directions, find.life.velocities, find.life.mothers, story
+
+
+def _shelf(find: Find) -> int:
+    return sum(find.alive > limit for limit in _SHELF_LIMITS)
 
 
 def _picture(find: Find) -> str:
@@ -238,29 +279,49 @@ def _from_json(line: str) -> Find:
 # --- The pages -----------------------------------------------------------------
 
 
-def _section(folder: Path, category: Category, finds: Iterable[Find]) -> str:
-    entries = "\n".join(_entry(folder, find) for find in finds)
-    return f"## {category}\n\n{_MEANINGS[category]}\n\n{entries}"
-
-
-def _entry(folder: Path, find: Find) -> str:
+def _entry(folder: Path, find: Find, place: str, records: Records) -> str:
     world = StoredWorld(find.name, Rule.decode(find.rule), DEFAULT_SIZE, Start.INV_BANG)
-    life = find.life
     facts = {
         "Story": find.story_text,
-        "Alive": f"{find.alive:.1%}",
-        "Species": life.species,
-        "Mothers": life.mothers,
-        "Directions": life.directions,
-        "Velocities": life.velocities,
+        "Alive": f"{find.alive:.2%}",
+        **{
+            column: _count_text(find, count, records[column])
+            for column, count in _counts(find).items()
+        },
         "Origin": find.origin,
     }
     return _ENTRY.format(
         name=find.name,
+        place=place,
         picture=_picture(find),
         link=player.markdown_link(world, folder, _TAB),
         table=_table(facts, [facts.values()]),
     )
+
+
+def _count_text(find: Find, count: int, record: int | None) -> str:
+    if count == 0 and find.life.category is Category.UNKNOWN:
+        return "?"  # not recognized, which does not mean that there is nothing
+    return f"**{count}** {_RECORD}" if count == record else str(count)
+
+
+def _counts(find: Find) -> dict[str, int]:
+    life = find.life
+    return {
+        "Directions": life.directions,
+        "Velocities": life.velocities,
+        "Mothers": life.mothers,
+        "Species": life.species,
+    }
+
+
+def _records(shown: Mapping[Category, Iterable[Find]]) -> Records:
+    """The highest count of each column. None if nobody has any."""
+    counts = [_counts(find) for finds in shown.values() for find in finds]
+    return {
+        column: max((count[column] for count in counts), default=0) or None
+        for column in _COLUMNS.keys() - {"Story", "Alive", "Origin"}
+    }
 
 
 def _write_overview(root: Path) -> None:
@@ -285,7 +346,7 @@ def _table(header: Iterable[str], rows: Iterable[Iterable[object]]) -> str:
     return "\n".join(f"| {' | '.join(map(str, line))} |" for line in lines)
 
 
-_ENTRY = """### {name}
+_ENTRY = """#### {name} ({place})
 
 [![{name}]({picture})]({link})
 
@@ -297,11 +358,21 @@ _PAGE = """# Finds of {search}
 [All searches](../index.md)
 
 {tried} rules tried, {found} finds, the {shown} best ones have a picture. {bands} are only bands
-and never get one.
-
-From left to right: ticks {ticks}. Each shows {trail} ticks, blue is early, orange is late,
-so what rests is orange only. A click opens the player.
+(stripes around the whole world) and never get one.
 
 {links}
+
+## How to read this
+
+A picture shows the same world at ticks {ticks}, from left to right. Each shows {trail} ticks,
+blue is early, orange is late, so what rests is orange only. **A click opens the player.**
+
+Each category has three shelves, by the share of living cells, and shows the best {shelf_size}
+of each. "#2 of 14" is the second best of 14 finds that belong on this shelf. The best has the
+most directions; if equal, the most velocities, then the most mothers, then the longest story.
+
+{columns}
+
+⭐ marks the highest number in this album, ? means that nothing was recognized.
 
 {sections}"""

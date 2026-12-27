@@ -242,7 +242,7 @@ Dani's idea: a search that can run for a night, and in the morning we look throu
 | 2. Small world (128) | out if it repeats before tick 64, has more than 30 % alive at tick 150, or nothing or more than 5 % at 300 and 600 | cheap, removes 93 % |
 | 3. Story (256) | out if it repeats from a tick before 1000, or has more than 5 % alive there. We watch up to tick 5000 | see the measurement above |
 | 4. Species | sorted into a category: mothers, several directions, wild, several speeds, unknown, several speeds, one way, resting. Bands are sorted out before. "Unknown" is what we cannot tell yet: irregular, or too slow to recognize within 15 seconds. So every find has a category | variety instead of one list |
-| 5. Album | the best 5 per category and share of living cells (up to 1 %, 2.5 %, 5 %) get a picture, at most 90 per search, none for bands, all others only a line in `finds/all.jsonl`. Each search has its own folder and album, the numbers of the finds go on | a night brings thousands of finds, and in the morning we want to see only the new ones |
+| 5. Album | the best 5 per category and share of living cells (up to 1 %, 2.5 %, 5 %) get a picture, at most 90 per search, none for bands, all others only a line in `finds/all.jsonl`. Each search has its own folder and album, the numbers of the finds go on. The page explains itself: shelves, places ("#2 of 14"), columns, ⭐ for the highest numbers | a night brings thousands of finds, and in the morning we want to see only the new ones |
 
 Checked with known worlds: `creatures`, `oncoming-traffic`, `cathedral`, `clockwork`, `pachinko`, `river-delta`, `walking-mother` and `comets` are finds, "Rain" and "Clouds" are not. `blockades`, `diagonal` and `settlers` are lost, their story is too short.
 
