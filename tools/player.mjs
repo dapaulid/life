@@ -2,7 +2,7 @@
 //
 // pls player             does it still simulate as recorded in tests/data/player.json,
 //                        does it explain rules that are wrong, open links to a moment,
-//                        and notice when a world repeats?
+//                        notice when a world repeats, and behave in several tabs?
 // pls player --record    record again, only after changing the simulation on purpose
 //
 // In JavaScript and not in Python, because Node speaks to the browser (DevTools
@@ -55,6 +55,7 @@ async function main() {
         await checkWrongRules(browser, problems, recorded[0].rule);
         await checkMoment(browser, problems, recorded[2]);
         await checkCycle(browser, problems);
+        await checkTabs(browser, problems);
     } catch (error) {
         problems.push(error.message);
     } finally {
@@ -138,10 +139,12 @@ async function checkMoment(browser, problems, { size, start, rule, tick, sha256 
     const query = `size=${size}&initial=${start}&rule=${rule}&tick=50&x=-60&y=20&width=40&height=30`;
     const encoded = encodeURIComponent(query);
     for (const [what, search] of [
-        ["a link encoded by VS Code works", encoded],
-        ["also with a default world behind it", `${encoded}=&size=128&rule=${rule}&initial=bigbang`],
+        ["a link encoded by VS Code works", `?${encoded}`],
+        ["also with a default world behind it", `?${encoded}=&size=128&rule=${rule}&initial=bigbang`],
+        ["a link with # works, for Markdown files", `#${query}`],
+        ["also encoded by VS Code", `#${encoded}`],
     ]) {
-        await browser.open(`${PLAYER}?${search}`);
+        await browser.open(`${PLAYER}${search}`);
         const { address, ...opened } = await browser.evaluate(`({
             tick: world.tick, size: Number(world.config.size), start: world.config.initial,
             rule: world.config.rule, address: location.search })`);
@@ -189,6 +192,26 @@ async function checkCycle(browser, problems) {
     report(problems, !again.paused && again.text === "", "and the next world runs again");
 }
 
+async function checkTabs(browser, problems) {
+    await browser.open(PLAYER);
+    const lag = await browser.evaluate(`(() => {
+        const timer = new Timer(() => {}, 10);
+        timer.start();
+        timer.startTime -= 5000; // as if the tab had slept
+        timer.tick();
+        timer.stop();
+        return performance.now() - timer.startTime;
+    })()`);
+    report(problems, lag < 1000, "after a time in the background, a world does not run in fast motion");
+
+    const link = `${PLAYER}#tab=album`;
+    const first = await browser.openTab(link);
+    const second = await browser.openTab(link);
+    await waitFor(async () => !(await browser.tabs()).includes(first));
+    const left = await browser.tabs();
+    report(problems, left.includes(second) && left.length === 2, "links with the same tab share one, others stay");
+}
+
 // --- The browser --------------------------------------------------------------
 
 async function openBrowser() {
@@ -209,14 +232,14 @@ async function openBrowser() {
             const pages = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
             return pages.find(page => page.type === "page");
         });
-        return await connect(child, page.webSocketDebuggerUrl);
+        return await connect(child, page.webSocketDebuggerUrl, port);
     } catch (error) {
         child.kill();
         throw error;
     }
 }
 
-async function connect(child, url) {
+async function connect(child, url, port) {
     const socket = new WebSocket(url);
     await new Promise((resolve, reject) => {
         socket.onopen = resolve;
@@ -248,9 +271,20 @@ async function connect(child, url) {
     };
     await send("Runtime.enable");
     await send("Page.enable");
+    const ask = async (path, options) =>
+        (await fetch(`http://127.0.0.1:${port}/json/${path}`, options)).json();
     return {
         exceptions,
         evaluate,
+        async tabs() {
+            return (await ask("list")).filter(page => page.type === "page").map(page => page.id);
+        },
+        async openTab(address) {
+            const { id } = await ask(`new?${encodeURIComponent(address)}`, { method: "PUT" });
+            await waitFor(async () => (await ask("list")).some(page =>
+                page.id === id && page.url.includes("rule="))); // the player has started
+            return id;
+        },
         async open(address) {
             await send("Page.navigate", { url: address });
             const isReady = `location.href.startsWith("${PLAYER}") && document.readyState === "complete"`;

@@ -219,15 +219,16 @@ let gui;
     fade();
 
 
-    window.addEventListener('beforeunload', () => {
-        const settings = {};
-        settings.speed = gui.rngSpeed.value;
-        settings.fade = gui.cbxFade.checked;
-        guiu.saveSettings(settings);
-    });
+    // at once and not when the tab closes: the next one may already be open
+    for (const input of [gui.rngSpeed, gui.cbxFade]) {
+        input.addEventListener('input', saveSettings);
+    }
 
     // read configuration from URL
     const params = getUrlParams(default_config);
+    if (params.tab) {
+        closeOlderTabs(params.tab);
+    }
     world.config = params;
     gui.cbxSize.value =  Math.min(world.config.size, maxSize);
     gui.cbxInitial.value = world.config.initial;
@@ -950,10 +951,25 @@ function setIntervalAndRun(handler, timeout) {
     return setInterval(handler, timeout);
 }
 
+function saveSettings() {
+    guiu.saveSettings({ speed: gui.rngSpeed.value, fade: gui.cbxFade.checked });
+}
+
+// Like the target of a link in HTML: links with the same 'tab' share one tab.
+// Browsers only allow this for tabs that have not been anywhere else before.
+function closeOlderTabs(name) {
+    const channel = new BroadcastChannel("tab " + name);
+    channel.onmessage = () => window.close();
+    channel.postMessage("opened");
+}
+
 // VS Code encodes the '=' and '&' of links that it opens. Then all parameters
 // arrive as the name of a single one, and have to be taken apart again.
+// The parameters may also stand behind a '#': in links of a Markdown file,
+// VS Code drops everything between '?' and '#'.
 function readSearchParams() {
     const searchParams = new URLSearchParams(location.search);
+    new URLSearchParams(location.hash.slice(1)).forEach((value, key) => searchParams.set(key, value));
     for (const name of [...searchParams.keys()]) {
         if (name.includes("=")) {
             searchParams.delete(name);

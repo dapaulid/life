@@ -77,6 +77,10 @@ function addDefaultEventListener(element, listener) {
 	element.addEventListener(type, listener);
 }
 
+// Later than this, a timer does not try to catch up any more. Browsers slow
+// down tabs in the background, and the world would run in fast motion afterwards.
+const MAX_LAG_MS = 250;
+
 class Timer {
 	constructor(handler, interval) {
 		this.handler = handler;
@@ -121,6 +125,10 @@ class Timer {
 			// we exceeded the cycle time!
             this.overruns++;
             // that's the best we can do for trying to keep up
+            if (-timeout > MAX_LAG_MS) {
+                this.ticks = 0;
+                this.startTime = performance.now();
+            }
             timeout = 0;
 		}
         // schedule next tick only if not stopped in the meantime
