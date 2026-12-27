@@ -96,6 +96,8 @@ def judge(rule: Rule) -> Verdict:
 
 
 def describe_life(rule: Rule, max_seconds: float = MAX_SPECIES_SECONDS) -> Life:
+    if has_bands(rule):
+        return Life(Category.BANDS)  # recognizing species there takes long and finds little
     observer = _HurriedObserver(rule, max_seconds)
     world = World(rule, DEFAULT_SIZE, Start.INV_BANG)
     kinds: set[Species | Mother] = set()
@@ -122,8 +124,6 @@ def describe_life(rule: Rule, max_seconds: float = MAX_SPECIES_SECONDS) -> Life:
         if kind.is_moving
     }
     category = _category(kinds, len(directions), is_recognized)
-    if category is Category.UNKNOWN and has_bands(rule):
-        category = Category.BANDS
     return Life(category, len(kinds) - mothers, mothers, len(velocities), len(directions))
 
 

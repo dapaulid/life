@@ -28,7 +28,7 @@ from pathlib import Path
 import numpy as np
 
 from bigbang.album import Album, Find
-from bigbang.judge import Outcome, Verdict, judge
+from bigbang.judge import Category, Outcome, Verdict, judge
 from bigbang.library import FINDS
 from bigbang.random_rules import random_rule
 from bigbang.rule import Rule
@@ -104,7 +104,8 @@ def search_batch(seed: Sequence[int], seconds: float = BATCH_SECONDS) -> Batch:
         batch.outcomes[verdict.outcome] += 1
         if verdict.outcome is Outcome.FIND:
             picture = io.BytesIO()
-            strip.render(rule, Start.INV_BANG).save(picture, "PNG")
+            if verdict.life and verdict.life.category is not Category.BANDS:
+                strip.render(rule, Start.INV_BANG).save(picture, "PNG")
             origin = "random" if breaks is None else f"mirrored with {breaks} breaks"
             batch.finds.append((verdict, rule, origin, picture.getvalue()))
     return batch
@@ -169,6 +170,7 @@ class Console:
         print(self.status())
         for category, finds in album.shown.items():
             print(f"  {category:<20}{len(finds):>3} pictures")
+        print(f"  {Category.BANDS:<20}{album.bands:>3} without picture")
         print()
         print(f"Album   {album.page.as_uri()}")
 

@@ -12,7 +12,8 @@ so its album only shows what is new. The numbers of the finds go on.
 A night brings more finds than anyone wants to look at. So there are only
 pictures of the best ones, and not simply the best of all: each category has
 its shelves, for emptier and for fuller worlds. Otherwise the album would fill
-with worlds that are all alike.
+with worlds that are all alike. Bands are dull and get no picture, but they are
+in all.jsonl: some look like fractals, and we may want to search them later.
 """
 
 from __future__ import annotations
@@ -43,7 +44,6 @@ _MEANINGS = {
     Category.SPEEDS: "one direction, but different speeds",
     Category.ONE_WAY: "everything that moves goes the same way",
     Category.RESTING: "nothing moves away, things blink or change in place",
-    Category.BANDS: "stripes around the whole world, and too much to recognize",
 }
 
 
@@ -70,6 +70,7 @@ class Album:
         self.folder = root / search
         self.count = 0  # of this search
         self.total = 0  # of all searches
+        self.bands = 0  # of this search, they have no picture
         self._shelves: defaultdict[tuple[Category, int], list[Find]] = defaultdict(list)
         self._rules: set[str] = set()
         self._list = root / FINDS.name
@@ -107,6 +108,7 @@ class Album:
                 reverse=True,
             )
             for category in Category
+            if category is not Category.BANDS
         }
 
     def add(self, verdict: Verdict, rule: Rule, origin: str, picture: bytes) -> Find | None:
@@ -149,6 +151,9 @@ class Album:
     def _place(self, find: Find) -> Find | None:
         """Puts it on its shelf. Returns the one that has no room any more."""
         self.count += 1
+        if find.life.category is Category.BANDS:
+            self.bands += 1
+            return find
         shelf = self._shelves[find.life.category, sum(find.alive > x for x in _SHELF_LIMITS)]
         shelf.append(find)
         shelf.sort(key=_quality, reverse=True)  # of equal ones, the older stays in front
@@ -170,6 +175,7 @@ class Album:
             tried=f"{self.outcomes.total():,}",
             found=f"{self.outcomes[Outcome.FIND]:,}",
             shown=sum(map(len, shown.values())),
+            bands=f"{self.bands:,}",
             ticks=ticks,
             trail=TRAIL_TICKS,
             links=links,
@@ -290,7 +296,8 @@ _PAGE = """# Finds of {search}
 
 [All searches](../index.md)
 
-{tried} rules tried, {found} finds, the {shown} best ones have a picture.
+{tried} rules tried, {found} finds, the {shown} best ones have a picture. {bands} are only bands
+and never get one.
 
 From left to right: ticks {ticks}. Each shows {trail} ticks, blue is early, orange is late,
 so what rests is orange only. A click opens the player.

@@ -92,3 +92,13 @@ def test_each_search_has_its_own_album(tmp_path: Path) -> None:
     assert _pictures(tmp_path / now) == {"unknown/find-00002.png"}
     overview = (tmp_path / "index.md").read_text(encoding="utf-8")
     assert overview.index(now) < overview.index(SEARCH)
+
+
+def test_bands_are_kept_without_picture(tmp_path: Path) -> None:
+    album, (rule,) = Album(tmp_path, SEARCH), _rules(1)
+    assert album.add(_verdict(None, Category.BANDS), rule, "random", b"") is None
+    album.save({Outcome.FIND: 1})
+    assert _pictures(tmp_path / SEARCH) == set()
+    assert "1 are only bands" in " ".join(album.page.read_text(encoding="utf-8").split())
+    assert Album(tmp_path, SEARCH).bands == 1
+    assert library.find("find-1", [], tmp_path / library.FINDS.name).rule == rule
