@@ -46,10 +46,12 @@ def test_trail_writes_an_image(tmp_path: Path, capsys: pytest.CaptureFixture[str
         "worlds-invbang-creatures-trail-5-3-32-at-3--4-24-24.png",
         "worlds-invbang-creatures-trail-5-3-32.png",
     ]
-    last_lines = capsys.readouterr().out.splitlines()[-2:]
-    assert last_lines[0].startswith("Image   ")
-    assert last_lines[1].startswith("Player  file:///")
-    assert last_lines[1].endswith("&tick=5&x=3&y=-4&width=24&height=24")
+    image, moment, whole = capsys.readouterr().out.splitlines()[-3:]
+    assert image.startswith("Image   ")
+    assert moment.startswith("Moment  file:///")
+    assert moment.endswith("&tick=5&x=3&y=-4&width=24&height=24")
+    assert whole.startswith("Player  file:///")
+    assert "tick=" not in whole
 
 
 @pytest.mark.parametrize(("terminal", "opened"), [("vscode", 1), ("other", 0)])

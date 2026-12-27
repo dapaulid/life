@@ -138,7 +138,9 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
     print()
     if image:
         print(f"Image   {image}")
-    print(f"Player  {player.link(stored, first_tick, area)}")
+    if first_tick:
+        print(f"Moment  {player.link(stored, first_tick, area)}")
+    print(f"Player  {player.link(stored)}")
     if image:
         _open_in_vscode(image)
     return 1 if is_outdated else 0

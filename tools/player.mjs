@@ -1,7 +1,8 @@
 // Checks the real player in an invisible Chrome or Edge.
 //
 // pls player             does it still simulate as recorded in tests/data/player.json,
-//                        and does it explain rules that are wrong?
+//                        does it explain rules that are wrong, open links to a moment,
+//                        and notice when a world repeats?
 // pls player --record    record again, only after changing the simulation on purpose
 //
 // In JavaScript and not in Python, because Node speaks to the browser (DevTools
@@ -24,6 +25,9 @@ const BROWSERS = [
     "/usr/bin/google-chrome",
     "/usr/bin/chromium",
 ];
+// How the world of this scene repeats at this size, calculated in Python
+const CYCLE_SCENE = path.join(ROOT, "data", "scenes", "oncoming-traffic.json");
+const CYCLE = { size: 128, start: 316, period: 384 };
 const POLL_MS = 100;
 const PATIENCE_MS = 20000;
 
@@ -50,6 +54,7 @@ async function main() {
         }
         await checkWrongRules(browser, problems, recorded[0].rule);
         await checkMoment(browser, problems, recorded[2]);
+        await checkCycle(browser, problems);
     } catch (error) {
         problems.push(error.message);
     } finally {
@@ -148,6 +153,40 @@ async function checkMoment(browser, problems, { size, start, rule, tick, sha256 
     const after = await browser.evaluate("reset(), { url: location.href, tick: world.tick }");
     report(problems, seen.url.includes("tick=900") && !/tick|width/.test(after.url) && after.tick === 0,
         "the link stays the same until the world is reset");
+}
+
+async function checkCycle(browser, problems) {
+    const scene = JSON.parse(fs.readFileSync(CYCLE_SCENE, "utf-8"));
+    const link = `${PLAYER}?size=${CYCLE.size}&initial=${scene.initial}&rule=${scene.rule}`;
+    const look = `(updateStatus(), { paused, tick: world.tick, text: outCycle.value })`;
+    const text = `↻ ${CYCLE.period} since ${CYCLE.start}`;
+    const first = Math.ceil((CYCLE.start + CYCLE.period) / 16) * 16; // looks every 16 ticks
+
+    await browser.open(`${link}&tick=${first - 1}`);
+    const before = await browser.evaluate(look);
+    report(problems, before.text === "" && before.tick === first - 1, "before a world repeats, nothing is shown");
+    await browser.open(`${link}&tick=${first + 5}`);
+    const linked = await browser.evaluate(look);
+    report(problems, linked.text === text && linked.tick === first + 5, "start and period of a cycle are exact");
+
+    await browser.open(link);
+    await browser.evaluate("rngSpeed.value = 9, updateTicksPerSec()");
+    const isPaused = () => browser.evaluate("paused");
+    await waitFor(isPaused);
+    const played = await browser.evaluate(look);
+    report(problems, played.text === text && played.tick === first, "a running world pauses when it repeats");
+    await browser.evaluate("pause()");
+    await waitFor(() => browser.evaluate(`world.tick > ${first + CYCLE.period + 16}`));
+    report(problems, !(await isPaused()), "but only once");
+    const again = await browser.evaluate(`(() => {
+        if (paused) pause();
+        reset();
+        while (!paused) step(1);
+        reset();
+        updateStatus();
+        return { paused, text: outCycle.value };
+    })()`);
+    report(problems, !again.paused && again.text === "", "and the next world runs again");
 }
 
 // --- The browser --------------------------------------------------------------

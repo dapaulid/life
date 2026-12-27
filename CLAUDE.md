@@ -39,7 +39,7 @@ pls player                                    # the real player in an invisible 
 pls format                                    # format and apply safe lint fixes
 ```
 
-In the terminal of VS Code, `pls view` opens its images in a tab by itself. At the end it prints a link that opens the player of this folder (not the public one) at the same tick and area, paused: give Dani this link instead of a rule string. The link only works in the terminal: in the chat, VS Code takes everything after `index.html` for a part of the file name (Dani, 2026-12-27). So in the chat give Dani a `pls view` command, best with the name of a scene. For Claude it only prints the path.
+In the terminal of VS Code, `pls view` opens its images in a tab by itself. At the end it prints two links into the player of this folder (not the public one): `Moment` goes to the same tick and area and pauses there, `Player` starts the world from the beginning. Give Dani these instead of a rule string. They only work in the terminal: in the chat, VS Code takes everything after `index.html` for a part of the file name (Dani, 2026-12-27). So in the chat give Dani a `pls view` command, best with the name of a scene. For Claude it only prints the path.
 
 **Look at worlds with `pls view`, not with throwaway scripts**, so that Dani and Claude see the same. If it does not show something you need, extend it. **Before claiming what a creature is or does, check it with `pls species --alone`.**
 
@@ -52,6 +52,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `web/player/` | the player: plain JavaScript and WebGL, no build step, opens directly from disk. Public at https://dapaulid.github.io/life/web/player |
 | `web/player/main.js` | user interface, simulation loop, history, coloring of patterns, example rules |
 | `web/player/rule.js` | rules in JavaScript: encode, decode, mutate, invert, random |
+| `web/player/cycle.js` | notices when a world repeats; the player then pauses once and shows period and start |
 | `web/player/shader/` | the simulation itself runs in the fragment shader (`ca2d-frag.glsl.js`) |
 | `web/player_old/` | first JavaScript version, kept as a memory |
 | `src/bigbang/rule.py`, `world.py` | rule and simulation, same orientation as the player |

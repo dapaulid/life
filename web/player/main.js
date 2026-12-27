@@ -80,6 +80,9 @@ const world = {
     tick: 0,
     history: null,
     tempLastMark: null,
+    initialState: null,
+    cycleDetector: null,
+    isPausedByCycle: false,
 };
 
 const speeds = [
@@ -115,6 +118,7 @@ let gui;
         outFPS: {},
         outTicksPerSec: {},        
         outTick: {},
+        outCycle: {},
         // inputs
         cbxFade         : fade, 
         edtRule: {},
@@ -290,8 +294,7 @@ function render(){
     glx.draw(gl);
 }
 
-function step(ticks = 1) {
-
+function prepareTicks() {
     gl.viewport(0, 0, world.width, world.height);
 
     glx.setUniforms(gl, {
@@ -302,18 +305,28 @@ function step(ticks = 1) {
 
     // lastState will receive output from fragment shader
     gl.bindFramebuffer(gl.FRAMEBUFFER, frameBuffer);
+}
+
+// only the cells, without counting the tick
+function simulateTick() {
+    gl.bindTexture(gl.TEXTURE_2D, currentState);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, lastState, 0);
+    glx.draw(gl);
+
+    // lastState is now our new currentState
+    [currentState, lastState] = [lastState, currentState];
+}
+
+function step(ticks = 1) {
+
+    prepareTicks();
 
     // determine number of ticks considering last "fractional tick"
     const intTicks = Math.floor(ticks + tickcount % 1);
 
     for (let i = 0; i < intTicks; i++) {
 
-        gl.bindTexture(gl.TEXTURE_2D, currentState);
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, lastState, 0);
-        glx.draw(gl);
-
-        // lastState is now our new currentState
-        [currentState, lastState] = [lastState, currentState];
+        simulateTick();
 
         // increase time
         setTick(world.tick + 1);
@@ -324,6 +337,13 @@ function step(ticks = 1) {
         }
 
         tickcount++;
+
+        // stop where the world starts to repeat, but not on the way to the tick of a link
+        if (checkCycle() && !paused) {
+            pause();
+            world.isPausedByCycle = true;
+            break;
+        }
     }
 
     // remember "fractional tick"
@@ -331,6 +351,28 @@ function step(ticks = 1) {
 
     updateControls();
     changed();
+}
+
+function checkCycle() {
+    return world.cycleDetector.check(world.tick, () => hashCells(getCurrentState()));
+}
+
+// the hashes of the cells so many ticks after a tick of the past; the world stays where it is
+function replay(tick, offsets) {
+    const here = getCurrentState();
+    const [markTick, mark] = world.history.previous(tick + 1);
+    // the first marks may be gone, to save memory
+    setCurrentState(mark || world.initialState);
+    prepareTicks();
+    let now = markTick || 0;
+    const hashes = offsets.map(offset => {
+        for (; now < tick + offset; now++) {
+            simulateTick();
+        }
+        return hashCells(getCurrentState());
+    });
+    setCurrentState(here);
+    return hashes;
 }
 
 function encodeCell(cell) {
@@ -459,6 +501,7 @@ function handleClick(e) {
 
 let paused = false;
 function pause() {
+    world.isPausedByCycle = false;
     if (paused) {
         stepTimer.start();
         paused = false;
@@ -701,6 +744,12 @@ function reset() {
 
     // remember initial state
     setMark();
+    world.initialState = world.history.get(0);
+    world.cycleDetector = new CycleDetector(world.width, replay);
+    checkCycle();
+    if (world.isPausedByCycle) {
+        pause(); // only the world before has come to its end
+    }
 
     // ready to render
     updateControls();
@@ -787,6 +836,8 @@ function invert() {
 
 function updateStatus() {
     gui.outTick.value = world.tick;
+    const cycle = world.cycleDetector.cycle;
+    gui.outCycle.value = cycle ? `↻ ${cycle.period} since ${cycle.start}` : "";
 }
 
 function updateTicksPerSec() {
