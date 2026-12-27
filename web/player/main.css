@@ -71,6 +71,10 @@ code {
     min-width: 32px;
 }
 
+#outCycle {
+    color: red;
+}
+
 .bad {
     color: red;
 }

@@ -198,6 +198,25 @@ There is no randomness and a world has a limited size, so sooner or later it mus
 * **The tick from which a world repeats tells how long its story lasts.** Candidate for the metric "change over time": one number, no thresholds, cheap. To be compared with dull worlds first. A world that never settles (chaos) would get a high number too, so it only works together with room.
 * In `oncoming-traffic` "down" wins, as Dani saw: from tick 600 to the end 6 to 8 things walk up and 75 to 95 down (size 256). Its mothers seem not to survive: none at ticks 2400 and 2688.
 
+### Measured: does the length of the story find good worlds? (2026-12-27)
+
+Took the 427 random worlds with room from the symmetry measurement and looked from which tick on they repeat (size 256, inv bang, up to tick 5000; 461 worlds with our stored ones took 36 seconds on 14 processes):
+
+| Worlds that already repeat by tick | Share |
+|---|---|
+| 158 | 50 % |
+| 254 | 75 % |
+| 436 | 95 % |
+| 1000 | 98 % (10 of 427 go on longer) |
+
+* **It works.** `oncoming-traffic` and `cathedral` are both among the ten, and Claude finds none of the other eight dull. No other number so far picked good worlds this sharply.
+* **It does not repeat our taste for `creatures`:** the ten look very different from each other. For two of them, `cathedral` included, recognizing species had been given up as too slow, so a search by species and mothers would have lost them.
+* **It needs a second condition for room.** "Clouds" does not repeat within 45000 ticks, and Dani found it always the same. It has 5 to 6 % alive, just above our limit of 5 %.
+* **Not perfect:** `blockades` (from tick 381), `diagonal` (217) and `settlers` (194) are favorites with a short story. `comets` has 1373. "Rain" has 584.
+* **Many small clocks look like a long story:** `clockwork` settles at tick 246, but its ornaments have periods of 2, 4, 6, 12, 14 and more, and all together only meet again after 12264 ticks. Its story counts as "longer than 5000". A lucky mistake here.
+
+Stored as scenes: `clockwork`, `river-delta` (no repeat within 43000 ticks) and `pachinko` (none within 44000, although the number of cells hardly changes after tick 5000). The names are proposals.
+
 ## Next: a first small evolution
 
 Proposed by Claude on 2026-12-26, Dani wants to go on with it. The weights of the points are still open.

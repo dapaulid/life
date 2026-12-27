@@ -1,0 +1,13 @@
+{
+  "about": "Streams that split again and again. They do not repeat within 40000 ticks.",
+  "size": 256,
+  "rule": "Uo281040w004N40o18061yw2gkic4420000gw08x80c0iEhy000805w0w000Fhw010660gg40O0100w1Mi8403",
+  "initial": "invbang",
+  "first_tick": 800,
+  "ticks": 100,
+  "x": 40,
+  "y": 0,
+  "width": 160,
+  "height": 160,
+  "checksum": "af5ef451"
+}
