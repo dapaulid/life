@@ -241,14 +241,14 @@ Dani's idea: a search that can run for a night, and in the morning we look throu
 | 1. Rule | random with random density, always inv bang; half of them mirrored with 0 to 8 breaks | the mirrored ones gave the three worlds with mothers |
 | 2. Small world (128) | out if it repeats before tick 64, has more than 30 % alive at tick 150, or nothing or more than 5 % at 300 and 600 | cheap, removes 93 % |
 | 3. Story (256) | out if it repeats from a tick before 1000, or has more than 5 % alive there. We watch up to tick 5000 | see the measurement above |
-| 4. Species | sorted into a category: mothers, several directions, wild, several speeds, one way, resting. "Wild" is the rest: mostly irregular, or too slow to recognize within 15 seconds. So every find has a category | variety instead of one list |
-| 5. Album | the best 5 per category and share of living cells (up to 1 %, 2.5 %, 5 %) get a picture, at most 90 per search, all others only a line in `finds/all.jsonl`. Each search has its own folder and album, the numbers of the finds go on | a night brings thousands of finds, and in the morning we want to see only the new ones |
+| 4. Species | sorted into a category: mothers, several directions, wild, several speeds, unknown, several speeds, one way, resting, bands. "Unknown" is what we cannot tell yet: irregular, or too slow to recognize within 15 seconds. So every find has a category | variety instead of one list |
+| 5. Album | the best 5 per category and share of living cells (up to 1 %, 2.5 %, 5 %) get a picture, at most 105 per search, all others only a line in `finds/all.jsonl`. Each search has its own folder and album, the numbers of the finds go on | a night brings thousands of finds, and in the morning we want to see only the new ones |
 
 Checked with known worlds: `creatures`, `oncoming-traffic`, `cathedral`, `clockwork`, `pachinko`, `river-delta`, `walking-mother` and `comets` are finds, "Rain" and "Clouds" are not. `blockades`, `diagonal` and `settlers` are lost, their story is too short.
 
 First run: 2684 rules and 17 finds in 72 seconds with 14 processes. So a night of 8 hours should bring about 6000 finds.
 
-**Provisional, to be changed after Dani's judgment:** the order on a shelf (number of different directions, then velocities, mothers, story), the size of a shelf, and the limits. "Wild" fills up first, often with bands of irregular triangles.
+**Provisional, to be changed after Dani's judgment:** the order on a shelf (number of different directions, then velocities, mothers, story), the size of a shelf, and the limits.
 
 ### Dani's judgment, first round (2026-12-27)
 
@@ -257,7 +257,21 @@ After the first 64 finds:
 * **Likes** several speeds and mothers: "like those old parallax scroller games". Of the scenes, `clockwork` most, and `pachinko` for its different speeds.
 * **Several directions** are exciting too. How many will we find? Of the 64, 4 have two directions, none has more (`directions` in `finds/all.jsonl` counts them).
 * **Album and handling** are liked. In Markdown instead of HTML since the same day: no styling to look after, and VS Code shows it well (Dani).
-* Not judged yet: the single finds, and "wild".
+* **"Wild" was a junk drawer**, so it is gone. Dani's wish: a category "unknown" for all we cannot tell yet, "perhaps we find totally new things there".
+* **Triangles are interesting**, perhaps as a category "fractal": `find-00008` (Sierpinski triangles with creatures hanging on them, "like tadpoles"), `find-00029` (with more movement), `find-00040` (a fractal that goes wild).
+
+### What was in "wild"? (2026-12-27)
+
+Of the first 69 finds, 43 were "wild". Measured why, and what could sort them:
+
+| Question | Result |
+|---|---|
+| Why wild? | 24 were too slow already at tick 300, 7 later without recognizing anything before. Only 12 were really looked at. So "wild" mostly meant "not measured" |
+| Bands: share of the living cells in rows closed around the world (`bands.py`) | **sorts well.** 24 of the 43 are horizontal stripes, 1 is vertical. None of the 26 other finds, none of Dani's three |
+| Fractal by box dimension | **does not work:** Dani's three have 1.43, 1.50 and 1.24, in the middle of all others |
+| Fractal by self-similarity (same density at each magnification) | not good enough: fits `find-00008` and `find-00029`, but not `find-00040`, and also fits others |
+
+So `bands` is a category of its own at the end of the album, and `unknown` is the rest. That bands are dull is still a guess from Dani not picking any. Sorted out before the search ends they would also save time: each costs 15 seconds of recognizing.
 
 ### What is still open (2026-12-27)
 
@@ -266,7 +280,8 @@ After the first 64 finds:
 | First night with `pls search` | not done. Before it, look at the first finds: what is junk? |
 | Dani's judgments as data | idea: rate finds in the album (dull, motorway, wow) and compare them with our numbers. So far they are only in this document |
 | The order on a shelf | a guess. Several speeds and directions count most, which fits what Dani likes so far |
-| Bands of irregular triangles in "wild" | probably dull, no measurement tells them apart yet. Ask Dani first |
+| Bands | have their own category. If Dani finds them dull too: throw them away before recognizing species, which saves 15 seconds each |
+| A category "fractal" | Dani's idea. No measurement works yet, see above. Next idea: count empty triangles of different sizes |
 | Good worlds with a short story | `blockades`, `diagonal`, `settlers` are lost |
 | Symmetry | 3 of 106 mirrored worlds had mothers and 0 of 48 without symmetry: may be chance. `origin` in `finds/all.jsonl` will tell after a night. More than two directions perhaps need turns, but there nothing moved |
 | Creatures from the true big bang, 360 degrees, encounters as a metric | ideas, see below |

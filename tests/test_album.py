@@ -18,7 +18,7 @@ def _rules(count: int) -> list[Rule]:
     return [random_rule(rng) for _ in range(count)]
 
 
-def _verdict(story: int | None, category: Category = Category.WILD) -> Verdict:
+def _verdict(story: int | None, category: Category = Category.UNKNOWN) -> Verdict:
     return Verdict(Outcome.FIND, story, 0.02, Life(category, 3, 0, 1))
 
 
@@ -31,7 +31,7 @@ def test_only_the_best_keep_their_picture(tmp_path: Path) -> None:
     rules = _rules(SHELF_SIZE + 3)
     for i, rule in enumerate(rules[: SHELF_SIZE + 1]):
         assert album.add(_verdict(2000 + i), rule, "random", b"png")
-    assert "wild/find-00001.png" not in _pictures(tmp_path / SEARCH)  # had the shortest story
+    assert "unknown/find-00001.png" not in _pictures(tmp_path / SEARCH)  # had the shortest story
     assert len(_pictures(tmp_path / SEARCH)) == SHELF_SIZE
     assert album.add(_verdict(1500), rules[-2], "random", b"png") is None
     assert album.add(_verdict(1500, Category.RESTING), rules[-1], "random", b"png")
@@ -57,8 +57,8 @@ def test_goes_on_later(tmp_path: Path) -> None:
     later.save({Outcome.FIND: 1})
     page = later.page.read_text(encoding="utf-8")
     assert "101 rules tried, 2 finds" in page
-    assert "[![find-00002](wild/find-00002.png)](" in page
-    assert f"#size=256&initial=invbang&rule={second.encode()}&tab=album)" in page
+    assert "[![find-00002](unknown/find-00002.png)](" in page
+    assert f"#size=256&initial=invbang&rule={second.encode()}&name=find-00002&tab=album)" in page
 
 
 def test_no_find_is_lost_when_killed_before_saving(tmp_path: Path) -> None:
@@ -89,6 +89,6 @@ def test_each_search_has_its_own_album(tmp_path: Path) -> None:
     find = album.add(_verdict(None), second, "random", b"png")
     assert find and find.name == "find-00002"
     album.save({Outcome.FIND: 1})
-    assert _pictures(tmp_path / now) == {"wild/find-00002.png"}
+    assert _pictures(tmp_path / now) == {"unknown/find-00002.png"}
     overview = (tmp_path / "index.md").read_text(encoding="utf-8")
     assert overview.index(now) < overview.index(SEARCH)

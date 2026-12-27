@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from math import gcd
 
+from .bands import has_bands
 from .cycle import CycleFinder
 from .rule import Rule
 from .species import Mother, Observer, Species, SpeciesError, Spot
@@ -47,14 +48,15 @@ class Outcome(StrEnum):
 
 
 class Category(StrEnum):
-    """What lives there. The first one that fits counts."""
+    """What lives there, in the order of the album."""
 
     MOTHERS = "mothers"
     DIRECTIONS = "several-directions"
-    WILD = "wild"
+    UNKNOWN = "unknown"
     SPEEDS = "several-speeds"
     ONE_WAY = "one-way"
     RESTING = "resting"
+    BANDS = "bands"
 
 
 @dataclass(frozen=True)
@@ -111,7 +113,7 @@ def describe_life(rule: Rule, max_seconds: float = MAX_SPECIES_SECONDS) -> Life:
             if isinstance(sighting.kind, Species | Mother):
                 recognized += len(sighting.pattern)
                 kinds.add(sighting.kind)
-    is_wild = recognized <= MIN_RECOGNIZED * cells
+    is_recognized = recognized > MIN_RECOGNIZED * cells
     mothers = sum(isinstance(kind, Mother) for kind in kinds)
     velocities = {(kind.dx / kind.period, kind.dy / kind.period) for kind in kinds}
     directions = {
@@ -119,7 +121,9 @@ def describe_life(rule: Rule, max_seconds: float = MAX_SPECIES_SECONDS) -> Life:
         for kind in kinds
         if kind.is_moving
     }
-    category = _category(kinds, len(directions), is_wild)
+    category = _category(kinds, len(directions), is_recognized)
+    if category is Category.UNKNOWN and has_bands(rule):
+        category = Category.BANDS
     return Life(category, len(kinds) - mothers, mothers, len(velocities), len(directions))
 
 
@@ -161,13 +165,13 @@ def _share_alive(world: World) -> float:
     return world.alive_count / world.cells.size
 
 
-def _category(kinds: set[Species | Mother], directions: int, is_wild: bool) -> Category:
+def _category(kinds: set[Species | Mother], directions: int, is_recognized: bool) -> Category:
     if any(isinstance(kind, Mother) for kind in kinds):
         return Category.MOTHERS
     if directions > 1:
         return Category.DIRECTIONS
-    if is_wild:
-        return Category.WILD
+    if not is_recognized:
+        return Category.UNKNOWN
     if len({kind.speed for kind in kinds if kind.is_moving}) > 1:
         return Category.SPEEDS
     return Category.ONE_WAY if directions else Category.RESTING

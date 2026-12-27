@@ -48,15 +48,15 @@ def test_short_story_is_not() -> None:
         ("clockwork", Category.RESTING),
         ("pachinko", Category.SPEEDS),
         ("comets", Category.DIRECTIONS),
-        ("river-delta", Category.WILD),
+        ("river-delta", Category.UNKNOWN),
     ],
 )
 def test_categories(name: str, category: Category) -> None:
     assert describe_life(_rule(name), max_seconds=60).category is category
 
 
-def test_too_slow_to_recognize_counts_as_wild() -> None:
-    assert describe_life(_rule("clockwork"), max_seconds=0).category is Category.WILD
+def test_too_slow_to_recognize_is_unknown() -> None:
+    assert describe_life(_rule("clockwork"), max_seconds=0).category is Category.UNKNOWN
 
 
 def test_most_random_rules_are_dull() -> None:

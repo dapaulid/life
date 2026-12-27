@@ -41,7 +41,7 @@ pls player                                    # the real player in an invisible 
 pls format                                    # format and apply safe lint fixes
 ```
 
-In the terminal of VS Code, `pls view` opens its images in a tab by itself. At the end it prints two links into the player of this folder (not the public one): `Moment` goes to the same tick and area and pauses there, `Player` starts the world from the beginning. Give Dani these instead of a rule string. They only work in the terminal: in the chat, VS Code takes everything after `index.html` for a part of the file name (Dani, 2026-12-27). So in the chat give Dani a `pls view` command, best with the name of a scene. For Claude it only prints the path. In Markdown files, relative links with `#` instead of `?` work (`markdown_link` in `player.py`); with the same `tab=NAME`, a new player closes the older one.
+In the terminal of VS Code, `pls view` opens its images in a tab by itself. At the end it prints two links into the player of this folder (not the public one): `Moment` goes to the same tick and area and pauses there, `Player` starts the world from the beginning. Give Dani these instead of a rule string. They only work in the terminal: in the chat, VS Code takes everything after `index.html` for a part of the file name (Dani, 2026-12-27). So in the chat give Dani a `pls view` command, best with the name of a scene. For Claude it only prints the path. In Markdown files, relative links with `#` instead of `?` work (`markdown_link` in `player.py`); with the same `tab=NAME`, a new player closes the older one. `name=NAME` is the title of the tab.
 
 **Look at worlds with `pls view`, not with throwaway scripts**, so that Dani and Claude see the same. If it does not show something you need, extend it. **Before claiming what a creature is or does, check it with `pls species --alone`.**
 
@@ -65,7 +65,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `src/bigbang/names.py`, `species_colors.py`, `data/species/` | names and colors we gave to species, one file per rule |
 | `src/bigbang/scenes.py`, `data/scenes/` | interesting moments, stored as recipe instead of images, with a checksum of what they show |
 | `src/bigbang/area.py`, `views/` | a part of a world; magnifier, trail, film and strip |
-| `src/bigbang/judge.py`, `cycle.py`, `random_rules.py` | is a world worth a look? When does it repeat? Random rules, also mirrored ones |
+| `src/bigbang/judge.py`, `cycle.py`, `bands.py`, `random_rules.py` | is a world worth a look? When does it repeat? Is it only stripes? Random rules, also mirrored ones |
 | `src/bigbang/album.py`, `tools/search.py` | the album of finds with its page; `pls search` |
 | `finds/` | not in Git: one folder per search with its album, `all.jsonl` with every find of all searches. Good ones become scenes |
 | `tools/view.py` | `pls view` |

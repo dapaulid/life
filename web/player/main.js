@@ -61,6 +61,8 @@ const examples = {
     
 */
 
+const DEFAULT_TITLE = document.title;
+
 const default_config = {
     size: 256,
     initial: 'bigbang',
@@ -74,6 +76,7 @@ const default_settings = {
 
 const world = {
     config: null,
+    name: null, // from the link, until it becomes another world
     width: null,
     height: null,
     rule: null,
@@ -230,6 +233,7 @@ let gui;
         closeOlderTabs(params.tab);
     }
     world.config = params;
+    world.name = params.name;
     gui.cbxSize.value =  Math.min(world.config.size, maxSize);
     gui.cbxInitial.value = world.config.initial;
     gui.edtRule.value = world.config.rule;
@@ -647,13 +651,17 @@ function reset() {
     }
 
     // update world config from GUI
+    if ((world.config.rule != gui.edtRule.value.trim()) || (world.config.initial != gui.cbxInitial.value)) {
+        world.name = null;
+    }
     world.config = {};
     world.config.size = gui.cbxSize.value;
     world.config.rule = gui.edtRule.value.trim();
     world.config.initial = gui.cbxInitial.value;
     setUrlParams(world.config);
     // a moment of the world before means nothing in this one
-    setUrlParams({ tick: null, x: null, y: null, width: null, height: null });
+    setUrlParams({ tick: null, x: null, y: null, width: null, height: null, name: world.name });
+    document.title = world.name || exampleName(world.config.rule) || DEFAULT_TITLE;
 
     // initialize world state from config
     world.width = world.config.size;
@@ -998,6 +1006,10 @@ function getUrlParams(defaults) {
         params[entry[0]] = entry[1];
     }
     return params;
+}
+
+function exampleName(rule) {
+    return Object.keys(examples).find(name => examples[name] == rule);
 }
 
 function randomProperty(obj) {

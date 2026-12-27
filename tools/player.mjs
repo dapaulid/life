@@ -55,6 +55,7 @@ async function main() {
         await checkWrongRules(browser, problems, recorded[0].rule);
         await checkMoment(browser, problems, recorded[2]);
         await checkCycle(browser, problems);
+        await checkTitle(browser, problems, recorded[3].rule);
         await checkTabs(browser, problems);
     } catch (error) {
         problems.push(error.message);
@@ -192,6 +193,16 @@ async function checkCycle(browser, problems) {
     report(problems, !again.paused && again.text === "", "and the next world runs again");
 }
 
+async function checkTitle(browser, problems, rule) {
+    const titleAfter = action => browser.evaluate(`(${action}, document.title)`);
+    await browser.open(`${PLAYER}?rule=${rule}&name=find-00008`);
+    const titles = [await titleAfter("reset()"), await titleAfter("mutate()")];
+    await browser.open(`${PLAYER}?rule=${rule}`);
+    titles.push(await titleAfter("reset()"));
+    report(problems, titles.join() === "find-00008,CA2D Player,race",
+        "the title is the name of the world, until it becomes another one");
+}
+
 async function checkTabs(browser, problems) {
     await browser.open(PLAYER);
     const lag = await browser.evaluate(`(() => {
@@ -288,7 +299,8 @@ async function connect(child, url, port) {
         async open(address) {
             await send("Page.navigate", { url: address });
             const isReady = `location.href.startsWith("${PLAYER}") && document.readyState === "complete"`;
-            await waitFor(() => evaluate(isReady));
+            await waitFor(() => evaluate(isReady), async () =>
+                `${address} ${await evaluate("location.href + ' ' + document.readyState")} ${JSON.stringify(await ask("list"))}`);
         },
         async close() {
             const closed = new Promise(resolve => child.once("exit", resolve));
@@ -298,7 +310,8 @@ async function connect(child, url, port) {
     };
 }
 
-async function waitFor(condition) {
+// Fails with the condition and what it said last, otherwise nobody can tell what hangs.
+async function waitFor(condition, look = () => "") {
     const end = Date.now() + PATIENCE_MS;
     while (Date.now() < end) {
         const result = await condition();
@@ -307,7 +320,7 @@ async function waitFor(condition) {
         }
         await new Promise(resolve => setTimeout(resolve, POLL_MS));
     }
-    throw Error("the browser does not answer");
+    throw Error(`the browser does not answer: ${condition} ${await look()}`);
 }
 
 await main();

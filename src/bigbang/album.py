@@ -39,10 +39,11 @@ _SHELF_LIMITS = (0.01, 0.025)  # share of living cells; more is on the third she
 _MEANINGS = {
     Category.MOTHERS: "something leaves children behind",
     Category.DIRECTIONS: "things move in different directions",
-    Category.WILD: "everything else: mostly irregular, or too much to recognize in time",
+    Category.UNKNOWN: "we cannot tell yet: irregular, or too much to recognize in time",
     Category.SPEEDS: "one direction, but different speeds",
     Category.ONE_WAY: "everything that moves goes the same way",
     Category.RESTING: "nothing moves away, things blink or change in place",
+    Category.BANDS: "stripes around the whole world, and too much to recognize",
 }
 
 

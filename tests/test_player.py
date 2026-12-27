@@ -16,7 +16,13 @@ def test_link_opens_the_same_world() -> None:
         "size": ["256"],
         "initial": ["invbang"],
         "rule": [CREATURES.rule.encode()],
+        "name": ["creatures"],
     }
+
+
+def test_a_rule_string_is_no_name() -> None:
+    world = library.find(CREATURES.rule.encode(), [])
+    assert "name" not in parse_qs(urlsplit(player.link(world)).query)
 
 
 def test_link_to_a_moment() -> None:

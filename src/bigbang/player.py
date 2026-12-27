@@ -20,6 +20,8 @@ def link(world: StoredWorld, tick: int = 0, area: Area | None = None) -> str:
         "initial": world.start,
         "rule": world.rule.encode(),
     }
+    if world.short_name != parameters["rule"]:
+        parameters["name"] = world.short_name  # the title of the tab
     if tick:
         parameters["tick"] = tick
         if area:
