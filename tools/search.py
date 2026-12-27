@@ -5,9 +5,9 @@ pls search --minutes 30    stop by itself
 
 Tries random rules from inv bang, half of them with left and right (almost)
 alike. A find has room and a long story: it takes over 1000 ticks to repeat.
-The album in finds/<start of the search>/index.html shows the best of each
-category, also while the search is running (reload it). finds/index.html lists
-all searches. pls view find-12 --film 600 works for all finds.
+The album in finds/<start of the search>/index.md shows the best of each
+category, also while the search is running. finds/index.md lists all searches.
+pls view find-12 --film 600 works for all finds.
 """
 
 from __future__ import annotations

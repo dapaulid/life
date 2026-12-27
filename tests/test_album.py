@@ -57,8 +57,8 @@ def test_goes_on_later(tmp_path: Path) -> None:
     later.save({Outcome.FIND: 1})
     page = later.page.read_text(encoding="utf-8")
     assert "101 rules tried, 2 finds" in page
-    assert 'src="wild/find-00002.png"' in page
-    assert f"initial=invbang&amp;rule={second.encode()}" in page
+    assert "[![find-00002](wild/find-00002.png)](" in page
+    assert f"#size=256&initial=invbang&rule={second.encode()}&tab=album)" in page
 
 
 def test_no_find_is_lost_when_killed_before_saving(tmp_path: Path) -> None:
@@ -90,5 +90,5 @@ def test_each_search_has_its_own_album(tmp_path: Path) -> None:
     assert find and find.name == "find-00002"
     album.save({Outcome.FIND: 1})
     assert _pictures(tmp_path / now) == {"wild/find-00002.png"}
-    overview = (tmp_path / "index.html").read_text(encoding="utf-8")
+    overview = (tmp_path / "index.md").read_text(encoding="utf-8")
     assert overview.index(now) < overview.index(SEARCH)

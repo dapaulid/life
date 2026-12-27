@@ -15,7 +15,7 @@ def test_searches_and_stops_by_itself(tmp_path: Path, capsys: pytest.CaptureFixt
     arguments = ["--minutes", "0.1", "--processes", "1", "--seed", "1"]
     assert search.main(arguments, tmp_path) == 0
     out = capsys.readouterr().out
-    [page] = tmp_path.glob("*/index.html")
+    [page] = tmp_path.glob("*/index.md")
     assert f"Album   {page.as_uri()}" in out
     assert " rules (" in out
     assert "0 rules tried" not in page.read_text(encoding="utf-8")

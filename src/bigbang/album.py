@@ -1,8 +1,8 @@
 """The album: what the search has found, in a folder that is easy to look through.
 
-    finds/index.html                  all searches, the latest first
+    finds/index.md                    all searches, the latest first
     finds/all.jsonl                   every find of all searches, also without a picture
-    finds/<search>/index.html         its album, a click on a picture opens the player
+    finds/<search>/index.md           its album, a click on a picture opens the player
     finds/<search>/<category>/*.png   the same pictures, one folder per category
     finds/<search>/progress.json      how much it has searched
 
@@ -17,7 +17,6 @@ with worlds that are all alike.
 
 from __future__ import annotations
 
-import html
 import json
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
@@ -32,7 +31,9 @@ from .views.strip import STRIP_TICKS, TRAIL_TICKS
 from .world import DEFAULT_SIZE, Start
 
 SHELF_SIZE = 5  # finds with a picture per shelf
+_PAGE_NAME = "index.md"
 _PROGRESS = "progress.json"
+_TAB = "album"  # all links open the player in the same tab
 _SHELF_LIMITS = (0.01, 0.025)  # share of living cells; more is on the third shelf
 
 _MEANINGS = {
@@ -88,7 +89,7 @@ class Album:
 
     @property
     def page(self) -> Path:
-        return self.folder / "index.html"
+        return self.folder / _PAGE_NAME
 
     @property
     def shown(self) -> dict[Category, list[Find]]:
@@ -154,17 +155,16 @@ class Album:
 
     def _render(self) -> str:
         shown = self.shown
-        links = " ".join(
-            f'<a href="#{category}">{category} ({len(finds)})</a>'
+        links = " · ".join(
+            f"[{category} ({len(finds)})](#{category})"
             for category, finds in shown.items()
             if finds
         )
         sections = "\n".join(
-            _section(category, finds) for category, finds in shown.items() if finds
+            _section(self.folder, category, finds) for category, finds in shown.items() if finds
         )
         ticks = ", ".join(map(str, STRIP_TICKS))
         return _PAGE.format(
-            style=_STYLE,
             search=self.search,
             tried=f"{self.outcomes.total():,}",
             found=f"{self.outcomes[Outcome.FIND]:,}",
@@ -231,23 +231,28 @@ def _from_json(line: str) -> Find:
 # --- The pages -----------------------------------------------------------------
 
 
-def _section(category: Category, finds: Iterable[Find]) -> str:
-    cards = "\n".join(map(_card, finds))
-    return f'<h2 id="{category}">{category}</h2>\n<p>{_MEANINGS[category]}</p>\n{cards}'
+def _section(folder: Path, category: Category, finds: Iterable[Find]) -> str:
+    entries = "\n".join(_entry(folder, find) for find in finds)
+    return f"## {category}\n\n{_MEANINGS[category]}\n\n{entries}"
 
 
-def _card(find: Find) -> str:
+def _entry(folder: Path, find: Find) -> str:
     world = StoredWorld(find.name, Rule.decode(find.rule), DEFAULT_SIZE, Start.INV_BANG)
     life = find.life
-    facts = (
-        f"story {find.story_text}, {find.alive:.1%} alive, {life.species} species, "
-        f"{life.mothers} mothers, {life.directions} directions, {life.velocities} velocities, "
-        f"{find.origin}"
-    )
-    return (
-        f'<a class="card" href="{html.escape(player.link(world))}">'
-        f'<img src="{_picture(find)}" alt="{find.name}" loading="lazy">'
-        f"<b>{find.name}</b> {html.escape(facts)}</a>"
+    facts = {
+        "Story": find.story_text,
+        "Alive": f"{find.alive:.1%}",
+        "Species": life.species,
+        "Mothers": life.mothers,
+        "Directions": life.directions,
+        "Velocities": life.velocities,
+        "Origin": find.origin,
+    }
+    return _ENTRY.format(
+        name=find.name,
+        picture=_picture(find),
+        link=player.markdown_link(world, folder, _TAB),
+        table=_table(facts, [facts.values()]),
     )
 
 
@@ -257,54 +262,38 @@ def _write_overview(root: Path) -> None:
         outcomes = Counter(json.loads(progress.read_text(encoding="utf-8")))
         search = progress.parent.name
         rows.append(
-            f'<tr><td><a href="{search}/index.html">{search}</a></td>'
-            f"<td>{outcomes.total():,}</td><td>{outcomes[Outcome.FIND]:,}</td></tr>"
+            (
+                f"[{search}]({search}/{_PAGE_NAME})",
+                f"{outcomes.total():,}",
+                f"{outcomes[Outcome.FIND]:,}",
+            )
         )
-    page = _OVERVIEW.format(style=_STYLE, rows="\n".join(rows))
-    (root / "index.html").write_text(page, encoding="utf-8", newline="\n")
+    page = "# Searches\n\n" + _table(("Started", "Rules tried", "Finds"), rows) + "\n"
+    (root / _PAGE_NAME).write_text(page, encoding="utf-8", newline="\n")
 
 
-_STYLE = """<meta charset="utf-8">
-<style>
-body { background: #242424; color: #ddd; font: 15px sans-serif; max-width: 1040px; margin: auto; }
-a { color: #9cf; }
-h2 { margin: 2em 0 0; }
-td, th { padding: 0.3em 2em 0.3em 0; text-align: right; }
-.card { display: block; margin: 1em 0; color: #ddd; text-decoration: none; }
-.card:hover { outline: 2px solid #9cf; }
-.card img { display: block; width: 100%; image-rendering: pixelated; }
-</style>"""
+def _table(header: Iterable[str], rows: Iterable[Iterable[object]]) -> str:
+    titles = list(header)
+    lines = [titles, ["---"] * len(titles), *rows]
+    return "\n".join(f"| {' | '.join(map(str, line))} |" for line in lines)
 
-_OVERVIEW = """<!DOCTYPE html>
-<html lang="en">
-<head>
-<title>Searches</title>
-{style}
-</head>
-<body>
-<h1>Searches</h1>
-<table>
-<tr><th>Started</th><th>Rules tried</th><th>Finds</th></tr>
-{rows}
-</table>
-</body>
-</html>
+
+_ENTRY = """### {name}
+
+[![{name}]({picture})]({link})
+
+{table}
 """
 
-_PAGE = """<!DOCTYPE html>
-<html lang="en">
-<head>
-<title>Finds {search}</title>
-{style}
-</head>
-<body>
-<p><a href="../index.html">all searches</a></p>
-<h1>Finds of {search}</h1>
-<p>{tried} rules tried, {found} finds, the {shown} best ones have a picture.</p>
-<p>From left to right: ticks {ticks}. Each shows {trail} ticks, blue is early, orange is late,
-so what rests is orange only. A click opens the player.</p>
-<p>{links}</p>
-{sections}
-</body>
-</html>
-"""
+_PAGE = """# Finds of {search}
+
+[All searches](../index.md)
+
+{tried} rules tried, {found} finds, the {shown} best ones have a picture.
+
+From left to right: ticks {ticks}. Each shows {trail} ticks, blue is early, orange is late,
+so what rests is orange only. A click opens the player.
+
+{links}
+
+{sections}"""

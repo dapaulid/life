@@ -256,7 +256,7 @@ After the first 64 finds:
 
 * **Likes** several speeds and mothers: "like those old parallax scroller games". Of the scenes, `clockwork` most, and `pachinko` for its different speeds.
 * **Several directions** are exciting too. How many will we find? Of the 64, 4 have two directions, none has more (`directions` in `finds/all.jsonl` counts them).
-* **Album and handling** are liked.
+* **Album and handling** are liked. In Markdown instead of HTML since the same day: no styling to look after, and VS Code shows it well (Dani).
 * Not judged yet: the single finds, and "wild".
 
 ### What is still open (2026-12-27)

@@ -33,7 +33,7 @@ pls view mother-meets-walker --sheet          # moments of a film in one image, 
 pls view creatures --trail 900                # image of the movement from tick 900 on, in build/view/
 pls species creatures --tick 1050 --alone 114 68  # what becomes of the creature closest to there, alone (a rule string needs --start)
 pls view creatures --tick 900 --at 12 -24     # magnifier: an area as text, tick by tick (--width with --height, --ticks); without --at the busiest one
-pls search                                    # search for new worlds until Ctrl+C; each search has an album, finds/index.html lists them
+pls search                                    # search for new worlds until Ctrl+C; each search has an album, finds/index.md lists them
 pls view find-12 --film 600                   # a find, like any other world; --save NAME keeps it as scene in Git
 pls check                                     # lint, types and tests, before every commit
 pls coverage                                  # tests with coverage, minimum 90 %
@@ -41,7 +41,7 @@ pls player                                    # the real player in an invisible 
 pls format                                    # format and apply safe lint fixes
 ```
 
-In the terminal of VS Code, `pls view` opens its images in a tab by itself. At the end it prints two links into the player of this folder (not the public one): `Moment` goes to the same tick and area and pauses there, `Player` starts the world from the beginning. Give Dani these instead of a rule string. They only work in the terminal: in the chat, VS Code takes everything after `index.html` for a part of the file name (Dani, 2026-12-27). So in the chat give Dani a `pls view` command, best with the name of a scene. For Claude it only prints the path.
+In the terminal of VS Code, `pls view` opens its images in a tab by itself. At the end it prints two links into the player of this folder (not the public one): `Moment` goes to the same tick and area and pauses there, `Player` starts the world from the beginning. Give Dani these instead of a rule string. They only work in the terminal: in the chat, VS Code takes everything after `index.html` for a part of the file name (Dani, 2026-12-27). So in the chat give Dani a `pls view` command, best with the name of a scene. For Claude it only prints the path. In Markdown files, relative links with `#` instead of `?` work (`markdown_link` in `player.py`); with the same `tab=NAME`, a new player closes the older one.
 
 **Look at worlds with `pls view`, not with throwaway scripts**, so that Dani and Claude see the same. If it does not show something you need, extend it. **Before claiming what a creature is or does, check it with `pls species --alone`.**
 
