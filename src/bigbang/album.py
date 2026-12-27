@@ -218,7 +218,7 @@ class Album:
             total = self._totals[category, shelf]
             on_shelf = [find for find in finds if _shelf(find) == shelf]
             if on_shelf:
-                parts.append(f"### {title}: {len(on_shelf)} of {total:,}\n")
+                parts.append(f"### {title}\n")
             for place, find in enumerate(on_shelf, start=1):
                 is_ranked = category is not Category.UNKNOWN
                 rank = f" (#{place} of {total:,})" if is_ranked else ""

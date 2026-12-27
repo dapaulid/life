@@ -124,7 +124,7 @@ def test_the_page_tells_places_and_records(tmp_path: Path) -> None:
     album.save({Outcome.FIND: len(rules)})
     page = album.page.read_text(encoding="utf-8")
     ranked = len(rules) - 1
-    assert f"### Sparse: {SHELF_SIZE} of {ranked}\n" in page
+    assert "### Sparse\n" in page
     assert f"#### find-{ranked:05} (#1 of {ranked})\n" in page
     assert "### Almost empty" not in page
     assert page.count("**3** ⭐") == SHELF_SIZE + 1
