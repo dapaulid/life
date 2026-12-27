@@ -143,6 +143,44 @@ Evolution needs small steps: a mutant of a good world has to be good often enoug
 
 Limits: the few percent are based on about 50 mutants per row, so 57 % and 61 % are the same. The time limit favors worlds that are quick to analyze.
 
+### Measured: do symmetric rules help? (2026-12-27)
+
+Idea: if turned or mirrored neighborhoods get the same answer, a rule has far fewer free bits: 288 with left and right alike, 140 with all four turns, 102 with turns and mirror images. Afterwards a few single entries are flipped ("breaks"), so that a world can start symmetric and lose its symmetry later.
+
+Inv bang, random density, size 128, looked at in ticks 300 and 600, 7 seconds on 15 processes for each row. "Room" means at most 5 % alive at both ticks; the other columns count worlds with room. A world is given up after 2 seconds of recognizing species (25 of 7118).
+
+| Symmetry | Breaks | Tried | Room | 2 species or more | Something moves | Diagonal |
+|---|---|---|---|---|---|---|
+| none | | 890 | 48 | 27 | 38 | 21 |
+| left and right | 0 | 656 | 32 | 24 | 18 | 0 |
+| left and right | 2 | 669 | 32 | 22 | 23 | 1 |
+| left and right | 8 | 689 | 42 | 31 | 29 | 4 |
+| turns | 0 | 684 | 46 | 34 | **0** | 0 |
+| turns | 2 | 741 | 47 | 36 | 3 | 2 |
+| turns | 8 | 731 | 54 | 36 | 9 | 5 |
+| turns and mirror | 0 | 619 | 34 | 24 | **0** | 0 |
+| turns and mirror | 2 | 701 | 41 | 26 | 0 | 0 |
+| turns and mirror | 8 | 738 | 51 | 39 | 7 | 3 |
+
+* **Worlds with room are about as common everywhere** (5 to 7 %). Fewer free bits alone do not make them more frequent.
+* **Mothers only with left and right alike:** at size 128 no world had any, but the 427 worlds with room measured again at size 256 gave 3, all from the 106 with left and right alike, none from the 48 without symmetry or the 273 with turns. Three are few: against the turns this is probably no chance, against the rules without symmetry it may be.
+* **With all four turns nothing moves**, in 80 worlds. Our explanation (not tested): in a rule without symmetry one direction is preferred, like a wind that takes everything along. Without wind a creature has to be lopsided itself to move, like the glider in Conway's Life, and that is rare. So most movement in random worlds is probably only wind.
+* **Left and right alike keeps the wind along the axis**, and things still move.
+* **Symmetry usually breaks at once:** half of the 222 broken worlds by tick 4. Nearly all late breaks (19 of 222 after tick 60) happen when the world, which is round, meets itself: in two worlds the break moved from tick 128 to 257 and from 66 to 130 when the size was doubled.
+* **`creatures` has no hidden symmetry:** its rule breaks the symmetries about as often as the same entries shuffled (left and right 99, by chance 93 +- 6; turns 112, by chance 126 +- 5).
+
+**What we learned about measuring:** our filters throw away the best worlds. Size 128 hid all mothers. The check "too full at tick 150" is too early for size 256 and removed the two best worlds; now it waits in proportion to the size. The best mirrored world was also given up as "slow" (6 seconds). The search has to look at size 256, and a world that is slow to analyze is a candidate, not waste.
+
+Worth a look (start inv bang, the first two at size 256, the others at 128):
+
+| Rule | What we see |
+|---|---|
+| `a40I0a00w12yCA42046ik376j641a424Mkl4y3M0808460wiy6Ck473Af51c00xggQO4x0o004rp685096kC42` | left and right alike, never breaks: a house with an altar. 14 mothers at tick 300, 2 at 600, none from 900 on. It thins out: 1272 cells at tick 600, 759 at 1200. One mother was checked alone for 200 ticks |
+| `029I5O04y86ig8g07Ep0j0gkE54800h412N39Md40scro3gh6wgg84EAg74h0oH4N0d15M3o60co0p8Gkxi9x2` | left and right with 2 breaks: **traffic in both directions**, up and down, with walking mothers at all ticks looked at (300 to 1800), different ones each time. One walks up and leaves children that walk down, checked alone for 60 ticks |
+| `0g2000hU601h120hgg100i041hggQXSjaR024M2z1gc291g14M202002g22050i00Mgi02hn1wc10020gqc0e3` | turns with 2 breaks: symmetric patterns, breaks at tick 128, then only dust |
+| `4220iicjegeEw030L042S0gv0c63b1g5yc4w0hkl6d020GzMcyI04030Pz30w93N2.I0cg41Al1O603Ne4NMM2` | turns and mirror with 8 breaks: a perfect square that falls apart at tick 66 |
+| `y2Hs338wqE3k2640g0yw20NM508n0gM81i402M080g9A2m0200gA20UE086w0Ewk10208Ngg2484IBx1we5252` | left and right alike: the third one with mothers (2 kinds at size 256), not looked at yet |
+
 ## Next: a first small evolution
 
 Proposed by Claude on 2026-12-26, Dani wants to go on with it. The weights of the points are still open.
