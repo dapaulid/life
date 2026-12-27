@@ -17,7 +17,7 @@ FINDS = ROOT / "finds" / "all.jsonl"  # written by the search, one world per lin
 # The player keeps its examples in its source code. Reading them from there
 # avoids a second list that would get out of date.
 _PLAYER_EXAMPLE = re.compile(rf'"(\w+)"\s*:\s*"([\w.\-]{{{RULE_STRING_LENGTH}}})"')
-_FIND_NAME = re.compile(r"find-\d+")
+_FIND_NAME = re.compile(r"find-(\d+)")
 
 
 class UnknownWorldError(LookupError):
@@ -43,7 +43,8 @@ def load_all(root: Path = ROOT) -> list[StoredWorld]:
 
 
 def find(name: str, worlds: list[StoredWorld], finds: Path = FINDS) -> StoredWorld:
-    """By full name, short name, rule string, or the number of a find like "find-12"."""
+    """By full name, short name, rule string, or the number of a find like "find-12".
+    Zeros in front of it may be left out."""
     for world in worlds:
         if world.name == name:
             return world
@@ -52,16 +53,21 @@ def find(name: str, worlds: list[StoredWorld], finds: Path = FINDS) -> StoredWor
             return world
     if len(name) == RULE_STRING_LENGTH:
         return StoredWorld(name, Rule.decode(name))
-    if _FIND_NAME.fullmatch(name) and finds.exists():
+    if (number := _FIND_NAME.fullmatch(name)) and finds.exists():
         for line in finds.read_text(encoding="utf-8").splitlines():
             world = json.loads(line)
-            if world["name"] == name:
+            if world["name"] == find_name(int(number[1])):
                 rule, start = Rule.decode(world["rule"]), Start(world["initial"])
-                return StoredWorld(name, rule, world["size"], start)
+                return StoredWorld(world["name"], rule, world["size"], start)
     known = {known for world in worlds for known in (world.name, world.short_name)}
     similar = difflib.get_close_matches(name, sorted(known), n=1)
     hint = f", did you mean {similar[0]!r}?" if similar else ""
     raise UnknownWorldError(f"no world or rule string {name!r}{hint}")
+
+
+def find_name(number: int) -> str:
+    """Zeros in front, so that files sort by number. A night brings thousands."""
+    return f"find-{number:05}"
 
 
 # --- Reading the files --------------------------------------------------------

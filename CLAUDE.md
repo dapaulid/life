@@ -33,7 +33,7 @@ pls view mother-meets-walker --sheet          # moments of a film in one image, 
 pls view creatures --trail 900                # image of the movement from tick 900 on, in build/view/
 pls species creatures --tick 1050 --alone 114 68  # what becomes of the creature closest to there, alone (a rule string needs --start)
 pls view creatures --tick 900 --at 12 -24     # magnifier: an area as text, tick by tick (--width with --height, --ticks); without --at the busiest one
-pls search                                    # search for new worlds until Ctrl+C; album in finds/index.html, all finds in finds/all.jsonl
+pls search                                    # search for new worlds until Ctrl+C; each search has an album, finds/index.html lists them
 pls view find-12 --film 600                   # a find, like any other world; --save NAME keeps it as scene in Git
 pls check                                     # lint, types and tests, before every commit
 pls coverage                                  # tests with coverage, minimum 90 %
@@ -67,7 +67,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `src/bigbang/area.py`, `views/` | a part of a world; magnifier, trail, film and strip |
 | `src/bigbang/judge.py`, `cycle.py`, `random_rules.py` | is a world worth a look? When does it repeat? Random rules, also mirrored ones |
 | `src/bigbang/album.py`, `tools/search.py` | the album of finds with its page; `pls search` |
-| `finds/` | what the search has found, not in Git. Good ones become scenes |
+| `finds/` | not in Git: one folder per search with its album, `all.jsonl` with every find of all searches. Good ones become scenes |
 | `tools/view.py` | `pls view` |
 | `tools/player.mjs` | `pls player`, plain Node without packages |
 | `tests/data/player.json` | cells and labels recorded from the real player in Chrome. Must only change when the player's simulation changes on purpose |

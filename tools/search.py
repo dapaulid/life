@@ -1,12 +1,13 @@
 """Searches for worlds worth a look, until you stop it with Ctrl+C.
 
-pls search                 go on with the album in finds/
+pls search                 a new search with its own album
 pls search --minutes 30    stop by itself
 
 Tries random rules from inv bang, half of them with left and right (almost)
 alike. A find has room and a long story: it takes over 1000 ticks to repeat.
-The album finds/index.html shows the best of each category, also while the
-search is running (reload it). pls view find-12 --film 600 works for all finds.
+The album in finds/<start of the search>/index.html shows the best of each
+category, also while the search is running (reload it). finds/index.html lists
+all searches. pls view find-12 --film 600 works for all finds.
 """
 
 from __future__ import annotations
@@ -38,13 +39,14 @@ from bigbang.world import Start
 DEFAULT_PROCESSES = max(1, (os.cpu_count() or 1) - 2)
 BATCH_SECONDS = 2.0  # so often a process reports what it has done
 SAVE_SECONDS = 10.0
+SEARCH_NAME = "%Y-%m-%d-%H%M%S"  # start time, sorts by itself
 MAX_BREAKS = 8  # entries flipped in a mirrored rule
 _STATUS_SECONDS = 1.0
 _QUIET_STATUS_SECONDS = 60.0  # when the output goes to a file
 _POLL_SECONDS = 0.1
-_COLUMNS = "{:<9} {:<10} {:<19} {:>9} {:>6} {:>8} {:>8} {:>11}"
+_COLUMNS = "{:<9} {:<11} {:<19} {:>9} {:>6} {:>8} {:>8} {:>11} {:>11}"
 _HEADER = _COLUMNS.format(
-    "Time", "Find", "Category", "Story", "Alive", "Species", "Mothers", "Velocities"
+    "Time", "Find", "Category", "Story", "Alive", "Species", "Mothers", "Directions", "Velocities"
 )
 _HEADER_EVERY = 20  # rows
 
@@ -67,11 +69,9 @@ def main(arguments: Sequence[str] | None = None, folder: Path = FINDS.parent) ->
     parser.add_argument("--processes", type=int, default=DEFAULT_PROCESSES)
     parser.add_argument("--seed", type=int, help="the same random rules again, for tests")
     options = parser.parse_args(arguments)
-    album = Album(folder)
+    album = Album(folder, time.strftime(SEARCH_NAME))
     print(f"Searching with {options.processes} processes, stop with Ctrl+C")
     print(f"Album   {album.page.as_uri()}")
-    if album.count:
-        print(f"Goes on with {album.count} finds from before")
     print("Only finds that get a picture in the album are listed here.")
     print(flush=True)
     album.save({})
@@ -137,8 +137,8 @@ class Console:
         self._rows += 1
         life = find.life
         row = (time.strftime("%H:%M:%S"), find.name, life.category, find.story_text)
-        numbers = (f"{find.alive:.1%}", life.species, life.mothers, life.velocities)
-        print(_COLUMNS.format(*row, *numbers), flush=True)
+        numbers = (life.species, life.mothers, life.directions, life.velocities)
+        print(_COLUMNS.format(*row, f"{find.alive:.1%}", *numbers), flush=True)
 
     def show_status(self) -> None:
         now = time.monotonic()

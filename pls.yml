@@ -10,7 +10,7 @@ tasks:
     output: stream
 
   search:
-    desc: search for new worlds until Ctrl+C, the best ones are in finds/index.html (--minutes N)
+    desc: search for new worlds until Ctrl+C, albums in finds/index.html (--minutes N)
     run: uv run python tools/search.py
     output: live  # it draws its own status line
 

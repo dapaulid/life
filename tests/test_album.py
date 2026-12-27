@@ -10,6 +10,8 @@ from bigbang.judge import Category, Life, Outcome, Verdict
 from bigbang.random_rules import random_rule
 from bigbang.rule import Rule
 
+SEARCH = "2026-12-27-150000"
+
 
 def _rules(count: int) -> list[Rule]:
     rng = np.random.default_rng(1)
@@ -25,51 +27,68 @@ def _pictures(folder: Path) -> set[str]:
 
 
 def test_only_the_best_keep_their_picture(tmp_path: Path) -> None:
-    album = Album(tmp_path)
+    album = Album(tmp_path, SEARCH)
     rules = _rules(SHELF_SIZE + 3)
     for i, rule in enumerate(rules[: SHELF_SIZE + 1]):
         assert album.add(_verdict(2000 + i), rule, "random", b"png")
-    assert "wild/find-1.png" not in _pictures(tmp_path)  # had the shortest story
-    assert len(_pictures(tmp_path)) == SHELF_SIZE
+    assert "wild/find-00001.png" not in _pictures(tmp_path / SEARCH)  # had the shortest story
+    assert len(_pictures(tmp_path / SEARCH)) == SHELF_SIZE
     assert album.add(_verdict(1500), rules[-2], "random", b"png") is None
     assert album.add(_verdict(1500, Category.RESTING), rules[-1], "random", b"png")
     assert album.count == len(rules)
 
 
 def test_same_rule_only_once(tmp_path: Path) -> None:
-    album, (rule,) = Album(tmp_path), _rules(1)
+    album, (rule,) = Album(tmp_path, SEARCH), _rules(1)
     assert album.add(_verdict(None), rule, "random", b"png")
     assert album.add(_verdict(None), rule, "random", b"png") is None
     assert album.count == 1
 
 
 def test_goes_on_later(tmp_path: Path) -> None:
-    album = Album(tmp_path)
+    album = Album(tmp_path, SEARCH)
     first, second = _rules(2)
     album.add(_verdict(None), first, "random", b"png")
     album.save({Outcome.DULL: 99, Outcome.FIND: 1})
-    later = Album(tmp_path)
+    later = Album(tmp_path, SEARCH)
     assert later.shown == album.shown
     find = later.add(_verdict(3000), second, "random", b"png")
-    assert find and find.name == "find-2"
+    assert find and find.name == "find-00002"
     later.save({Outcome.FIND: 1})
     page = later.page.read_text(encoding="utf-8")
     assert "101 rules tried, 2 finds" in page
-    assert 'src="wild/find-2.png"' in page
+    assert 'src="wild/find-00002.png"' in page
     assert f"initial=invbang&amp;rule={second.encode()}" in page
 
 
 def test_no_find_is_lost_when_killed_before_saving(tmp_path: Path) -> None:
     first, second = _rules(2)
-    album = Album(tmp_path)
+    album = Album(tmp_path, SEARCH)
     album.add(_verdict(None), first, "random", b"png")
     album.save({Outcome.DULL: 5, Outcome.FIND: 1})
     album.add(_verdict(None), second, "random", b"png")
-    assert Album(tmp_path).outcomes == {Outcome.DULL: 5, Outcome.FIND: 2}
+    assert Album(tmp_path, SEARCH).outcomes == {Outcome.DULL: 5, Outcome.FIND: 2}
 
 
 def test_finds_have_a_name_in_the_library(tmp_path: Path) -> None:
-    album, (rule,) = Album(tmp_path), _rules(1)
+    album, (rule,) = Album(tmp_path, SEARCH), _rules(1)
     album.add(_verdict(None), rule, "random", b"png")
     world = library.find("find-1", [], tmp_path / library.FINDS.name)
+    assert world == library.find("find-00001", [], tmp_path / library.FINDS.name)
     assert (world.rule, world.size, world.start) == (rule, 256, "invbang")
+
+
+def test_each_search_has_its_own_album(tmp_path: Path) -> None:
+    first, second = _rules(2)
+    before, now = Album(tmp_path, SEARCH), "2026-12-28-090000"
+    before.add(_verdict(None), first, "random", b"png")
+    before.save({Outcome.FIND: 1})
+    album = Album(tmp_path, now)
+    assert album.count == 0
+    assert album.add(_verdict(None), first, "random", b"png") is None  # known from before
+    find = album.add(_verdict(None), second, "random", b"png")
+    assert find and find.name == "find-00002"
+    album.save({Outcome.FIND: 1})
+    assert _pictures(tmp_path / now) == {"wild/find-00002.png"}
+    overview = (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert overview.index(now) < overview.index(SEARCH)

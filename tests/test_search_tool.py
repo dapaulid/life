@@ -15,9 +15,10 @@ def test_searches_and_stops_by_itself(tmp_path: Path, capsys: pytest.CaptureFixt
     arguments = ["--minutes", "0.1", "--processes", "1", "--seed", "1"]
     assert search.main(arguments, tmp_path) == 0
     out = capsys.readouterr().out
-    assert f"Album   {(tmp_path / 'index.html').as_uri()}" in out
+    [page] = tmp_path.glob("*/index.html")
+    assert f"Album   {page.as_uri()}" in out
     assert " rules (" in out
-    assert "0 rules tried" not in (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert "0 rules tried" not in page.read_text(encoding="utf-8")
 
 
 def test_a_find_comes_with_a_picture(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -35,9 +36,9 @@ def test_a_find_comes_with_a_picture(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_console_lists_a_find(capsys: pytest.CaptureFixture[str]) -> None:
     rule: Rule = library.find("creatures", library.load_all()).rule
     console = search.Console()
-    life = Life(Category.MOTHERS, 15, 3, 3)
-    console.show_find(search.Find("find-7", rule.encode(), "random", None, 0.005, life))
+    life = Life(Category.MOTHERS, 15, 3, 3, 2)
+    console.show_find(search.Find("find-00007", "2026", rule.encode(), "random", None, 0.005, life))
     header, row = capsys.readouterr().out.splitlines()
     assert header.startswith("Time ")
     assert len(header) == len(row)
-    assert row.split()[1:] == ["find-7", "mothers", "over", "5000", "0.5%", "15", "3", "3"]
+    assert row.split()[1:] == ["find-00007", "mothers", "over", "5000", "0.5%", "15", "3", "2", "3"]

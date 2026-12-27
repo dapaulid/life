@@ -65,6 +65,7 @@ class Life:
     species: int = 0
     mothers: int = 0
     velocities: int = 0  # different ones, also standing still
+    directions: int = 0  # different ones, only of what moves
 
 
 @dataclass(frozen=True)
@@ -113,7 +114,13 @@ def describe_life(rule: Rule, max_seconds: float = MAX_SPECIES_SECONDS) -> Life:
     is_wild = recognized <= MIN_RECOGNIZED * cells
     mothers = sum(isinstance(kind, Mother) for kind in kinds)
     velocities = {(kind.dx / kind.period, kind.dy / kind.period) for kind in kinds}
-    return Life(_category(kinds, is_wild), len(kinds) - mothers, mothers, len(velocities))
+    directions = {
+        (kind.dx // gcd(kind.dx, kind.dy), kind.dy // gcd(kind.dx, kind.dy))
+        for kind in kinds
+        if kind.is_moving
+    }
+    category = _category(kinds, len(directions), is_wild)
+    return Life(category, len(kinds) - mothers, mothers, len(velocities), len(directions))
 
 
 # --- Internals ----------------------------------------------------------------
@@ -154,15 +161,13 @@ def _share_alive(world: World) -> float:
     return world.alive_count / world.cells.size
 
 
-def _category(kinds: set[Species | Mother], is_wild: bool) -> Category:
-    moving = [kind for kind in kinds if kind.is_moving]
-    ways = {(kind.dx // gcd(kind.dx, kind.dy), kind.dy // gcd(kind.dx, kind.dy)) for kind in moving}
+def _category(kinds: set[Species | Mother], directions: int, is_wild: bool) -> Category:
     if any(isinstance(kind, Mother) for kind in kinds):
         return Category.MOTHERS
-    if len(ways) > 1:
+    if directions > 1:
         return Category.DIRECTIONS
     if is_wild:
         return Category.WILD
-    if len({kind.speed for kind in moving}) > 1:
+    if len({kind.speed for kind in kinds if kind.is_moving}) > 1:
         return Category.SPEEDS
-    return Category.ONE_WAY if moving else Category.RESTING
+    return Category.ONE_WAY if directions else Category.RESTING

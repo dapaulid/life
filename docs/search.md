@@ -226,14 +226,37 @@ Dani's idea: a search that can run for a night, and in the morning we look throu
 | 1. Rule | random with random density, always inv bang; half of them mirrored with 0 to 8 breaks | the mirrored ones gave the three worlds with mothers |
 | 2. Small world (128) | out if it repeats before tick 64, has more than 30 % alive at tick 150, or nothing or more than 5 % at 300 and 600 | cheap, removes 93 % |
 | 3. Story (256) | out if it repeats from a tick before 1000, or has more than 5 % alive there. We watch up to tick 5000 | see the measurement above |
-| 4. Species | sorted into a category: mothers, several directions, wild (mostly irregular, or too slow to recognize within 15 seconds), several speeds, one way, resting | variety instead of one list |
-| 5. Album | the best 5 per category and share of living cells (up to 1 %, 2.5 %, 5 %) get a picture, all others only a line in `finds/all.jsonl` | a night brings thousands of finds |
+| 4. Species | sorted into a category: mothers, several directions, wild, several speeds, one way, resting. "Wild" is the rest: mostly irregular, or too slow to recognize within 15 seconds. So every find has a category | variety instead of one list |
+| 5. Album | the best 5 per category and share of living cells (up to 1 %, 2.5 %, 5 %) get a picture, at most 90 per search, all others only a line in `finds/all.jsonl`. Each search has its own folder and album, the numbers of the finds go on | a night brings thousands of finds, and in the morning we want to see only the new ones |
 
 Checked with known worlds: `creatures`, `oncoming-traffic`, `cathedral`, `clockwork`, `pachinko`, `river-delta`, `walking-mother` and `comets` are finds, "Rain" and "Clouds" are not. `blockades`, `diagonal` and `settlers` are lost, their story is too short.
 
 First run: 2684 rules and 17 finds in 72 seconds with 14 processes. So a night of 8 hours should bring about 6000 finds.
 
-**Provisional, to be changed after Dani's judgment:** the order on a shelf (number of different velocities, then mothers, then story), the size of a shelf, and the limits. "Wild" fills up first, often with bands of irregular triangles.
+**Provisional, to be changed after Dani's judgment:** the order on a shelf (number of different directions, then velocities, mothers, story), the size of a shelf, and the limits. "Wild" fills up first, often with bands of irregular triangles.
+
+### Dani's judgment, first round (2026-12-27)
+
+After the first 64 finds:
+
+* **Likes** several speeds and mothers: "like those old parallax scroller games". Of the scenes, `clockwork` most, and `pachinko` for its different speeds.
+* **Several directions** are exciting too. How many will we find? Of the 64, 4 have two directions, none has more (`directions` in `finds/all.jsonl` counts them).
+* **Album and handling** are liked.
+* Not judged yet: the single finds, and "wild".
+
+### What is still open (2026-12-27)
+
+| What | State |
+|---|---|
+| First night with `pls search` | not done. Before it, look at the first finds: what is junk? |
+| Dani's judgments as data | idea: rate finds in the album (dull, motorway, wow) and compare them with our numbers. So far they are only in this document |
+| The order on a shelf | a guess. Several speeds and directions count most, which fits what Dani likes so far |
+| Bands of irregular triangles in "wild" | probably dull, no measurement tells them apart yet. Ask Dani first |
+| Good worlds with a short story | `blockades`, `diagonal`, `settlers` are lost |
+| Symmetry | 3 of 106 mirrored worlds had mothers and 0 of 48 without symmetry: may be chance. `origin` in `finds/all.jsonl` will tell after a night. More than two directions perhaps need turns, but there nothing moved |
+| Creatures from the true big bang, 360 degrees, encounters as a metric | ideas, see below |
+| Speed | about 50 rules per second with 14 processes. Not optimized; most time goes into rules that fail in the small world (not measured) |
+| Evolution | the plan below is from before `pls search`. New: finds as parents, `judge` as the test, the shelves of the album as the "best of each kind" (MAP-Elites) |
 
 ## Next: a first small evolution
 
