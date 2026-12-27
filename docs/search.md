@@ -2,6 +2,21 @@
 
 Goal: find new worlds that are as surprising as `creatures` (see [concept.md](concept.md)), without clicking through thousands of dull ones.
 
+## The four levers
+
+Dani's view from above, 2026-12-27. The goal is a search that can run as long as we like, for example overnight. In the morning we look through the results, turn one of these levers, and repeat.
+
+| Lever | Dani's idea | What we think and know |
+|---|---|---|
+| **1. Metrics** | tell interesting worlds from dull ones, as a score or as categories ("static", "chaos", "lifelike"), also for statistics. Not too close to `creatures`, or we overfit | the hardest one. Categories rather than one score, and Dani's judgments as the yardstick. Best so far: the length of the story, together with room |
+| **2. Search space** | 2^512 rules are too many; use symmetries, leave out mirror worlds, shorter rule strings | leaving out mirrored, turned and inverted twins saves a factor of 16 at most. Rules that are symmetric themselves have far fewer free bits (288, 140 or 102), but with turns nothing moved. Left and right alike looks promising, not proven |
+| **3. Algorithm** | evolution, because rule strings suggest it and it is cool; perhaps there is something better | evolution fits, small steps work. But keep the best of each category instead of the best of all (MAP-Elites), otherwise we get copies of `creatures`. Now: random search with an album |
+| **4. Speed** | run in parallel; HashLife to fast forward | in parallel since `pls search`. HashLife is fast mostly for regular worlds and skips the ticks in which we want to see species. Cheaper: throw out junk early. The GPU is an option, not tried |
+
+Open question of Dani: are there worlds in which things move in all four directions, diagonally, or even "360 degrees"? So far at most two directions in one world.
+
+Always turn the weakest lever next. The measurements behind this are below, what is open is in "What is still open".
+
 ## What was tried in 2020
 
 * **By hand in the player:** "Random" and "Mutate" until something interesting shows up. Mostly dull worlds, some gems.
