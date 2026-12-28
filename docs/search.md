@@ -328,9 +328,56 @@ An experiment for "how much happens?". For each living cell we look at its surro
 | Dull: resting | 0.0 to 4.0, mostly below 0.5 | 1 of 14 |
 
 * This is "not too much chaos, not too much order" as a number: too many surprises are noise, none is a machine. Good is the middle, not the maximum.
-* **Not proven:** the limits 1.5 and 20 were chosen after seeing these 50 worlds. They have to pass on worlds that nobody has judged yet.
+* **Not proven:** the limits 1.5 and 20 were chosen after seeing these 50 worlds. On worlds that nobody had judged yet they failed, see the blind test below.
 * It misses `clockwork`, one of Dani's favorites: a perfect machine without any surprise. So it must not be the only criterion.
 * It is slow: 57 s for 50 worlds on all cores. Dense worlds cost most and could be given up early.
+
+### Blind test: `bustle` does not find what Dani likes (2026-12-28)
+
+`bustle` ("Gewusel") is our name for the places with a surprise. 20 of the 1405 mothers worlds of the first night, drawn at random and without numbers: 10 from the middle range 1.5 to 20, 5 below, 5 above. Dani watched them in the player, Claude only eight still pictures of each. Both rated them before the key was opened. Dani's scale:
+
+| Points | Meaning |
+|---|---|
+| 0 | boring, quickly clicked away |
+| 1 | okay, but seen before; looked at a bit longer |
+| 2 | at least something striking |
+| 3 | interesting, I want to see it again |
+| 4 | extraordinary, perhaps never seen before |
+| 5 | wow, we have found life! |
+
+| `bustle` | Worlds | Dani, mean | Claude, mean |
+|---|---|---|---|
+| below 1.5 | 5 | 1.0 | 0.6 |
+| 1.5 to 20 | 10 | 0.9 | 1.9 |
+| above 20 | 5 | 1.8 | 2.4 |
+
+* **The middle range is not better.** The 5 of 5 favorites were an effect of choosing the limits afterwards. Not tested: the very high values (57 to 99), here the highest was 42.
+* **Claude's judgment does not replace Dani's:** the two ratings have nothing to do with each other (rank correlation -0.04). Claude's went with `bustle` (0.55), Dani's hardly (0.22, may be chance). Claude's favorite got 1 point from Dani, "too symmetric".
+* **What Dani's notes have in common:** single things one can recognize, name and follow (T, snakes, beetles, boards), and that do something: break, shrink, recoil, get built. `bustle` counts how much happens, not to whom. Still pictures do not show it either.
+* **A trace, seen only afterwards:** of the 14 worlds with left and right (nearly) alike 12 got a point (mean 1.5), of the 6 without symmetry 1 (mean 0.3). To be checked with new ratings.
+
+| World | Dani | Claude | `bustle` | Dani's notes |
+|---|---|---|---|---|
+| `find-03778` | 3 | 2 | 34.1 | quiet big bang, then a few rows moving left, more and more of them, with a "recoil" |
+| `find-07363` | 3 | 1 | 6.4 | twitching segments that are stable, looks cool on the donut |
+| `find-04203` | 2 | 1 | 2.3 | very structured fleet below, something different above |
+| `find-02321` | 2 | 0 | 0.7 | much just scrolls, but now and then "T"s that are fairly stable and break in the end |
+| `find-02943` | 2 | 2 | 3.7 | "fallers" that get smaller and seem to fall apart |
+| `find-06668` | 2 | 1 | 41.7 | "fallers" with tails that move surprisingly naturally, like snakes |
+| `find-08087` | 2 | 2 | 20.2 | very simple movement, but they look like small beetles with antennae |
+| `find-02086` | 2 | 1 | 0.6 | funny animation, as if horizontal "boards" were built and taken down again |
+| `find-04538` | 1 | 4 | 21.7 | too symmetric, very little happens |
+| `find-05493` | 1 | 3 | 18.7 |  |
+| `find-00989` | 1 | 3 | 32.9 |  |
+| `find-02604` | 1 | 3 | 14.9 |  |
+| `find-09345` | 1 | 2 | 1.1 |  |
+| `find-10013` | 0 | 1 | 6.5 | scrolls down |
+| `find-02162` | 0 | 2 | 3.0 |  |
+| `find-03099` | 0 | 0 | 1.3 |  |
+| `find-03571` | 0 | 3 | 5.8 |  |
+| `find-04785` | 0 | 1 | 6.9 |  |
+| `find-04486` | 0 | 0 | 0.4 |  |
+| `find-10137` | 0 | 2 | 5.8 |  |
 
 ### Measured: the size of the world (2026-12-28)
 
@@ -360,10 +407,10 @@ Dani saw that `roadworks` builds lane after lane at size 256, but stops at three
 | What | State |
 |---|---|
 | Dani's judgments as data | for later (Dani, 2026-12-27): a command like `pls rate 8 wow "tadpoles"` stores them, then we measure which numbers match his taste. So far they are only in this document |
-| The order on a shelf | to be changed: directions first did not fit Dani's taste, see the first night. Candidate: how much happens (encounters, change over time) |
+| The order on a shelf | to be changed: directions first did not fit Dani's taste, see the first night. `bustle` failed the blind test. Next: first more ratings by Dani, then look for numbers that match them |
 | A category "fractal" | Dani's idea. No measurement works yet, see above. Next idea: count empty triangles of different sizes, also with noise as in some bands |
 | Good worlds with a short story | `blockades`, `diagonal`, `settlers` are lost |
-| Symmetry | left and right alike pays, see the first night. Open: only mirrored rules from now on? |
+| Symmetry | left and right alike pays, see the first night and the blind test. Open: only mirrored rules from now on? |
 | Cycles that move | our cycle detection only notices a world that repeats at the same place. `nomads` counts as "over 5000", but repeats from tick 1475 on every 252 ticks, only 4 cells further up (252 down in a world of 256). At the same place it repeats after 64 rounds, 16,128 ticks. Open: how many of the 1920 finds with a story over 5000 are like this? |
 | Creatures from the true big bang, 360 degrees, encounters as a metric | ideas, see below |
 | Speed | about 50 rules per second with 14 processes. Not optimized; most time goes into rules that fail in the small world (not measured) |
