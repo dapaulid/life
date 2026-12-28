@@ -453,6 +453,7 @@ Dani did not see the "amoeba" because it had about four colors (4.1 on average, 
 * **Not used for the search.** The two tests even contradict each other. `find-07501` (threads in the wind, 2 points) and `find-06814` (the vanishing line, 2 points) have not a single event, `find-05493` has 242 and got 1 point.
 * No further numbers were tried on these 30 worlds: with enough attempts one of them would fit by chance. So the planned third blind test is not needed for this one.
 * 30 worlds with points mostly from 0 to 2 only show strong relations; a weak one cannot be excluded.
+* **How reliable are the points themselves?** Never measured. Dani says he may contradict himself, being tired or distracted (2026-12-28), and `minuet` got 1 point and is in the hall of fame. No number can agree with Dani more than Dani agrees with himself. So the next blind test hides about five worlds he has rated before, without saying which. The two tests also used different scales.
 * The color "Story" stays in the player: showing where something changes is useful even if it says nothing about whether we like it.
 
 ### Measured: the size of the world (2026-12-28)

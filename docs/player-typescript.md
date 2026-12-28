@@ -1,0 +1,70 @@
+# Plan: the player in TypeScript
+
+Agreed in principle by Dani on 2026-12-28, **not started**. Written so that another session can do it without knowing the history. Delete this file when it is done; what stays true moves to `CLAUDE.md`.
+
+## Why
+
+* `web/player/main.js` has 1149 lines and does everything: user interface, simulation, history, colors, links. All files share one global namespace.
+* No types. On 2026-12-28 the size of the world turned out to be a text (`"256"`) from the input field, which made coloring 12 times slower. TypeScript would have refused it.
+
+**Rebuild, not rewrite:** the player does what it should. It behaves exactly the same after every step, and `pls player` proves it.
+
+## What must not change
+
+| What | Why |
+|---|---|
+| opens directly from disk, by double click (`file://`) | Dani's daily use; ES modules do not load from there, so we need a bundle |
+| the address `web/player/index.html` with all its parameters, behind `?` and `#` | links in `docs/`, `finds/`, and public ones |
+| public at https://dapaulid.github.io/life/web/player | GitHub Pages shows the files of the repo as they are (to be confirmed by Dani in the settings) |
+| the simulation, cell by cell, and the colors | `tests/data/player.json`; never use `--record` for this task |
+| look and operation | Dani decides about everything visible |
+| saved settings (`localStorage`) | otherwise Dani loses speed, fade and colors |
+
+## Decisions
+
+| Question | Proposal | Rejected |
+|---|---|---|
+| bundle | `esbuild`, as in `economy1267` (`scripts/build.mjs` there) | no bundle, only types in comments (JSDoc): no build step, but everything stays global |
+| where does it go | `web/player/player.js`, **in Git**, not minified; `index.html` stays handwritten and loads only this file | building on GitHub: then links from a fresh clone and on GitHub Pages need more machinery |
+| forgotten to build? | `pls check` builds and fails if the result differs from the file in Git | trusting memory |
+| shared with Python | `examples.json`, and the label colors and `REACH` as JSON, imported by both | Python reads JavaScript with regular expressions, as today |
+| how `pls player` looks inside | one object `window.player` with what the checks need | the globals of today, they disappear in a bundle |
+
+## Target
+
+In `web/player/src/`, `strict` as in the `tsconfig.json` of `economy1267`:
+
+| File | Contains |
+|---|---|
+| `main.ts` | start, connects the others |
+| `simulation.ts` | textures, tick, reading and writing cells |
+| `renderer.ts`, `donut.ts`, `viewport.ts` | square and donut, what we look at |
+| `history.ts` | marks and going back (with `sorted-array.js`) |
+| `cycle.ts`, `things.ts`, `labels.ts`, `coloring.ts` | repeating worlds; the three kinds of colors |
+| `rule.ts` | rules |
+| `controls.ts`, `settings.ts`, `link.ts` | user interface, what is saved, address and tabs |
+| `gl/`, `shaders/` | the small WebGL library, the shaders |
+
+The input fields are read in one place only (`controls.ts`), and turned into numbers there.
+
+## Steps
+
+One commit each, after `pls check` and `pls player`.
+
+1. **Safety net first.** Add checks for what `pls player` does not cover yet: previous and next mark, slider, fade, mutate, invert, random, clicking a pattern red, saved settings. Let the checks go through `window.player`. All of this still with the old JavaScript.
+2. **Tools.** `package.json`, `tsconfig.json`, `pls build`, type check as part of `pls check`, Node in `.github/workflows/check.yml`.
+3. **Move, change nothing.** Files become modules in TypeScript, still with a large `main.ts`. Compare with the version before: same pictures (pixels) of the recorded worlds, as square and as donut, in all three colors, on the same computer.
+4. **Take `main.ts` apart**, one topic after the other.
+5. **Docs:** layout and commands in `CLAUDE.md`.
+
+Measure ticks per second before step 1 and at the end (`Story` at the big bang: about 14 ms per tick at size 256; `Ancestry` about 0.1 ms).
+
+## Not part of it
+
+* The known problems in `CLAUDE.md` (`mutate()` rounds, `default_settings` is unused, `labelCount` is not initialized): behavior would change, so afterwards, each one on its own, and Dani decides.
+* New functions, such as the same color for things of the same kind.
+* `web/player_old/`.
+
+## Effort
+
+About 30 files, so by our rule of thumb 15 to 20 minutes, including checks.
