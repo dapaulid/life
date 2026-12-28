@@ -1,0 +1,105 @@
+# Our favorite finds
+
+The best worlds that `pls search` has found, chosen by Dani and Claude. The albums of the searches are not in Git, so what is worth keeping comes here. What we learned from them is in [search.md](search.md).
+
+**A click on a picture opens the player.** Each picture shows the same world at ticks 100, 300, 1000 and 3000, from left to right. Each part shows 12 ticks, blue is early, orange is late, so what rests is orange only.
+
+Story: ticks until the world repeats itself. Alive: share of living cells at tick 1000. "?" means that nothing was recognized.
+
+## Dani's favorites
+
+From the first night (2026-12-28), the best one first.
+
+### find-09674
+
+"Wow!" The best so far. Feels like `creatures`, but more natural: things move to the left, to the right and up, and small things lie around. Obstacles, or food? There are also mothers going up that blow children to the left and right. One is born shortly before the end, from tick 1871 on; at tick 1930 she is near (77, 83).
+
+[![find-09674](images/favorites/find-09674.png)](../web/player/index.html#size=256&initial=invbang&rule=238A4006z8w50011h4e01Uw1wxNMxM9w8wgk6wI8h0Ax4l1a1g10c4ha8W18.222gx0k8Ew4s00Ew8wg0jwjg3&name=find-09674&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| mothers | 2402 | 0.83% | 3 | 5 | 2 |
+
+### find-06835
+
+Remarkable for its diamonds, which can grow. Sometimes something seems to dock.
+
+[![find-06835](images/favorites/find-06835.png)](../web/player/index.html#size=256&initial=invbang&rule=02050y1020ew94hxpwd86yKD.Ax-zZAxj92AEIc6xw05hi918EB0I61gpi1VgOmif9gACw0GJ0w4CnF0gBcp72&name=find-06835&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| several-directions | 1005 | 1.41% | 3 | 4 | 0 |
+
+### find-04804
+
+A lot happens here too, but then structure takes over and wipes out all "life". In the end only two dots are left.
+
+[![find-04804](images/favorites/find-04804.png)](../web/player/index.html#size=256&initial=invbang&rule=8j45QGp6b4GCM120B41Aay030xA0D01k2w0rg0qVcxy14CS160Ew1iE3Eis8na2e2g0ao2LxoN024za0yA8Eb2&name=find-04804&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| mothers | 1046 | 0.08% | 3 | 4 | 6 |
+
+### find-03716
+
+Like a horizontal motorway that is extended more and more, until it is as large as the whole world.
+
+[![find-03716](images/favorites/find-03716.png)](../web/player/index.html#size=256&initial=invbang&rule=wjCIy001z501xp4aba0mqM8A0kNygEwgH2wg4sw01g0b82Aop2aS140M0g42k0M4Lx00go0ki00M50419kRQ42&name=find-03716&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| mothers | over 5000 | 2.38% | 3 | 4 | 6 |
+
+### find-09002
+
+Seems to have a fourth direction, from bottom left to top right. Probably an illusion: the creatures we recognized only go left, right and up.
+
+[![find-09002](images/favorites/find-09002.png)](../web/player/index.html#size=256&initial=invbang&rule=0F8gAwABlG8Fk4wx5g016w00w1w8021O148Wwcy72825wag05lB0w4b0gw00w800dC8a6223M800000c800002&name=find-09002&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| mothers | 1220 | 0.40% | 3 | 3 | 2 |
+
+## Claude's favorites
+
+From the first night (2026-12-28), chosen before Dani told his.
+
+### find-02509
+
+Two swarms drift through a rain of small dashes, and a few creatures come towards them. The only one we know with real movement up, down, left and right, although nearly everything goes down. Dani: too structured, but the two "fires" that survive until the end are funny.
+
+[![find-02509](images/favorites/find-02509.png)](../web/player/index.html#size=256&initial=invbang&rule=w0B2xhe0c45gyBa3n0c1qi8c5ei440eg8501hw0054172iy0C0q8dCkkg4wx0Dsj0550gF50908i000A22oiE2&name=find-02509&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| mothers | 1428 | 1.28% | 4 | 4 | 5 |
+
+### find-00457
+
+A large woven triangle with a vertical chain running through it.
+
+[![find-00457](images/favorites/find-00457.png)](../web/player/index.html#size=256&initial=invbang&rule=818o0q02hba00E2g28a84D1sgdw280hMwkUG02gcA00a80G2w040o70AEBc8w2zeM0wEc4m0w8GM121o4iMO22&name=find-00457&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| several-speeds | over 5000 | 4.25% | 1 | 4 | 0 |
+
+### find-01412
+
+A lonely swarm in empty space that keeps changing its shape.
+
+[![find-01412](images/favorites/find-01412.png)](../web/player/index.html#size=256&initial=invbang&rule=w3zM7006P00kh407SB82i0y42C6zwwew88E520C8y4w65Sgk4yj18kG4mAqkAr0XwG4C0810480w000200O002&name=find-01412&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| one-way | over 5000 | 0.08% | 1 | 2 | 0 |
+
+### find-07225
+
+Two slanted, frayed streams, with a horizontal bar between them.
+
+[![find-07225](images/favorites/find-07225.png)](../web/player/index.html#size=256&initial=invbang&rule=00g0901005000w002000040E4000ww008M4800400000020g0g000000808000i80gw0g0h000010w00004082&name=find-07225&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| unknown | over 5000 | 0.56% | ? | ? | ? |

@@ -287,15 +287,15 @@ So `bands` is a category of its own, and `unknown` is the rest. **Dani: bands ar
 
 The number of breaks, 0 to 8, makes no clear difference.
 
-**Dani's judgment, second round,** after about an hour with the album. Favorites in this order:
+**Dani's judgment, second round,** after about an hour with the album. Favorites in this order, with pictures in [favorites.md](favorites.md):
 
 | Find | Dani |
 |---|---|
-| `find-09674` | "Wow!", the best so far. Like `creatures`, but more natural: movement to the left, right and up, small things lying around (obstacles, or food?), mothers going up that blow children to the left and right |
-| `find-06835` | diamonds that can grow, sometimes something seems to dock |
-| `find-04804` | a lot happens, then structure takes over and wipes out all life |
-| `find-03716` | a horizontal motorway that is extended until it is as large as the world |
-| `find-09002` | seemed to have a fourth direction, from bottom left to top right, not confirmed by looking again |
+| [find-09674](favorites.md#find-09674) | "Wow!", the best so far. Like `creatures`, but more natural: movement to the left, right and up, small things lying around (obstacles, or food?), mothers going up that blow children to the left and right |
+| [find-06835](favorites.md#find-06835) | diamonds that can grow, sometimes something seems to dock |
+| [find-04804](favorites.md#find-04804) | a lot happens, then structure takes over and wipes out all life |
+| [find-03716](favorites.md#find-03716) | a horizontal motorway that is extended until it is as large as the world |
+| [find-09002](favorites.md#find-09002) | seemed to have a fourth direction, from bottom left to top right, not confirmed by looking again |
 
 * Also noted: `find-03547` (temporary worms, as if something could be built), `find-06497` (like oncoming traffic, zoomed out), `find-09463` (small birds flying down slowly), `find-08623` (pattern), `find-02615` (a Sierpinski triangle being decomposed), `find-02509` (two "fires" that survive).
 * Dull: the shelf "Dense" of the mothers (repetitive, looks the same everywhere), one-way, resting. Several directions: few encounters in which something happens. Unknown: only scrolled through, nothing caught the eye.
