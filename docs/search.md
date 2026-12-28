@@ -479,6 +479,23 @@ Dani saw that `roadworks` builds lane after lane at size 256, but stops at three
 
 **Conclusion:** search at one size, but look at good worlds in other sizes too. A rule that is good in several sizes may be a better parent for the evolution. Not measured yet.
 
+### Measured: children of worlds Dani likes (2026-12-28)
+
+The first night brought 10,291 finds, and Dani has looked at perhaps a hundred. More random rules only make the pile larger. So: how often is a child of a world he likes a find again? Parents: Dani's five favorites, `creatures`, and the two worlds with 3 points in the first blind test (`find-03778`, `find-07363`). Judged as in `pls search`, 106 children in about a minute:
+
+| Child | Tried | Finds | With mothers |
+|---|---|---|---|
+| 1 entry flipped | 24 | 67 % | 54 % |
+| 4 flipped | 24 | 71 % | 58 % |
+| 16 flipped | 24 | 25 % | 17 % |
+| 48 flipped | 18 | 0 % | 0 % |
+| crossed: each entry from one of two parents | 16 | 19 % | 12 % |
+| random rules, first night | 1,869,873 | 0.55 % | 0.08 % |
+
+* **Children are finds about 100 times more often than random rules**, up to about 4 flips. With 16 it is still about 45 times.
+* All eight parents have children that are finds (33 to 67 %, 9 each, too few to compare them).
+* **Not known:** are the children different enough from their parents to be worth a look, and does Dani like them more than random finds? Being a find is only what `judge` thinks.
+
 ### What is still open (2026-12-28)
 
 | What | State |
