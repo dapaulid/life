@@ -394,10 +394,33 @@ Was it taste or perception? Mostly perception: enlarged, Claude saw the beetles 
 | `find-02086` | boards built and taken down | found: something that stacks boards, and a long board that gets shorter |
 | `find-08087` | beetles with antennae | found, but only in the stream |
 
-* **Not proven:** Claude knew the notes when looking. The next blind test has to show if Claude's ratings come closer to Dani's.
+* **Not proven:** Claude knew the notes when looking. The second blind test below checked it.
 * Text (one character for 4 x 4 cells) was tried as an overview: the beetles cannot be recognized. An area as text, cell by cell, is good for checking exactly.
 * Provisional: which things get a portrait (large, lasting, changing; of each kind only one), and the limit of 60 % for a stream.
 * Worlds in which more than 20 % of the cells are alive are refused, as nothing can be told apart there.
+
+### Second blind test: the same seen, the opposite liked (2026-12-28)
+
+10 more mothers worlds at random. Dani watched them in the player, Claude looked at portraits and a sheet of each, and wrote down what it saw before the key was opened.
+
+| World | Dani | Claude | Dani's notes | Claude's notes |
+|---|---|---|---|---|
+| `find-06814` | 2 | 1 | triangular scrolling world; a vertical line is built slowly into the empty triangle, but disappears again | large sawtooth fleet in lockstep, only a small line hanging down that gets eaten |
+| `find-07501` | 2 | 0 | two threads moving in the wind | slanted block that scrolls, thin lines shoot out of it |
+| `find-01644` | 1 | 2 | | formation, slow bars crossing it, a dashed line built around the world |
+| `find-01265` | 1 | 4 | | individuals: a large amoeba that always changes its shape, animals with wagging tails |
+| `find-04576` | 1 | 3 | | workers building chains of hooks, others crash into them; lots of room |
+| `find-06097` | 1 | 3 | | swimmers with flickering tails, colliding at first, later each in its lane |
+| `find-08224` | 2 | 1 | connecting lines that slowly grow and get more | lines and a sawtooth, at the bottom one line after the other is added |
+| `find-10192` | 2 | 1 | a caterpillar with antennae, from above | dense rain, some columns of squares in it |
+| `find-05912` | 0 | 2 | | bars in a staircase like a fractal, but it only scrolls |
+| `find-02300` | 2 | 1 | everything goes up, some things have a "recoil" | dense rain, small disturbances run against it |
+
+* **Perception works now:** all five things Dani noted are in Claude's notes too, though not always recognized for what they are (the caterpillar).
+* **The judgment is reversed** (rank correlation -0.82): every world with 2 points from Dani got at most 1 from Claude, all others at least 2. With 10 worlds a perfect split like this is a chance of 1 in 126. But Dani's points are close together, 0 to 2.
+* **A guess at the difference:** Dani gives points for a small story, one thing that does something unexpected in front of a calm background. Claude gave points for bodies that look like animals, even if there are many of them doing the same.
+* **Open:** did Dani see the amoeba of `find-01265`? He watches the whole world, there it is small. If not, a microscope would help him too.
+* Left and right (nearly) alike: mean 1.6 against 1.2 for the others. The trace of the first test is weaker here.
 
 ### Measured: the size of the world (2026-12-28)
 
