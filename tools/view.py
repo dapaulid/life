@@ -11,6 +11,7 @@ pls view mother-meets-walker --colors species    each species in its own color, 
 
 The big bang is at 0 0, x points right and y points up.
 --width and --height always come together; without them the area is 24 x 24.
+--portraits TICK shows what stands out there and what becomes of it, for Claude.
 --sheet shows moments of a film side by side in one image, for Claude.
 --save NAME stores a film as scene: only the recipe, not the images.
 In the terminal of VS Code, films and trails open in a tab by themselves.
@@ -36,12 +37,14 @@ from bigbang.library import StoredWorld, UnknownWorldError
 from bigbang.rule import RuleError
 from bigbang.scenes import Scene, SceneError
 from bigbang.species import SpeciesError
-from bigbang.views import film, magnifier, trail
+from bigbang.tracks import STREAM_TICKS
+from bigbang.views import film, magnifier, portraits, trail
 from bigbang.world import MIN_SIZE, Start, World
 
 FILM_TICKS = 100
 TRAIL_TICKS = 60
 MAGNIFIER_TICKS = 4
+PORTRAIT_TICKS = 400
 AREA_SIZE = 24  # cells, width and height unless given
 MAX_FILE_NAME_LENGTH = 40  # rule strings would make very long names
 OUTDATED_SCENE = (
@@ -86,9 +89,12 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
         parser.error(f"the area is larger than the world ({stored.size} x {stored.size})")
     if options.save and options.film is None:
         parser.error("--save needs --film: a scene is a film")
-    if options.colors is Colors.SPECIES and (options.tick, options.trail) != (None, None):
+    others = (options.tick, options.trail, options.portraits)
+    if options.portraits is not None and (options.at or options.width):
+        parser.error("--portraits looks at the whole world, without an area")
+    if options.colors is Colors.SPECIES and others != (None, None, None):
         parser.error("--colors is only for films")
-    if options.sheet and (options.tick, options.trail) != (None, None):
+    if options.sheet and others != (None, None, None):
         parser.error("--sheet is only for films")
 
     area = _chosen_area(options, stored, scene)
@@ -101,6 +107,13 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
         image = _show_trail(
             stored, options.trail, options.ticks or TRAIL_TICKS, area, folders.output
         )
+    elif options.portraits is not None:
+        first_tick, area = options.portraits, None
+        ticks = options.ticks or PORTRAIT_TICKS
+        try:
+            image = _show_portraits(stored, first_tick, ticks, folders.output, options)
+        except portraits.CrowdedError as error:
+            parser.error(str(error))
     elif options.tick is not None:
         first_tick = options.tick
         area = _show_magnifier(stored, options.tick, options.ticks or MAGNIFIER_TICKS, area)
@@ -134,7 +147,9 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
             print(OUTDATED_SCENE, file=sys.stderr)
             is_outdated = True
     elif area or options.ticks or options.sheet or options.colors is Colors.SPECIES:
-        parser.error("what do you want to see? --film, --trail or --tick, each with a TICK")
+        parser.error(
+            "what do you want to see? --film, --trail, --tick or --portraits, each with a TICK"
+        )
 
     print()
     if image:
@@ -210,6 +225,39 @@ def _show_magnifier(stored: StoredWorld, first_tick: int, ticks: int, area: Area
     return area
 
 
+def _show_portraits(
+    stored: StoredWorld, first_tick: int, ticks: int, output: Path, options: argparse.Namespace
+) -> Path | None:
+    """Each with the command for a film of it, so that Dani and Claude can talk
+    about the same thing."""
+    world = World(stored.rule, stored.size, stored.start)
+    world.advance(first_tick)
+    frames = list(world.frames(ticks))
+    stream, found = portraits.find(frames)
+    if stream:
+        dx, dy = stream.dx / STREAM_TICKS, stream.dy / STREAM_TICKS
+        print(f"{stream.share:.0%} of the cells go with the stream, speed {dx:+g} {dy:+g}")
+    else:
+        print("no common stream")
+    if not found:
+        print("nothing stands out")
+        return None
+    other_world = f" --size {options.size}" if options.size else ""
+    other_world += f" --start {options.start}" if options.start else ""
+    for number, portrait in enumerate(found, 1):
+        start, duration, area = portrait.film(stored.size)
+        print(portrait.title(number, first_tick))
+        print(
+            f"    pls view {options.name}{other_world} --film {first_tick + start} "
+            f"--ticks {duration} --at {area.x} {area.y} "
+            f"--width {area.width} --height {area.height}"
+        )
+    whole = whole_world(stored.size)
+    path = _output_path(output, stored, "portraits", first_tick, ticks, whole, ".png")
+    portraits.render(frames, first_tick, found).save(path)
+    return path
+
+
 def _open_in_vscode(path: Path) -> None:
     """Only if we are in its terminal. The terminal itself shows images only with
     a setting that is off by default."""
@@ -255,11 +303,15 @@ def _parser() -> argparse.ArgumentParser:
     view = parser.add_mutually_exclusive_group()
     view.add_argument("--film", type=_at_least(0), metavar="TICK", help="film from this tick on")
     view.add_argument("--trail", type=_at_least(0), metavar="TICK", help="image of the movement")
+    view.add_argument(
+        "--portraits", type=_at_least(0), metavar="TICK", help="single things and their lives"
+    )
     view.add_argument("--tick", type=_at_least(0), help="magnifier, cell by cell")
     parser.add_argument(
         "--ticks",
         type=_at_least(1),
-        help=f"how many (film {FILM_TICKS}, trail {TRAIL_TICKS}, magnifier {MAGNIFIER_TICKS})",
+        help=f"how many (film {FILM_TICKS}, trail {TRAIL_TICKS}, "
+        f"magnifier {MAGNIFIER_TICKS}, portraits {PORTRAIT_TICKS})",
     )
     parser.add_argument("--at", type=int, nargs=2, metavar=("X", "Y"), help="middle of the area")
     parser.add_argument("--width", type=_at_least(1), help="width of the area in cells")

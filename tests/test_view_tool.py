@@ -133,7 +133,7 @@ def test_scene_gives_its_area_to_other_views(
 @pytest.mark.parametrize(
     ("arguments", "message"),
     [
-        ("creatures --ticks 5", "--film, --trail or --tick"),
+        ("creatures --ticks 5", "--film, --trail, --tick or"),
         ("creaturs --tick 1", "did you mean 'creatures'"),
         ("creatures --tick -1", "at least 0"),
         ("creatures --tick 1 --size 16 --width 20 --height 5", "larger than the world"),
@@ -142,6 +142,9 @@ def test_scene_gives_its_area_to_other_views(
         ("creatures --tick 1 --save x", "--save needs --film"),
         ("creatures --tick 1 --colors species", "only for films"),
         ("creatures --trail 1 --sheet", "only for films"),
+        ("creatures --portraits 0", "start later"),
+        ("creatures --portraits 1 --sheet", "only for films"),
+        ("creatures --portraits 1 --at 0 0", "whole world"),
         ("creatures --film 1 --ticks 1 --colors species", "too dense"),
     ],
 )
@@ -151,3 +154,23 @@ def test_mistakes_are_explained(
     with pytest.raises(SystemExit):
         view.main(arguments.split())
     assert message in capsys.readouterr().err
+
+
+def test_portraits_come_with_commands_for_films(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    folders = Folders(output=tmp_path / "output", scenes=tmp_path / "scenes")
+    arguments = "creatures --portraits 300 --ticks 40 --size 128 --start invbang"
+    assert view.main(arguments.split(), folders) == 0
+    out = capsys.readouterr().out
+    command = next(line for line in out.splitlines() if line.startswith("    pls view"))
+    assert "--size 128 --start invbang --film" in command
+    assert len(list(folders.output.glob("*portraits*.png"))) == 1
+    assert view.main(command.split()[2:], folders) == 0  # it works as printed
+
+
+def test_portraits_of_a_world_in_which_nothing_stands_out(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert view.main(["creatures", "--portraits", "900", "--ticks", "3"]) == 0
+    assert "nothing stands out" in capsys.readouterr().out

@@ -32,6 +32,7 @@ pls view walker-meets-blinker                 # a stored scene
 pls species creatures --tick 1500             # which species live there: count, period, movement, and where to find one
 pls view mother-meets-walker --colors species # each species in its own color, with a legend
 pls view mother-meets-walker --sheet          # moments of a film in one image, for Claude
+pls view find-08087 --portraits 1000          # microscope for Claude: single things and their lives, each with a film command for Dani
 pls view creatures --trail 900                # image of the movement from tick 900 on, in build/view/
 pls species creatures --tick 1050 --alone 114 68  # what becomes of the creature closest to there, alone (a rule string needs --start)
 pls view creatures --tick 900 --at 12 -24     # magnifier: an area as text, tick by tick (--width with --height, --ticks); without --at the busiest one
@@ -68,7 +69,8 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `src/bigbang/species.py`, `tools/species.py` | recognizes species and mothers; `pls species` |
 | `src/bigbang/names.py`, `species_colors.py`, `data/species/` | names and colors we gave to species, one file per rule |
 | `src/bigbang/scenes.py`, `data/scenes/` | interesting moments, stored as recipe instead of images, with a checksum of what they show |
-| `src/bigbang/area.py`, `views/` | a part of a world; magnifier, trail, film and strip |
+| `src/bigbang/tracks.py` | follows single things, also when they change; tells the stream from the rest |
+| `src/bigbang/area.py`, `views/` | a part of a world; magnifier, trail, film, strip and portraits |
 | `src/bigbang/judge.py`, `cycle.py`, `bands.py`, `random_rules.py` | is a world worth a look? When does it repeat? Is it only stripes? Random rules, also mirrored ones |
 | `src/bigbang/album.py`, `tools/search.py` | the album of finds with its page; `pls search` |
 | `finds/` | not in Git: one folder per search with its album, `all.jsonl` with every find of all searches. Good ones become scenes |

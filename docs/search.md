@@ -379,6 +379,26 @@ An experiment for "how much happens?". For each living cell we look at its surro
 | `find-04486` | 0 | 0 | 0.4 |  |
 | `find-10137` | 0 | 2 | 5.8 |  |
 
+### A microscope for Claude (2026-12-28)
+
+Was it taste or perception? Mostly perception: enlarged, Claude saw the beetles of `find-08087` at once, but in the image of the whole world they had been orange dashes. What was missing was knowing **where to look**. For a person, that is where something moves differently.
+
+**The idea:** in many worlds nearly everything moves the same way, the **stream** (98 % of the cells in `find-02321`, 86 % in `find-08087`). Hide it, follow the rest from tick to tick, and show each thing as a row of moments with the camera going along. A cell can only come from living cells next to it, so following is reliable, also when a thing changes its shape, which `pls species` cannot do. Then the same for the stream itself, because sometimes the interesting ones are the stream.
+
+`pls view NAME --portraits TICK` does this. It also prints a command for a film of each thing: Dani finds the image confusing and needs the film, this way both talk about the same thing.
+
+| World | Dani's note | Portraits |
+|---|---|---|
+| `find-02321` | "T"s that break | found: something walks against the stream and leaves four of them (ticks 479 to 497, near (38, -85)). They stand still and break one after the other, the lowest first |
+| `find-06668` | fallers with tails, like snakes | found: long winding chains |
+| `find-02086` | boards built and taken down | found: something that stacks boards, and a long board that gets shorter |
+| `find-08087` | beetles with antennae | found, but only in the stream |
+
+* **Not proven:** Claude knew the notes when looking. The next blind test has to show if Claude's ratings come closer to Dani's.
+* Text (one character for 4 x 4 cells) was tried as an overview: the beetles cannot be recognized. An area as text, cell by cell, is good for checking exactly.
+* Provisional: which things get a portrait (large, lasting, changing; of each kind only one), and the limit of 60 % for a stream.
+* Worlds in which more than 20 % of the cells are alive are refused, as nothing can be told apart there.
+
 ### Measured: the size of the world (2026-12-28)
 
 Dani saw that `roadworks` builds lane after lane at size 256, but stops at three at size 512. Until the big bang meets itself on the other side, at the earliest at tick size / 2, a world is the same in every size. After that, the size decides how things meet. From which tick on our favorites repeat (followed to tick 5000, size 512 only to 3000):
