@@ -332,6 +332,29 @@ An experiment for "how much happens?". For each living cell we look at its surro
 * It misses `clockwork`, one of Dani's favorites: a perfect machine without any surprise. So it must not be the only criterion.
 * It is slow: 57 s for 50 worlds on all cores. Dense worlds cost most and could be given up early.
 
+### Measured: the size of the world (2026-12-28)
+
+Dani saw that `roadworks` builds lane after lane at size 256, but stops at three at size 512. Until the big bang meets itself on the other side, at the earliest at tick size / 2, a world is the same in every size. After that, the size decides how things meet. From which tick on our favorites repeat (followed to tick 5000, size 512 only to 3000):
+
+| World | 128 | 192 | 240 | 256 | 257 | 320 | 512 |
+|---|---|---|---|---|---|---|---|
+| dandelion | 787 | 2923 | 1096 | 2402 | 1500 | longer | longer |
+| crystals | 439 | 944 | 1099 | 1005 | 2069 | 1588 | longer |
+| last-embers | 539 | 805 | 769 | 1046 | 830 | 1466 | 1855 |
+| roadworks | 98 | 150 | longer | longer | longer | 278 | 782 |
+| mirage | 1238 | 916 | 1259 | 1220 | 1241 | 2195 | longer |
+| campfires | 775 | 1131 | 1355 | 1428 | longer | longer | longer |
+| loom | 154 | 245 | 372 | longer | 540 | 437 | 758 |
+| nomads | 733 | 590 | 760 | longer | 130 | 1461 | longer |
+| footbridge | 1193 | longer | longer | longer | longer | longer | longer |
+| creatures | 2049 | 3445 | 3471 | 3050 | longer | longer | longer |
+
+* Some worlds live mainly from their rule (`footbridge`, `creatures`, `mirage`), others from a lucky size (`loom`, `nomads`, `roadworks`). All were found at 256, so 256 looks better here than it is.
+* 100 fresh random rules with room in the small world, judged as in the search: 10 finds at size 256, 10 at 320, 7 of them the same. A second size brings about 3 more finds for more than twice the work, new rules bring more.
+* Size 257 gave 19 finds, but this may be an illusion: 257 is a prime number, so the periods get long and a repeat is easily missed until tick 5000. Not looked at.
+
+**Conclusion:** search at one size, but look at good worlds in other sizes too. A rule that is good in several sizes may be a better parent for the evolution. Not measured yet.
+
 ### What is still open (2026-12-28)
 
 | What | State |
