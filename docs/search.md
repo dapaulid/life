@@ -419,7 +419,10 @@ Was it taste or perception? Mostly perception: enlarged, Claude saw the beetles 
 * **Perception works now:** all five things Dani noted are in Claude's notes too, though not always recognized for what they are (the caterpillar).
 * **The judgment is reversed** (rank correlation -0.82): every world with 2 points from Dani got at most 1 from Claude, all others at least 2. With 10 worlds a perfect split like this is a chance of 1 in 126. But Dani's points are close together, 0 to 2.
 * **A guess at the difference:** Dani gives points for a small story, one thing that does something unexpected in front of a calm background. Claude gave points for bodies that look like animals, even if there are many of them doing the same.
-* **Open:** did Dani see the amoeba of `find-01265`? He watches the whole world, there it is small. If not, a microscope would help him too.
+* **Dani confirmed the guess:** he rewards the story. "Still images are not alive for me. I need a course over time, ideally with some progress." For him this belongs to the goal, not only to taste.
+* **The "amoeba" was partly read into still images:** Dani did not recognize it, not even in a film of the area. Followed alone from tick 300 on, it repeats the same shapes every 32 ticks until about tick 500. Then something changes it, until about tick 650 nearly every shape is new, and after that it settles into a new rhythm (repeats after 32 or 64 ticks).
+* **Idea for a number, not measured on other worlds yet:** the story of a single thing is calm, then an event, then a different calm. New shapes per 50 ticks show it: 28, 8, 0, 0, 29, 50, 37, 4, 18, 2. Always 0 is a machine, always many is noise. `bustle` counted this for the whole world, here it is counted for one thing.
+* **Next:** a film that goes along with one thing and colors only that one (prototype `scratchpad/follow_film.py`, to become part of `pls view`). Then Claude judges the course over time instead of the look, looks for stories in the 30 worlds rated so far, and a third blind test checks it.
 * Left and right (nearly) alike: mean 1.6 against 1.2 for the others. The trace of the first test is weaker here.
 
 ### Measured: the size of the world (2026-12-28)
