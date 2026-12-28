@@ -1,6 +1,8 @@
-# Our favorite finds
+# Hall of fame
 
-The best worlds that `pls search` has found, chosen by Dani and Claude. The albums of the searches are not in Git, so what is worth keeping comes here. Each world has a name and is stored in `data/worlds/`, so `pls view dandelion` works everywhere; its number in the search stands below the name. What we learned from them is in [search.md](search.md).
+Worlds we came across and like, whether or not they have to do with our [goal](concept.md#the-goal): beautiful, funny, strange, anything. Dani and Claude each decide alone what comes in here, all tastes are welcome.
+
+The albums of the searches are not in Git, so what is worth keeping comes here. Each world has a name and is stored in `data/worlds/`, so `pls view dandelion` works everywhere; its number in the search stands below the name. What we learned from them is in [search.md](search.md).
 
 **A click on a picture opens the player.** Each picture shows the same world at ticks 100, 300, 1000 and 3000, from left to right. Each part shows 12 ticks, blue is early, orange is late, so what rests is orange only.
 
@@ -121,3 +123,15 @@ Two slanted, frayed streams, with a horizontal bar between them.
 | Category | Story | Alive | Directions | Velocities | Mothers |
 | --- | --- | --- | --- | --- | --- |
 | unknown | over 5000 | 0.56% | ? | ? | ? |
+
+### minuet
+
+`find-04538`
+
+A dance for couples: left and right mirror each other to the last cell. The crowd gets thinner and thinner, until the last pair leaves the floor. Claude's favorite of the blind test. Dani: "Too symmetric, very little happens."
+
+[![minuet](images/favorites/minuet.png)](../web/player/index.html#size=256&initial=invbang&rule=2a0H0070C30l1k0220100g0Dg6oy3wy8x1pg0191e0461401h0i004Soa80o0mg2h2w110c1p85cwcxM0g4gQ2&name=minuet&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| mothers | 2307 | 1.09% | 1 | 5 | 2 |

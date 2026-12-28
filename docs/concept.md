@@ -4,6 +4,22 @@
 
 Conway's Game of Life has one rule, and people look for interesting starting patterns. We turn this around: **the start is always the same, and we look for interesting rules.** The start is a single living cell, inspired by the Big Bang of our universe. Everything that happens in a world is therefore contained in its rule. The rule string is like the DNA of the world.
 
+## The goal
+
+Agreed on 2026-12-28: we look for worlds that resemble **life**, like a drop of water under a microscope. Not "what Dani likes", but things one can observe:
+
+| Level | What we would see | Found so far |
+|---|---|---|
+| 1. Individuals | something stays recognizably itself, although it moves or changes | yes |
+| 2. Course of life | it comes into being, grows, multiplies, falls apart | partly, the mothers |
+| 3. Reaction | meeting others changes what it does, instead of only destroying it | now and then |
+| 4. Relations | predator and prey, symbiosis, building together | no |
+| 5. Emergence | many together form something new with a behavior of its own | no |
+
+Dani was inspired by Lisa Simpson, who creates life in a tooth ("The Genesis Tub"), and by Bender, on whom a tiny civilization settles while he drifts through space ("Godfellas", Futurama). We will hardly get that far, but one may dream.
+
+Beautiful worlds that do not serve this goal go into the [hall of fame](hall-of-fame.md).
+
 ## Rules
 
 Conway only counts living neighbors. Our rules look at the **exact arrangement** of the 3x3 neighborhood, center included. With two states this gives 2^9 = 512 arrangements. A rule says for each of them whether the cell is alive in the next tick, so there are 2^512 rules. Conway's Life is one of them (`data/worlds/random/conway.json`).

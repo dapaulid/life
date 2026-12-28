@@ -17,9 +17,9 @@ Agreed on 2026-12-27, also as an experiment with long sessions. The session **"p
 
 | When | File |
 |---|---|
-| what a world, a rule or a rule string is; what we know about certain worlds | `docs/concept.md` |
+| the goal; what a world, a rule or a rule string is; what we know about certain worlds | `docs/concept.md` |
 | anything about the search: what was tried, the plan, open questions | `docs/search.md` |
-| the best finds with name, picture and link; add new ones here and in `data/worlds/`, `finds/` is not in Git | `docs/favorites.md` |
+| the hall of fame: finds Dani or Claude like, with name, picture and link. Claude may add its own; also store them in `data/worlds/`, `finds/` is not in Git | `docs/hall-of-fame.md` |
 | thoughts beyond the project, Dani likes to philosophize; add to it when a good one comes up | `docs/philosophy.md` |
 
 ## Commands
