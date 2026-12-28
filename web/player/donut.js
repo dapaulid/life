@@ -10,6 +10,7 @@ const donut = {
     TUBE: 1 / (1 + Math.SQRT2), // radius, so that the whole donut has radius 1
     DISTANCE: 4, // from the eye to the middle of the donut
     SIZE: 0.92, // leaves a margin around it
+    BACKGROUND: [0.42, 0.42, 0.42], // bright enough for a black donut
     STEPS: 128, // squares along each side of the mesh
 
     // corners of a mesh over the world, from 0 to 1; the shader bends it
@@ -33,7 +34,8 @@ const donut = {
     // how far the front moves in the picture when the world is rolled by 1, right and up
     frontSpeed(tilt) {
         const nearness = donut.SIZE * donut.DISTANCE / (donut.DISTANCE - Math.cos(tilt));
-        return [Math.PI * nearness, Math.PI * nearness * Math.cos(tilt)];
+        // from straight above the front hardly moves up, but nobody wants to roll that fast
+        return [Math.PI * nearness, Math.PI * nearness * Math.max(0.3, Math.cos(tilt))];
     },
 
     // where the front is in the picture: zooming in should lead there

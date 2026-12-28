@@ -169,7 +169,7 @@ const VIEW_TOOLS = `
     const mouse = (type, x, y, options = {}) => canvas.dispatchEvent(new MouseEvent(type,
         { clientX: middleX + x, clientY: middleY + y, bubbles: true, ...options }));
     const drag = (x, y, options) => {
-        mouse("mousedown", 0, 0); mouse("mousemove", x, y, options); mouse("mouseup", x, y); mouse("click", x, y);
+        mouse("mousedown", 0, 0, options); mouse("mousemove", x, y, options); mouse("mouseup", x, y); mouse("click", x, y);
     };
     const side = Math.min(canvas.clientWidth, canvas.clientHeight);
     const cells = () => Array.from(getCurrentState(), x => x >>> 24).join();
@@ -226,20 +226,24 @@ async function checkDonut(browser, problems, { size, start, rule }) {
         const front = picture();
         const isDrawn = gl.getError() === 0 && front.some((value, i) => value !== square[i]);
         const { tilt } = gui.viewPort;
-        drag(0, 20, { shiftKey: true });
+        drag(0, 20);
         const isTilted = gui.viewPort.tilt > tilt && gui.viewPort.center.every(x => x === 0);
         drag(30, 0);
-        const isTurned = gui.viewPort.center[0] < 0;
+        const isTurned = gui.viewPort.center[0] < 0 && gui.viewPort.center[1] === 0;
+        const before = gui.viewPort.tilt;
+        drag(0, 30, { button: 2 });
+        const isRolled = gui.viewPort.center[1] > 0 && gui.viewPort.tilt === before;
         for (let i = 0; i < 100; i++) { step(1); render(); }
         const isSame = cells() === expected;
         btnDonut.click();
         gui.viewPort.reset();
         btnResetWorld.click();
         step(300);
-        return { isDrawn, isTilted, isTurned, isSame, isBack: picture().every((value, i) => value === square[i]) };
+        return { isDrawn, isTilted, isTurned, isRolled, isSame, isBack: picture().every((value, i) => value === square[i]) };
     })()`);
     report(problems, seen.isDrawn, "the donut is drawn");
-    report(problems, seen.isTilted && seen.isTurned, "it can be turned and, with Shift, tilted");
+    report(problems, seen.isTilted && seen.isTurned, "it can be turned and tilted");
+    report(problems, seen.isRolled, "and its skin rolled with the right button");
     report(problems, seen.isSame, "the world on it is the same");
     report(problems, seen.isBack, "and the square comes back unchanged");
 }

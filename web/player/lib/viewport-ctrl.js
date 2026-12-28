@@ -3,7 +3,8 @@
 const MIN_ZOOM = 0.02;
 const MAX_ZOOM = 100;
 const START_TILT = 0.6; // radians, so that the hole of the donut is visible
-const MAX_TILT = 1.3; // from straight above, the front would hardly be visible
+const MAX_TILT = Math.PI / 2; // from straight above to straight below
+const RIGHT_BUTTON = 2;
 
 /**
  * Which part of the world we look at, by mouse or touch.
@@ -11,6 +12,9 @@ const MAX_TILT = 1.3; // from straight above, the front would hardly be visible
  * The world wraps around, so it has no edge and no fixed middle. Dragging does
  * not move the picture but rolls the world: what leaves on one side comes back
  * on the other. Positions go from -1 to 1, (0, 0) is the big bang.
+ *
+ * As a donut, dragging turns and tilts it. With the right button, its skin rolls
+ * instead, also through the hole.
  */
 class ViewportControl {
 
@@ -25,6 +29,7 @@ class ViewportControl {
 
 		// state variables used during user operations
 		this.lastPos = null; // of the mouse or finger while dragging
+		this.isRolling = false; // the skin of the donut
 		this.touchDistance = null;
 
 		// state variables for observers
@@ -34,6 +39,11 @@ class ViewportControl {
 		this.canvas.addEventListener('mousedown', this.handleMouseDown.bind(this));
 		window.addEventListener('mousemove', this.handleMouseMove.bind(this));
 		window.addEventListener('mouseup', this.handleMouseUp.bind(this));
+		this.canvas.addEventListener('contextmenu', e => {
+			if (this.isDonut) {
+				e.preventDefault(); // the right button is needed
+			}
+		});
 		this.canvas.addEventListener('wheel', this.handleMouseWheel.bind(this));
 		window.addEventListener('resize', this.handleResize.bind(this));
 
@@ -115,30 +125,32 @@ class ViewportControl {
 		this.changed();
 	}
 
-	startDragging(point) {
+	startDragging(point, isRolling = false) {
+		this.isRolling = isRolling;
 		this.lastPos = this.fromPictureMiddle(point.clientX, point.clientY);
 	}
 
-	drag(point, isTilting) {
+	drag(point) {
 		const pos = this.fromPictureMiddle(point.clientX, point.clientY);
 		let [dx, dy] = [pos[0] - this.lastPos[0], pos[1] - this.lastPos[1]];
 		this.lastPos = pos;
-		if (this.isDonut && isTilting) {
-			this.tilt = Math.max(-MAX_TILT, Math.min(MAX_TILT, this.tilt - dy));
-			this.changed();
-			return;
-		}
 		if (this.isDonut) {
 			// the front should follow the mouse
 			const [perX, perY] = donut.frontSpeed(this.tilt);
-			[dx, dy] = [dx / perX, dy / perY];
+			dx /= perX;
+			if (this.isRolling) {
+				dy /= perY;
+			} else {
+				this.tilt = Math.max(-MAX_TILT, Math.min(MAX_TILT, this.tilt - dy));
+				dy = 0;
+			}
 		}
 		this.moveTo(this.center[0] - dx, this.center[1] - dy);
 	}
 
 	handleMouseMove(e) {
 		if (this.lastPos) {
-			this.drag(e, e.shiftKey);
+			this.drag(e);
 		}
 	}
 
@@ -149,7 +161,7 @@ class ViewportControl {
 	handleMouseDown(e) {
 		e.preventDefault();
 		this.inputHandled = false;
-		this.startDragging(e);
+		this.startDragging(e, e.button === RIGHT_BUTTON);
 	}
 
 	handleZoomEvent(clientX, clientY, factor) {
@@ -208,7 +220,7 @@ class ViewportControl {
 			this.handleZoomEvent(clientX, clientY, Math.abs(this.touchDistance / oldTouchDistance)); 
 		} else {
 			// handle single touch -> moving around
-			this.drag(e.touches[0], false);
+			this.drag(e.touches[0]);
 		}		
 	}
 

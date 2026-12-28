@@ -65,7 +65,7 @@ void main() {
 
 	// dead cells are not quite black, otherwise nobody would see the shape
 	float lit = max(0.0, dot(normalize(v_normal), normalize(vec3(-0.3, 0.6, 0.7))));
-	vec3 surface = vec3(0.03, 0.03, 0.05) + lit * vec3(0.13, 0.14, 0.20);
+	vec3 surface = vec3(0.11 * lit);
 	float alive = max(cells.r, max(cells.g, cells.b));
 	gl_FragColor = vec4(cells * (0.7 + 0.3 * lit) + surface * (1.0 - alive), 1.0);
 }

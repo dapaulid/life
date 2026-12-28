@@ -326,6 +326,7 @@ function renderDonut() {
         u_world   : currentState,
     });
     gl.enable(gl.DEPTH_TEST);
+    gl.clearColor(...donut.BACKGROUND, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     glx.draw(gl);
     gl.disable(gl.DEPTH_TEST);
