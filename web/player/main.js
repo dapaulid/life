@@ -780,8 +780,8 @@ function reset() {
     document.title = world.name || exampleName(world.config.rule) || DEFAULT_TITLE;
 
     // initialize world state from config
-    world.width = world.config.size;
-    world.height = world.config.size;
+    world.width = Number(world.config.size); // a text, calculating with it is slow
+    world.height = world.width;
     world.rule = newRule;
     world.history = new History(1024*1024*100);
     world.tempLastMark = null;

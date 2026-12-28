@@ -46,12 +46,12 @@ tasks:
     desc: all tests, in parallel
     run: uv run pytest -n 4
     # the tests also read the stored worlds and the examples of the player
-    sources: [src/bigbang/**, tests/**, tools/**, data/**, web/player/main.js, pyproject.toml, uv.lock]
+    sources: [src/bigbang/**, tests/**, tools/**, data/**, web/player/main.js, web/player/things.js, pyproject.toml, uv.lock]
 
   coverage:
     desc: all tests with coverage, fails below the minimum in pyproject.toml
     run: uv run pytest -n 4 --cov
-    sources: [src/bigbang/**, tests/**, tools/**, data/**, web/player/main.js, pyproject.toml, uv.lock]
+    sources: [src/bigbang/**, tests/**, tools/**, data/**, web/player/main.js, web/player/things.js, pyproject.toml, uv.lock]
     report:
       coverage: { match: '^TOTAL.* (\S+)%', unit: '%' }
 

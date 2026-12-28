@@ -437,8 +437,9 @@ Dani did not see the "amoeba" because it had about four colors (4.1 on average, 
 
 * **Cells of a thing may be 3 apart**, as for species. With direct neighbors only, large things in `find-01265` were younger than 16 ticks 98 % of the time, with 3 it is 9 % (ticks 400 to 600, things of at least 15 cells).
 * Starting in the middle of a world, the player first looks back 300 ticks, otherwise everything would be new.
-* **Cost:** at size 256 about 115 to 160 ticks per second instead of thousands, at 512 about 35 to 60 (three worlds with 1 to 3 % alive). The world then runs slower than the speed says, TPS shows it. Links to a tick calculate the way there without it.
-* **Provisional**, until Dani has tried it: all numbers and colors, and which one is the default. After that `pls view` gets the same colors. In crowded worlds nearly everything is one single thing, there they do not help.
+* **Cost:** at size 256 about 250 to 400 ticks per second instead of thousands, at 512 about 100 (three worlds with 1 to 3 % alive), and about 80 while nearly everything is alive after the inv bang. At first it was 12 times slower there: the size of the world was a text from the input field, and JavaScript turned it into a number in every single calculation. The world then runs slower than the speed says, TPS shows it. Links to a tick calculate the way there without it.
+* **Dani's first impression** (in `find-01265`): "Things" is too colorful and does not help the overview; better give the same color to things of the same kind. "Story" is interesting, the amoeba is easy to see. Open: does it also find other things, or did we fit it to the amoeba?
+* **Provisional:** all numbers and colors, and which one is the default. Later `pls view` gets the same colors. In crowded worlds nearly everything is one single thing, there they do not help.
 
 ### Measured: the size of the world (2026-12-28)
 
