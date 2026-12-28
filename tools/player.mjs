@@ -2,7 +2,7 @@
 //
 // pls player             does it still simulate as recorded in tests/data/player.json,
 //                        does it explain rules that are wrong, open links to a moment,
-//                        roll the world, show it as a donut, notice when a world repeats,
+//                        roll the world, show it as a donut, follow things, notice when a world repeats,
 //                        and behave in several tabs?
 // pls player --record    record again, only after changing the simulation on purpose
 //
@@ -57,6 +57,7 @@ async function main() {
         await checkMoment(browser, problems, recorded[2]);
         await checkRolling(browser, problems, recorded[2]);
         await checkDonut(browser, problems, recorded[2]);
+        await checkColors(browser, problems, recorded[2]);
         await checkCycle(browser, problems);
         await checkTitle(browser, problems, recorded[3].rule);
         await checkTabs(browser, problems);
@@ -246,6 +247,55 @@ async function checkDonut(browser, problems, { size, start, rule }) {
     report(problems, seen.isRolled, "and its skin rolled with the right button");
     report(problems, seen.isSame, "the world on it is the same");
     report(problems, seen.isBack, "and the square comes back unchanged");
+}
+
+async function checkColors(browser, problems, { size, start, rule }) {
+    await browser.open(`${PLAYER}?size=${size}&initial=${start}&rule=${rule}&tick=300`);
+    const seen = await browser.evaluate(`(() => {
+        ${VIEW_TOOLS}
+        const choose = colors => { cbxColors.value = colors; cbxColors.dispatchEvent(new Event("change")); };
+        const living = () => getCurrentState().map(x => isAlive(x) ? x : 0).join();
+        // how many patterns have more than one color
+        const mixed = () => {
+            const state = getCurrentState();
+            const patterns = new ThingFollower(world.width, 0, state).ids;
+            const colors = new Map();
+            state.forEach((x, i) => isAlive(x) && colors.set(patterns[i], (colors.get(patterns[i]) || new Set()).add(x & 0xFFFFFF)));
+            return [...colors.values()].filter(set => set.size > 1).length;
+        };
+        choose("ancestry");
+        const ancestry = living();
+        const mixedBefore = mixed();
+        choose("things");
+        const mixedAfter = mixed();
+        const isDrawn = living() !== ancestry;
+        choose("ancestry");
+        const isBack = living() === ancestry;
+        step(100);
+        const expected = cells();
+        const isAncestry = living();
+        const results = {};
+        for (const mode of ["things", "story"]) {
+            choose(mode);
+            btnResetWorld.click();
+            while (world.tick < 300) step(1); // a long step would end early
+            setMark();
+            for (let i = 0; i < 100; i++) step(1);
+            const colors = living();
+            const isSame = cells() === expected;
+            world.tempLastMark = null;
+            moveToMark(world.history.tickToIndex(300));
+            for (let i = 0; i < 100; i++) step(1);
+            results[mode] = { isSame, isRepeated: living() === colors };
+        }
+        choose("ancestry");
+        const isAncestryAgain = living() === isAncestry;
+        return { mixedBefore, mixedAfter, isDrawn, isBack, isAncestryAgain, tick: world.tick, ...results };
+    })()`);
+    report(problems, seen.isDrawn && seen.mixedBefore > 0 && seen.mixedAfter === 0, "each thing has one color");
+    report(problems, seen.isBack && seen.isAncestryAgain, "the colors of ancestry come back unchanged");
+    report(problems, seen.things.isSame && seen.story.isSame, "coloring things does not touch the cells");
+    report(problems, seen.things.isRepeated && seen.story.isRepeated, "after going back, the colors are the same again");
 }
 
 async function checkCycle(browser, problems) {

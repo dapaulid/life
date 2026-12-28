@@ -18,6 +18,7 @@
     <script type="text/javascript" src="lib/sorted-array.js"></script>
     <script type="text/javascript" src="rule.js"></script>
     <script type="text/javascript" src="cycle.js"></script>
+    <script type="text/javascript" src="things.js"></script>
     <script type="text/javascript" src="shader/ca2d-vert.glsl.js"></script>
     <script type="text/javascript" src="shader/ca2d-frag.glsl.js"></script>
     <script type="text/javascript" src="shader/donut.glsl.js"></script>
@@ -54,6 +55,12 @@
     <input type="range" id="rngSpeed" title="Speed" min="0" max="9">
     <output id="outTicksPerSec"></output>
     <label><input type="checkbox" id="cbxFade">Fade</label>
+    <label for="cbxColors">Colors:</label>
+    <select id="cbxColors" title="Things: each thing keeps its own color. Story: glows when a thing takes a shape it never had. Ancestry: which pattern of an early tick it comes from">
+        <option value="things">Things</option>
+        <option value="story">Story</option>
+        <option value="ancestry">Ancestry</option>
+    </select>
     <button class="button icon-magic" id="btnLabel" title="Colorize current patterns"></button>
 </div>
 <div class="footer">

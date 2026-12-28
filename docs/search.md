@@ -425,6 +425,21 @@ Was it taste or perception? Mostly perception: enlarged, Claude saw the beetles 
 * **Next:** a film that goes along with one thing and colors only that one (prototype `scratchpad/follow_film.py`, to become part of `pls view`). Then Claude judges the course over time instead of the look, looks for stories in the 30 worlds rated so far, and a third blind test checks it.
 * Left and right (nearly) alike: mean 1.6 against 1.2 for the others. The trace of the first test is weaker here.
 
+### Colors that show things and stories (2026-12-28)
+
+Dani did not see the "amoeba" because it had about four colors (4.1 on average, measured). The colors so far show ancestry: they are given once, at tick size / 2, and what grows together later stays colorful. The player now has a choice, "Colors":
+
+| Colors | Shows |
+|---|---|
+| Things | what belongs together: every thing keeps its own color. When things meet, the larger one goes on; when one falls apart, the largest part does. Gray is younger than 16 ticks |
+| Story | where something happens: blue has only shapes it already had, orange has only new ones in the last 32 ticks. The idea of "new shapes per 50 ticks" from above, made visible |
+| Ancestry | as before, still the default |
+
+* **Cells of a thing may be 3 apart**, as for species. With direct neighbors only, large things in `find-01265` were younger than 16 ticks 98 % of the time, with 3 it is 9 % (ticks 400 to 600, things of at least 15 cells).
+* Starting in the middle of a world, the player first looks back 300 ticks, otherwise everything would be new.
+* **Cost:** at size 256 about 115 to 160 ticks per second instead of thousands, at 512 about 35 to 60 (three worlds with 1 to 3 % alive). The world then runs slower than the speed says, TPS shows it. Links to a tick calculate the way there without it.
+* **Provisional**, until Dani has tried it: all numbers and colors, and which one is the default. After that `pls view` gets the same colors. In crowded worlds nearly everything is one single thing, there they do not help.
+
 ### Measured: the size of the world (2026-12-28)
 
 Dani saw that `roadworks` builds lane after lane at size 256, but stops at three at size 512. Until the big bang meets itself on the other side, at the earliest at tick size / 2, a world is the same in every size. After that, the size decides how things meet. From which tick on our favorites repeat (followed to tick 5000, size 512 only to 3000):

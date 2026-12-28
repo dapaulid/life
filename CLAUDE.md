@@ -58,6 +58,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `web/player/main.js` | user interface, simulation loop, history, coloring of patterns, example rules |
 | `web/player/lib/viewport-ctrl.js` | dragging rolls the world, which has no edge; zoom. Only the view, never the cells |
 | `web/player/donut.js`, `shader/donut.glsl.js` | the world as a torus in 3D, an experiment (2026-12-28). All cells stay square, but they are small in the hole |
+| `web/player/things.js` | follows single things in JavaScript, for the colors "Things" and "Story" (2026-12-28). The simulation stays on the GPU, only the colors are painted over after each tick |
 | `web/player/rule.js` | rules in JavaScript: encode, decode, mutate, invert, random |
 | `web/player/cycle.js` | notices when a world repeats; the player then pauses once and shows period and start |
 | `web/player/shader/` | the simulation itself runs in the fragment shader (`ca2d-frag.glsl.js`) |

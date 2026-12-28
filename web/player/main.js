@@ -74,7 +74,14 @@ const default_config = {
 const default_settings = {
     fade: true,
     speed: 5, // index
+    colors: "ancestry",
 };
+
+// Following things needs to know what they did before: when it starts in the
+// middle of a world, it looks back this far.
+const FOLLOW_BACK_TICKS = 300;
+// Following things is slow in large worlds. Rather fall behind than freeze the page.
+const MAX_STEP_MS = 50;
 
 const world = {
     config: null,
@@ -87,6 +94,8 @@ const world = {
     tempLastMark: null,
     initialState: null,
     cycleDetector: null,
+    follower: null, // of things, only while their colors are shown
+    followed: null, // state in the history -> where the things were
     isPausedByCycle: false,
 };
 
@@ -129,6 +138,11 @@ let gui;
         edtRule: {},
         cbxSize: {},
         cbxInitial: {},
+        cbxColors: {
+            event: {
+                change: changeColors,
+            },
+        },
         nbrDensity: {},
         // buttons -> event handlers
         btnPause        : pause,
@@ -227,12 +241,13 @@ let gui;
     // handle persistent settings
     const settings = guiu.loadSettings();
     gui.rngSpeed.value = settings.speed;
+    gui.cbxColors.value = settings.colors || default_settings.colors;
     gui.cbxFade.checked = settings.fade;
     fade();
 
 
     // at once and not when the tab closes: the next one may already be open
-    for (const input of [gui.rngSpeed, gui.cbxFade]) {
+    for (const input of [gui.rngSpeed, gui.cbxFade, gui.cbxColors]) {
         input.addEventListener('input', saveSettings);
     }
 
@@ -362,6 +377,7 @@ function step(ticks = 1) {
 
     // determine number of ticks considering last "fractional tick"
     const intTicks = Math.floor(ticks + tickcount % 1);
+    const startTime = performance.now();
 
     for (let i = 0; i < intTicks; i++) {
 
@@ -369,6 +385,10 @@ function step(ticks = 1) {
 
         // increase time
         setTick(world.tick + 1);
+
+        if (world.follower) {
+            followThings();
+        }
 
         // set a navigation mark every second
         if (world.tick % ticksPerSec == 0) {
@@ -381,6 +401,9 @@ function step(ticks = 1) {
         if (checkCycle() && !paused) {
             pause();
             world.isPausedByCycle = true;
+            break;
+        }
+        if (world.follower && performance.now() - startTime > MAX_STEP_MS) {
             break;
         }
     }
@@ -412,6 +435,64 @@ function replay(tick, offsets) {
     });
     setCurrentState(here);
     return hashes;
+}
+
+// --- Colors of things ---
+
+function followThings() {
+    const cells = getCurrentState();
+    world.follower.advance(world.tick, cells);
+    world.follower.paint(cells, gui.cbxColors.value);
+    setCurrentState(cells);
+}
+
+// begins to follow things as if we had done so for a while; the world stays where it is
+function startFollowing() {
+    const here = getCurrentState();
+    const start = Math.max(0, world.tick - FOLLOW_BACK_TICKS);
+    const [markTick, mark] = world.history.previous(start + 1);
+    setCurrentState(mark || world.initialState);
+    prepareTicks();
+    for (let tick = markTick || 0; tick < start; tick++) {
+        simulateTick();
+    }
+    world.follower = new ThingFollower(world.width, start, getCurrentState());
+    let cells = here;
+    for (let tick = start + 1; tick <= world.tick; tick++) {
+        simulateTick();
+        cells = getCurrentState();
+        world.follower.advance(tick, cells);
+        world.follower.paint(cells, gui.cbxColors.value);
+        setCurrentState(cells); // the shader makes the fading trails from it
+    }
+    // the labels were not calculated again
+    setCurrentState(cells.map((cell, i) => (cell & 0x00FFFFFF) | (here[i] & 0xFF000000)));
+}
+
+function changeColors() {
+    gui.btnLabel.disabled = gui.cbxColors.value != "ancestry";
+    if (gui.cbxColors.value == "ancestry") {
+        world.follower = null;
+        setCurrentState(getCurrentState().map(cell => isAlive(cell) ?
+            (cell & 0xFF000000) | (color(...LABEL_COLORS[cell >>> 29]) & 0x00FFFFFF) : cell));
+    } else if (!world.follower) {
+        startFollowing();
+    } else {
+        const cells = getCurrentState();
+        world.follower.paint(cells, gui.cbxColors.value);
+        setCurrentState(cells);
+    }
+}
+
+// after going to a state in the history
+function followFrom(state) {
+    const things = world.followed.get(state);
+    if (world.follower && things) {
+        world.follower.goTo(things);
+    } else {
+        world.follower = null; // starts again if needed
+    }
+    changeColors(); // it may have been stored with others
 }
 
 function encodeCell(cell) {
@@ -503,6 +584,10 @@ function labelPatterns() {
 function handleClick(e) {
     if (gui.viewPort.inputHandled) {
         // not for us
+        return;
+    }
+    if (world.follower) {
+        // things have their own colors
         return;
     }
 
@@ -700,6 +785,8 @@ function reset() {
     world.rule = newRule;
     world.history = new History(1024*1024*100);
     world.tempLastMark = null;
+    world.follower = null;
+    world.followed = new WeakMap(); // forgets what the history forgets
 
     // build initial state
     let init = new Uint32Array(world.width * world.height);
@@ -785,6 +872,7 @@ function reset() {
     // remember initial state
     setMark();
     world.initialState = world.history.get(0);
+    changeColors();
     world.cycleDetector = new CycleDetector(world.width, replay);
     checkCycle();
     if (world.isPausedByCycle) {
@@ -803,7 +891,9 @@ function showMoment({ tick, x, y, width, height }) {
         return;
     }
     pause();
+    world.follower = null; // much faster, and only the last ticks count
     step(Math.floor(Number(tick)));
+    changeColors();
     const area = [x, y, width, height].map(Number);
     if (area.every(Number.isFinite) && area[2] > 0 && area[3] > 0) {
         // as in src/bigbang/area.py
@@ -830,7 +920,8 @@ function resetView() {
 }
 
 function setCurrentState(data) {
-    gl.bindTexture(gl.TEXTURE_2D, currentState);
+    // also selects its texture unit, otherwise we might replace the rule in another one
+    glx.setUniforms(gl, { u_world: currentState });
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 
         world.width, world.height, 0, gl.RGBA, 
         gl.UNSIGNED_BYTE, new Uint8Array(data.buffer));
@@ -921,7 +1012,11 @@ function setMark() {
     }
     // update history
     if (!world.history.has(world.tick)) {
-        world.history.add(world.tick, getCurrentState());
+        const state = getCurrentState();
+        world.history.add(world.tick, state);
+        if (world.follower) {
+            world.followed.set(state, world.follower.snapshot());
+        }
     }
     // update tick slider
     updateControls();
@@ -930,8 +1025,10 @@ function setMark() {
 
 function moveToMark(index) {
     const tick = world.history.indexToTick(index);
-    setCurrentState(world.history.get(tick));
+    const state = world.history.get(tick);
+    setCurrentState(state);
     setTick(tick);
+    followFrom(state);
     updateControls();
 }
 
@@ -947,6 +1044,7 @@ function previousMark() {
     }
     setCurrentState(state);
     setTick(tick);
+    followFrom(state);
     updateControls();
     return tick;
 }
@@ -958,6 +1056,7 @@ function nextMark() {
     }
     setCurrentState(state);
     setTick(tick);
+    followFrom(state);
     updateControls();
     return tick;
 }
@@ -991,7 +1090,7 @@ function setIntervalAndRun(handler, timeout) {
 }
 
 function saveSettings() {
-    guiu.saveSettings({ speed: gui.rngSpeed.value, fade: gui.cbxFade.checked });
+    guiu.saveSettings({ speed: gui.rngSpeed.value, fade: gui.cbxFade.checked, colors: gui.cbxColors.value });
 }
 
 // Like the target of a link in HTML: links with the same 'tab' share one tab.
