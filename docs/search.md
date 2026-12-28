@@ -518,6 +518,8 @@ Our bottleneck is not finding but Dani's time for looking. So the next nights st
 
 **Faster ticks:** one tick at size 256 took about 1 ms, now 0.2 to 0.25 (`ticker.py`: looks up four cells at once in a table made for each rule). `pls search` gains from it as well.
 
+**The next morning:** look through the album in `finds/<start>-breed/index.md`. What Dani likes founds the families of the next night (`pls breed NAME ...`, also with names like `find-10400`). Check how large the families got, and if one of them only drifts into noise or triangles, which Dani has seen often enough.
+
 **To be checked:** do children please Dani more than random finds? Third blind test, 20 worlds: about 8 children, 7 random finds, and 5 he has rated before.
 
 ### What is still open (2026-12-28)

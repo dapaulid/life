@@ -2,7 +2,8 @@
 //
 // pls player             does it still simulate as recorded in tests/data/player.json,
 //                        does it explain rules that are wrong, open links to a moment,
-//                        roll the world, show it as a donut, follow things, notice when a world repeats,
+//                        roll and zoom the world, show it as a donut, follow and color things, leave trails,
+//                        go back in time, change rules, remember settings, notice when a world repeats,
 //                        and behave in several tabs?
 // pls player --record    record again, only after changing the simulation on purpose
 //
@@ -29,6 +30,8 @@ const BROWSERS = [
 // How the world of this scene repeats at this size, calculated in Python
 const CYCLE_SCENE = path.join(ROOT, "data", "scenes", "oncoming-traffic.json");
 const CYCLE = { size: 128, start: 316, period: 384 };
+// The player sets a mark every second, so the speed decides where they are.
+const MARK_SPEED = 5; // position of the slider: 50 ticks per second
 const POLL_MS = 100;
 const PATIENCE_MS = 20000;
 
@@ -56,8 +59,14 @@ async function main() {
         await checkWrongRules(browser, problems, recorded[0].rule);
         await checkMoment(browser, problems, recorded[2]);
         await checkRolling(browser, problems, recorded[2]);
+        await checkViewButtons(browser, problems, recorded[2]);
         await checkDonut(browser, problems, recorded[2]);
         await checkColors(browser, problems, recorded[2]);
+        await checkColoring(browser, problems, recorded[1]);
+        await checkFade(browser, problems, recorded[1]);
+        await checkMarks(browser, problems, recorded[1]);
+        await checkRuleButtons(browser, problems, recorded[1]);
+        await checkSettings(browser, problems);
         await checkCycle(browser, problems);
         await checkTitle(browser, problems, recorded[3].rule);
         await checkTabs(browser, problems);
@@ -80,19 +89,42 @@ function report(problems, isGood, what) {
     }
 }
 
+// The checks reach the inside of the player only through window.player, see the
+// end of main.js. Everything else they do like a user, with the elements of the page.
+const PAGE_TOOLS = `
+    const player = window.player;
+    const element = id => document.getElementById(id);
+    const click = id => element(id).click();
+    const choose = (id, value) => {
+        element(id).value = value;
+        for (const type of ["input", "change"]) element(id).dispatchEvent(new Event(type, { bubbles: true }));
+    };
+    const tickTo = tick => { while (player.world.tick < tick) player.step(1); }; // a long step may end early
+    const isAlive = cell => ((cell >>> 24) & 31) !== 0;
+    const labelOf = cell => cell >>> 29;
+    const cells = () => Array.from(player.getCurrentState(), x => x >>> 24).join();
+`;
+
+// runs the body of a function in the page
+function inPage(browser, body) {
+    return browser.evaluate(`(() => { ${PAGE_TOOLS} ${body} })()`);
+}
+
 async function play(browser, { name, size, start, rule, tick }) {
-    const state = await browser.evaluate(`(() => {
-        if (!paused) pause();
-        cbxSize.value = ${size}; cbxInitial.value = "${start}"; edtRule.value = "${rule}";
-        reset();
-        for (let i = 0; i < ${tick}; i++) step(1);
-        const cells = Array.from(getCurrentState());
+    const state = await inPage(browser, `
+        if (!player.paused) click("btnPause");
+        element("cbxSize").value = ${size};
+        element("cbxInitial").value = "${start}";
+        element("edtRule").value = "${rule}";
+        click("btnResetWorld");
+        for (let i = 0; i < ${tick}; i++) player.step(1);
+        const state = Array.from(player.getCurrentState());
         return {
-            tick: world.tick,
-            cells: cells.map(x => (x >>> 24) & 31).join(""),
-            labels: cells.map(x => x >>> 29).join(""),
+            tick: player.world.tick,
+            cells: state.map(x => (x >>> 24) & 31).join(""),
+            labels: state.map(labelOf).join(""),
         };
-    })()`);
+    `);
     const alive = [...state.cells].filter(cell => cell === "1").length;
     const sha256 = text => createHash("sha256").update(text).digest("hex");
     return {
@@ -102,12 +134,12 @@ async function play(browser, { name, size, start, rule, tick }) {
 }
 
 async function checkWrongRules(browser, problems, rule) {
-    const enter = text => browser.evaluate(`(() => {
-        edtRule.value = ${JSON.stringify(text)};
-        reset();
-        return { message: edtRule.validationMessage, tick: world.tick };
-    })()`);
-    const before = await browser.evaluate("world.tick");
+    const enter = text => inPage(browser, `
+        element("edtRule").value = ${JSON.stringify(text)};
+        click("btnResetWorld");
+        return { message: element("edtRule").validationMessage, tick: player.world.tick };
+    `);
+    const before = await browser.evaluate("window.player.world.tick");
     const short = await enter(rule.slice(0, 84));
     report(problems, short.message.includes("84 characters") && short.tick === before,
         "a rule that is too short is explained, and the world goes on");
@@ -117,8 +149,8 @@ async function checkWrongRules(browser, problems, rule) {
     report(problems, good.message === "" && good.tick === 0, "spaces around a rule do not matter");
 
     await browser.open(`${PLAYER}?rule=${rule.slice(0, 84)}`);
-    const opened = await browser.evaluate(
-        "({ message: edtRule.validationMessage, hasWorld: world.rule !== null })");
+    const opened = await inPage(browser,
+        `return { message: element("edtRule").validationMessage, hasWorld: player.world.rule !== null };`);
     report(problems, opened.message.includes("84 characters") && opened.hasWorld,
         "a link with a broken rule still opens the player");
 }
@@ -126,14 +158,16 @@ async function checkWrongRules(browser, problems, rule) {
 async function checkMoment(browser, problems, { size, start, rule, tick, sha256 }) {
     const link = `${PLAYER}?size=${size}&initial=${start}&rule=${rule}`;
     await browser.open(`${link}&tick=${tick}&x=-60&y=20&width=40&height=30`);
-    const seen = await browser.evaluate(`(() => {
-        const box = canvas.getBoundingClientRect();
+    const seen = await inPage(browser, `
+        const { matrix, offset } = player.viewPort;
+        const scale = [matrix[0], matrix[4]]; // the matrix does nothing else
         // like the vertex shader, backwards: from the canvas to the cell
-        const cellAt = (x, y) => m3.transformPoint(m3.inverse(gui.viewPort.matrix),
-            [x * 2 - 1, y * 2 - 1]).map((position, i) => (position / 2 + gui.viewPort.offset[i]) * ${size});
-        const cells = Array.from(getCurrentState(), x => (x >>> 24) & 31).join("");
-        return { paused, tick: world.tick, cells, lower: cellAt(0, 0), upper: cellAt(1, 1), url: location.href };
-    })()`);
+        const cellAt = (x, y) => [x * 2 - 1, y * 2 - 1].map((position, i) =>
+            (position / scale[i] / 2 + offset[i]) * ${size});
+        const states = Array.from(player.getCurrentState(), x => (x >>> 24) & 31).join("");
+        return { paused: player.paused, tick: player.world.tick, cells: states,
+            lower: cellAt(0, 0), upper: cellAt(1, 1), url: location.href };
+    `);
     report(problems, seen.paused && seen.tick === tick &&
         createHash("sha256").update(seen.cells).digest("hex") === sha256, "a link to a tick stops there");
     const close = (a, b) => Math.abs(a - b) < 0.01;
@@ -150,21 +184,26 @@ async function checkMoment(browser, problems, { size, start, rule, tick, sha256 
         ["also encoded by VS Code", `#${encoded}`],
     ]) {
         await browser.open(`${PLAYER}${search}`);
-        const { address, ...opened } = await browser.evaluate(`({
-            tick: world.tick, size: Number(world.config.size), start: world.config.initial,
-            rule: world.config.rule, address: location.search })`);
+        const { address, ...opened } = await inPage(browser, `
+            const { tick, config } = player.world;
+            return { tick, size: Number(config.size), start: config.initial, rule: config.rule,
+                address: location.search };
+        `);
         report(problems, JSON.stringify(opened) === JSON.stringify({ tick: 50, size, start, rule }) &&
             !address.includes("%3D"), what);
     }
 
     await browser.open(`${link}&tick=${tick}`);
-    const after = await browser.evaluate("reset(), { url: location.href, tick: world.tick }");
+    const after = await inPage(browser,
+        `click("btnResetWorld"); return { url: location.href, tick: player.world.tick };`);
     report(problems, seen.url.includes("tick=900") && !/tick|width/.test(after.url) && after.tick === 0,
         "the link stays the same until the world is reset");
 }
 
 // With real mouse events. Also defines what the checks of the view need in the page.
 const VIEW_TOOLS = `
+    const { viewPort, gl } = player;
+    const canvas = element("canvas");
     const box = canvas.getBoundingClientRect();
     const [middleX, middleY] = [box.left + box.width / 2, box.top + box.height / 2];
     const mouse = (type, x, y, options = {}) => canvas.dispatchEvent(new MouseEvent(type,
@@ -173,40 +212,40 @@ const VIEW_TOOLS = `
         mouse("mousedown", 0, 0, options); mouse("mousemove", x, y, options); mouse("mouseup", x, y); mouse("click", x, y);
     };
     const side = Math.min(canvas.clientWidth, canvas.clientHeight);
-    const cells = () => Array.from(getCurrentState(), x => x >>> 24).join();
     // the drawn pixels of the world, without what is around it
     const picture = () => {
-        render();
+        player.render();
         const pixels = new Uint8Array(4 * side * side);
         gl.readPixels((canvas.width - side) / 2, (canvas.height - side) / 2, side, side, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
         return pixels;
     };
+    const isSamePicture = (a, b) => a.every((value, i) => value === b[i]);
     const close = (a, b) => Math.abs(a - b) < 1e-6;
 `;
 
 async function checkRolling(browser, problems, { size, start, rule }) {
     await browser.open(`${PLAYER}?size=${size}&initial=${start}&rule=${rule}&tick=300`);
-    const seen = await browser.evaluate(`(() => {
+    const seen = await inPage(browser, `
         ${VIEW_TOOLS}
         const before = cells(), straight = picture();
         drag(90, 40); // whole pixels, the browser rounds the others
-        const [x, y] = gui.viewPort.center;
-        const isRolled = picture().some((value, i) => value !== straight[i]);
-        gui.viewPort.moveTo(0, 0);
+        const [x, y] = viewPort.center;
+        const isRolled = !isSamePicture(picture(), straight);
+        viewPort.moveTo(0, 0);
         for (const [x, y] of [[1, 0], [1, 0], [0, 1], [0, 1]]) drag(x * side / 2, y * side / 2);
-        const isBack = picture().every((value, i) => value === straight[i]);
+        const isBack = isSamePicture(picture(), straight);
         const isUntouched = cells() === before;
 
-        gui.viewPort.moveTo(0.9, 0);
-        const edge = gui.viewPort.positionAt(middleX + side / 4, middleY);
-        const outside = gui.viewPort.positionAt(middleX + side, middleY);
-        const underMouse = () => gui.viewPort.positionAt(middleX + 50, middleY + 30);
+        viewPort.moveTo(0.9, 0);
+        const edge = viewPort.positionAt(middleX + side / 4, middleY);
+        const outside = viewPort.positionAt(middleX + side, middleY);
+        const underMouse = () => viewPort.positionAt(middleX + 50, middleY + 30);
         const unzoomed = underMouse();
         canvas.dispatchEvent(new WheelEvent("wheel", { clientX: middleX + 50, clientY: middleY + 30, deltaY: -200 }));
-        const keepsPlace = underMouse().every((x, i) => close(x, unzoomed[i])) && gui.viewPort.zoomFactor > 1;
+        const keepsPlace = underMouse().every((x, i) => close(x, unzoomed[i])) && viewPort.zoomFactor > 1;
         return { drags: close(x, -180 / side) && close(y, 80 / side) && isRolled, isBack, isUntouched,
             wraps: close(edge[0], -0.6) && outside === null, keepsPlace };
-    })()`);
+    `);
     report(problems, seen.drags, "dragging rolls the world");
     report(problems, seen.isBack, "once around the world, everything looks as before");
     report(problems, seen.isUntouched, "rolling does not touch the cells");
@@ -214,34 +253,66 @@ async function checkRolling(browser, problems, { size, start, rule }) {
     report(problems, seen.keepsPlace, "zooming keeps the place under the mouse");
 }
 
+async function checkViewButtons(browser, problems, { size, start, rule }) {
+    await browser.open(`${PLAYER}?size=${size}&initial=${start}&rule=${rule}&tick=300`);
+    const seen = await inPage(browser, `
+        ${VIEW_TOOLS}
+        const whole = picture();
+        // how far from the middle of the world is what we see there?
+        const shownAt = x => viewPort.positionAt(middleX + x, middleY)?.[0];
+        const before = shownAt(side / 4);
+        click("btnZoomIn");
+        const isLarger = close(shownAt(side / 4), before / 2) && !isSamePicture(picture(), whole);
+        click("btnZoomOut");
+        const isBack = isSamePicture(picture(), whole);
+        click("btnZoomOut");
+        const isSmaller = close(shownAt(side / 8), before) && !isSamePicture(picture(), whole);
+        drag(90, 40);
+        click("btnResetView");
+        const isReset = isSamePicture(picture(), whole);
+
+        click("btnDonut");
+        const donut = picture();
+        drag(30, 20);
+        click("btnZoomIn");
+        const isTurned = !isSamePicture(picture(), donut);
+        click("btnResetView");
+        return { isLarger, isBack, isSmaller, isReset, isDonutReset: isTurned && isSamePicture(picture(), donut) };
+    `);
+    report(problems, seen.isLarger && seen.isSmaller, "the buttons zoom in and out");
+    report(problems, seen.isBack, "in and out again, everything looks as before");
+    report(problems, seen.isReset, "resetting the view shows the whole world again");
+    report(problems, seen.isDonutReset, "also as a donut");
+}
+
 async function checkDonut(browser, problems, { size, start, rule }) {
     await browser.open(`${PLAYER}?size=${size}&initial=${start}&rule=${rule}&tick=300`);
-    const seen = await browser.evaluate(`(() => {
+    const seen = await inPage(browser, `
         ${VIEW_TOOLS}
         const square = picture();
-        for (let i = 0; i < 100; i++) step(1);
+        for (let i = 0; i < 100; i++) player.step(1);
         const expected = cells();
-        btnResetWorld.click();
-        step(300);
-        btnDonut.click();
+        click("btnResetWorld");
+        player.step(300);
+        click("btnDonut");
         const front = picture();
-        const isDrawn = gl.getError() === 0 && front.some((value, i) => value !== square[i]);
-        const { tilt } = gui.viewPort;
+        const isDrawn = gl.getError() === 0 && !isSamePicture(front, square);
+        const { tilt } = viewPort;
         drag(0, 20);
-        const isTilted = gui.viewPort.tilt > tilt && gui.viewPort.center.every(x => x === 0);
+        const isTilted = viewPort.tilt > tilt && viewPort.center.every(x => x === 0);
         drag(30, 0);
-        const isTurned = gui.viewPort.center[0] < 0 && gui.viewPort.center[1] === 0;
-        const before = gui.viewPort.tilt;
+        const isTurned = viewPort.center[0] < 0 && viewPort.center[1] === 0;
+        const before = viewPort.tilt;
         drag(0, 30, { button: 2 });
-        const isRolled = gui.viewPort.center[1] > 0 && gui.viewPort.tilt === before;
-        for (let i = 0; i < 100; i++) { step(1); render(); }
+        const isRolled = viewPort.center[1] > 0 && viewPort.tilt === before;
+        for (let i = 0; i < 100; i++) { player.step(1); player.render(); }
         const isSame = cells() === expected;
-        btnDonut.click();
-        gui.viewPort.reset();
-        btnResetWorld.click();
-        step(300);
-        return { isDrawn, isTilted, isTurned, isRolled, isSame, isBack: picture().every((value, i) => value === square[i]) };
-    })()`);
+        click("btnDonut");
+        click("btnResetView");
+        click("btnResetWorld");
+        player.step(300);
+        return { isDrawn, isTilted, isTurned, isRolled, isSame, isBack: isSamePicture(picture(), square) };
+    `);
     report(problems, seen.isDrawn, "the donut is drawn");
     report(problems, seen.isTilted && seen.isTurned, "it can be turned and tilted");
     report(problems, seen.isRolled, "and its skin rolled with the right button");
@@ -251,107 +322,305 @@ async function checkDonut(browser, problems, { size, start, rule }) {
 
 async function checkColors(browser, problems, { size, start, rule }) {
     await browser.open(`${PLAYER}?size=${size}&initial=${start}&rule=${rule}&tick=300`);
-    const seen = await browser.evaluate(`(() => {
-        ${VIEW_TOOLS}
-        const choose = colors => { cbxColors.value = colors; cbxColors.dispatchEvent(new Event("change")); };
-        const living = () => getCurrentState().map(x => isAlive(x) ? x : 0).join();
+    const seen = await inPage(browser, `
+        const living = () => player.getCurrentState().map(x => isAlive(x) ? x : 0).join();
         // how many patterns have more than one color
         const mixed = () => {
-            const state = getCurrentState();
-            const patterns = new ThingFollower(world.width, 0, state).ids;
+            const state = player.getCurrentState();
+            const patterns = new player.ThingFollower(player.world.width, 0, state).ids;
             const colors = new Map();
             state.forEach((x, i) => isAlive(x) && colors.set(patterns[i], (colors.get(patterns[i]) || new Set()).add(x & 0xFFFFFF)));
             return [...colors.values()].filter(set => set.size > 1).length;
         };
-        choose("ancestry");
+        choose("rngSpeed", ${MARK_SPEED});
+        choose("cbxColors", "ancestry");
         const ancestry = living();
         const mixedBefore = mixed();
-        choose("things");
+        choose("cbxColors", "things");
         const mixedAfter = mixed();
         const isDrawn = living() !== ancestry;
-        choose("ancestry");
+        choose("cbxColors", "ancestry");
         const isBack = living() === ancestry;
-        step(100);
+        player.step(100);
         const expected = cells();
         const isAncestry = living();
         const results = {};
         for (const mode of ["things", "story"]) {
-            choose(mode);
-            btnResetWorld.click();
-            while (world.tick < 300) step(1); // a long step would end early
-            setMark();
-            for (let i = 0; i < 100; i++) step(1);
+            choose("cbxColors", mode);
+            click("btnResetWorld");
+            tickTo(400); // leaves a mark at 300
             const colors = living();
             const isSame = cells() === expected;
-            world.tempLastMark = null;
-            moveToMark(world.history.tickToIndex(300));
-            for (let i = 0; i < 100; i++) step(1);
-            results[mode] = { isSame, isRepeated: living() === colors };
+            choose("rngTick", player.world.history.tickToIndex(300));
+            const isBackInTime = player.world.tick === 300;
+            tickTo(400);
+            results[mode] = { isSame, isRepeated: isBackInTime && living() === colors };
         }
-        choose("ancestry");
+        choose("cbxColors", "ancestry");
         const isAncestryAgain = living() === isAncestry;
-        return { mixedBefore, mixedAfter, isDrawn, isBack, isAncestryAgain, tick: world.tick, ...results };
-    })()`);
+        return { mixedBefore, mixedAfter, isDrawn, isBack, isAncestryAgain, ...results };
+    `);
     report(problems, seen.isDrawn && seen.mixedBefore > 0 && seen.mixedAfter === 0, "each thing has one color");
     report(problems, seen.isBack && seen.isAncestryAgain, "the colors of ancestry come back unchanged");
     report(problems, seen.things.isSame && seen.story.isSame, "coloring things does not touch the cells");
     report(problems, seen.things.isRepeated && seen.story.isRepeated, "after going back, the colors are the same again");
 }
 
+// Only patterns without a color can be colored, so all of this has to happen
+// before tick size / 2, when the player colors them by itself.
+async function checkColoring(browser, problems, { size, start, rule }) {
+    await browser.open(`${PLAYER}?size=${size}&initial=${start}&rule=${rule}&tick=${size / 2 - 10}`);
+    const seen = await inPage(browser, `
+        ${VIEW_TOOLS}
+        const RED = 0x0000FF; // the cells store blue, green, red
+        const isRed = cell => isAlive(cell) && (cell & 0xFFFFFF) === RED;
+        const isWhite = cell => isAlive(cell) && (cell & 0xFFFFFF) === 0xFFFFFF;
+        const neighbors = i => [-1, 0, 1].flatMap(dy => [-1, 0, 1].map(dx =>
+            ((i + dx) & (${size} - 1)) + ((Math.floor(i / ${size}) + dy) & (${size} - 1)) * ${size}));
+        // no two cells that touch each other have different colors
+        const isWhole = state => state.every((cell, i) => !isAlive(cell) ||
+            neighbors(i).every(j => !isAlive(state[j]) || (state[j] & 0xFFFFFF) === (cell & 0xFFFFFF)));
+
+        const before = player.getCurrentState();
+        // inside of a pattern, not a single cell
+        const target = before.findIndex((cell, i) => isAlive(cell) && neighbors(i).filter(j => isAlive(before[j])).length > 3);
+        const toPixels = cell => ((cell + 0.5) / ${size} - 0.5) * side;
+        const [x, y] = [toPixels(target % ${size}), -toPixels(Math.floor(target / ${size}))];
+        const untouched = cells();
+        // the world follows the mouse, so the pattern is still under it at the end
+        mouse("mousedown", x, y); mouse("mousemove", x + 40, y); mouse("mouseup", x + 40, y); mouse("click", x + 40, y);
+        const isDragOnly = viewPort.center[0] !== 0 && cells() === untouched;
+        click("btnResetView");
+
+        mouse("mousedown", x, y); mouse("mouseup", x, y); mouse("click", x, y);
+        const after = player.getCurrentState();
+        const isPatternRed = before.every(cell => !isAlive(cell) || isWhite(cell)) && isRed(after[target]) &&
+            isWhole(after) && after.some(isWhite) && after.every((cell, i) => isAlive(cell) === isAlive(before[i]));
+        player.step(5);
+        const isInherited = player.getCurrentState().some(isRed);
+
+        click("btnResetWorld");
+        player.step(${size / 2 - 10});
+        click("btnLabel");
+        const colored = player.getCurrentState();
+        const colors = new Set(colored.filter(isAlive).map(cell => cell & 0xFFFFFF));
+        const isColored = isWhole(colored) && !colored.some(isWhite) && colors.size > 1 &&
+            colored.every((cell, i) => isAlive(cell) === isAlive(before[i]));
+        choose("cbxColors", "things");
+        const isOff = element("btnLabel").disabled;
+        choose("cbxColors", "ancestry");
+        return { isDragOnly, isPatternRed, isInherited, isColored, isOnlyForAncestry: isOff && !element("btnLabel").disabled };
+    `);
+    report(problems, seen.isPatternRed, "a click turns a pattern red, and only this one");
+    report(problems, seen.isInherited, "what becomes of it is red, too");
+    report(problems, seen.isDragOnly, "dragging a pattern does not color it");
+    report(problems, seen.isColored, "the button gives all patterns a color");
+    report(problems, seen.isOnlyForAncestry, "but only with the colors of ancestry");
+}
+
+async function checkFade(browser, problems, { size, start, rule }) {
+    await browser.open(`${PLAYER}?size=${size}&initial=${start}&rule=${rule}&tick=100`);
+    const seen = await inPage(browser, `
+        ${VIEW_TOOLS}
+        const trails = () => player.getCurrentState().filter(cell => !isAlive(cell) && (cell & 0xFFFFFF) !== 0).length;
+        const look = () => ({ cells: cells(), picture: picture(), trails: trails() });
+        const again = () => { click("btnResetWorld"); player.step(100); return look(); };
+        const without = look();
+        click("cbxFade");
+        const faded = again();
+        click("cbxFade");
+        player.step(1);
+        const trailsAfter = trails();
+        const last = again();
+        return {
+            isFaded: without.trails === 0 && faded.trails > 0 && !isSamePicture(faded.picture, without.picture),
+            isSame: faded.cells === without.cells,
+            isOff: trailsAfter === 0 && isSamePicture(last.picture, without.picture),
+        };
+    `);
+    report(problems, seen.isFaded, "with fade, dying cells leave a trail");
+    report(problems, seen.isSame, "trails do not touch the cells");
+    report(problems, seen.isOff, "without fade, the trails are gone");
+}
+
+async function checkMarks(browser, problems, { size, start, rule }) {
+    await browser.open(`${PLAYER}?size=${size}&initial=${start}&rule=${rule}`);
+    const seen = await inPage(browser, `
+        if (!player.paused) click("btnPause");
+        choose("rngSpeed", ${MARK_SPEED});
+        click("btnResetWorld");
+        const isOff = id => element(id).disabled;
+        const isStartOff = isOff("btnPreviousMark") && isOff("btnNextMark") && isOff("rngTick");
+        const past = new Map([[0, cells()]]);
+        const play = tick => {
+            while (player.world.tick < tick) { player.step(1); past.set(player.world.tick, cells()); }
+        };
+        play(120);
+        // where we are, if everything looks as it did then
+        const here = () => cells() === past.get(player.world.tick) ? player.world.tick : "wrong cells";
+        const press = (id, times) => Array.from({ length: times }, () => { click(id); return here(); }).join();
+
+        const back = press("btnPreviousMark", 3);
+        const isFirst = isOff("btnPreviousMark") && !isOff("btnNextMark");
+        const forth = press("btnNextMark", 3);
+        const isLast = !isOff("btnPreviousMark") && isOff("btnNextMark");
+        play(130);
+        const passed = press("btnPreviousMark", 1) + " " + press("btnNextMark", 1);
+        click("btnPreviousMark");
+        click("btnPreviousMark");
+        const expected = past.get(130);
+        play(130);
+        const isRepeated = cells() === expected;
+
+        const { min, max } = element("rngTick");
+        const slide = position => { choose("rngTick", position); return here(); };
+        const slid = [min, 1, 2, max].map(slide).join();
+        click("btnPreviousMark");
+        const position = element("rngTick").value;
+        click("btnPause");
+        const wasRunning = !player.paused;
+        slide(1); // does not check where it goes: while running, to the wrong mark (2026-12-28)
+        return { isStartOff, back, isFirst, forth, isLast, passed, isRepeated, slid, position,
+            isPaused: wasRunning && player.paused };
+    `);
+    report(problems, seen.back === "100,50,0", "the button goes back from mark to mark");
+    report(problems, seen.forth === "50,100,120", "and forward again, to where we came from");
+    report(problems, seen.passed === "100 130", "this temporary mark is gone when the world has gone on");
+    report(problems, seen.isRepeated, "from a mark, the world goes on as before");
+    report(problems, seen.isStartOff && seen.isFirst && seen.isLast, "without a mark to go to, the buttons are off");
+    report(problems, seen.slid === "0,50,100,130" && seen.position === "2", "the slider goes to the marks, and shows where we are");
+    report(problems, seen.isPaused, "moving it pauses the world");
+}
+
+async function checkRuleButtons(browser, problems, { size, start, rule }) {
+    await browser.open(`${PLAYER}?size=${size}&initial=${start}&rule=${rule}&tick=50`);
+    const seen = await inPage(browser, `
+        const states = () => Array.from(player.getCurrentState(), isAlive);
+        const entered = () => element("edtRule").value + " " + element("cbxInitial").value;
+        // a new world has begun, and the link leads to it
+        const isNew = () => player.world.tick === 0 && location.search.includes(element("edtRule").value);
+        const press = id => {
+            player.step(1);
+            click(id);
+            return { rule: player.world.rule.array, isNew: isNew() };
+        };
+
+        const before = { states: states(), entered: entered() };
+        const inverted = press("btnInvert");
+        const isOther = entered() !== before.entered;
+        player.step(50);
+        const isNegative = states().every((isOn, i) => isOn !== before.states[i]);
+        const isInverted = inverted.isNew && isOther && isNegative;
+        click("btnInvert");
+        const isBack = entered() === before.entered;
+
+        // a single mutation may change nothing, see the known problems in CLAUDE.md
+        const changes = Array.from({ length: 10 }, () => {
+            const old = player.world.rule.array;
+            const { rule, isNew } = press("btnMutate");
+            return isNew ? rule.filter((state, i) => state !== old[i]).length : NaN;
+        });
+        const isMutated = changes.every(count => count <= 1) && changes.includes(1);
+
+        const pressRandom = density => {
+            element("nbrDensity").value = density;
+            const { rule, isNew } = press("btnRandom");
+            return { isNew, text: rule.join(""), living: rule.filter(state => state === 1).length };
+        };
+        const random = Array.from({ length: 5 }, () => pressRandom(""));
+        const isRandom = random.every(({ isNew }) => isNew) && new Set(random.map(({ text }) => text)).size > 1;
+        const isEmptyQuiet = random.every(({ text }) => text[0] === "0");
+        const density = [0, 100].map(density => pressRandom(density).living).join();
+        return { isInverted, isBack, isMutated, isRandom, isEmptyQuiet, density };
+    `);
+    report(problems, seen.isInverted, "inverting shows the negative of the world");
+    report(problems, seen.isBack, "inverting twice leads back");
+    report(problems, seen.isMutated, "a mutation changes one entry of the rule and starts again");
+    report(problems, seen.isRandom && seen.isEmptyQuiet, "random gives another rule, where nothing comes from nothing");
+    report(problems, seen.density === "0,511", "the density tells how many entries bring life");
+}
+
+async function checkSettings(browser, problems) {
+    await browser.open(PLAYER);
+    const look = `
+        if (!player.paused) click("btnPause");
+        tickTo(100);
+        const state = player.getCurrentState();
+        const hasTrails = state.some(cell => !isAlive(cell) && (cell & 0xFFFFFF) !== 0);
+        // so early, ancestry has not colored anything yet
+        const isColored = state.some(cell => isAlive(cell) && (cell & 0xFFFFFF) !== 0xFFFFFF);
+        return { speed: element("outTicksPerSec").value, fade: element("cbxFade").checked, hasTrails,
+            colors: element("cbxColors").value, isColored };
+    `;
+    await inPage(browser, `choose("rngSpeed", 7); click("cbxFade"); choose("cbxColors", "things");`);
+    await browser.open(PLAYER, { keepsSettings: true });
+    const first = await inPage(browser, look);
+    await inPage(browser, `choose("rngSpeed", 2); click("cbxFade"); choose("cbxColors", "ancestry");`);
+    await browser.open(PLAYER, { keepsSettings: true });
+    const second = await inPage(browser, look);
+    report(problems, first.speed === "250 tick/s" && second.speed === "5 tick/s", "the speed is still the same after a reload");
+    report(problems, first.fade && first.hasTrails && !second.fade && !second.hasTrails, "also fade");
+    report(problems, first.colors === "things" && first.isColored && second.colors === "ancestry" && !second.isColored,
+        "and the colors");
+}
+
 async function checkCycle(browser, problems) {
     const scene = JSON.parse(fs.readFileSync(CYCLE_SCENE, "utf-8"));
     const link = `${PLAYER}?size=${CYCLE.size}&initial=${scene.initial}&rule=${scene.rule}`;
-    const look = `(updateStatus(), { paused, tick: world.tick, text: outCycle.value })`;
+    const look = () => inPage(browser, `
+        player.updateStatus();
+        return { paused: player.paused, tick: player.world.tick, text: element("outCycle").value };
+    `);
     const text = `↻ ${CYCLE.period} since ${CYCLE.start}`;
     const first = Math.ceil((CYCLE.start + CYCLE.period) / 16) * 16; // looks every 16 ticks
 
     await browser.open(`${link}&tick=${first - 1}`);
-    const before = await browser.evaluate(look);
+    const before = await look();
     report(problems, before.text === "" && before.tick === first - 1, "before a world repeats, nothing is shown");
     await browser.open(`${link}&tick=${first + 5}`);
-    const linked = await browser.evaluate(look);
+    const linked = await look();
     report(problems, linked.text === text && linked.tick === first + 5, "start and period of a cycle are exact");
 
     await browser.open(link);
-    await browser.evaluate("rngSpeed.value = 9, updateTicksPerSec()");
-    const isPaused = () => browser.evaluate("paused");
+    await inPage(browser, `choose("rngSpeed", 9);`);
+    const isPaused = () => browser.evaluate("window.player.paused");
     await waitFor(isPaused);
-    const played = await browser.evaluate(look);
+    const played = await look();
     report(problems, played.text === text && played.tick === first, "a running world pauses when it repeats");
-    await browser.evaluate("pause()");
-    await waitFor(() => browser.evaluate(`world.tick > ${first + CYCLE.period + 16}`));
+    await inPage(browser, `click("btnPause");`);
+    await waitFor(() => browser.evaluate(`window.player.world.tick > ${first + CYCLE.period + 16}`));
     report(problems, !(await isPaused()), "but only once");
-    const again = await browser.evaluate(`(() => {
-        if (paused) pause();
-        reset();
-        while (!paused) step(1);
-        reset();
-        updateStatus();
-        return { paused, text: outCycle.value };
-    })()`);
+    const again = await inPage(browser, `
+        if (player.paused) click("btnPause");
+        click("btnResetWorld");
+        while (!player.paused) player.step(1);
+        click("btnResetWorld");
+        player.updateStatus();
+        return { paused: player.paused, text: element("outCycle").value };
+    `);
     report(problems, !again.paused && again.text === "", "and the next world runs again");
 }
 
 async function checkTitle(browser, problems, rule) {
-    const titleAfter = action => browser.evaluate(`(${action}, document.title)`);
+    const titleAfter = button => inPage(browser, `click("${button}"); return document.title;`);
     await browser.open(`${PLAYER}?rule=${rule}&name=find-00008`);
-    const titles = [await titleAfter("reset()"), await titleAfter("mutate()")];
+    const titles = [await titleAfter("btnResetWorld"), await titleAfter("btnMutate")];
     await browser.open(`${PLAYER}?rule=${rule}`);
-    titles.push(await titleAfter("reset()"));
+    titles.push(await titleAfter("btnResetWorld"));
     report(problems, titles.join() === "find-00008,CA2D Player,race",
         "the title is the name of the world, until it becomes another one");
 }
 
 async function checkTabs(browser, problems) {
     await browser.open(PLAYER);
-    const lag = await browser.evaluate(`(() => {
-        const timer = new Timer(() => {}, 10);
+    const lag = await inPage(browser, `
+        const timer = new player.Timer(() => {}, 10);
         timer.start();
         timer.startTime -= 5000; // as if the tab had slept
         timer.tick();
         timer.stop();
         return performance.now() - timer.startTime;
-    })()`);
+    `);
     report(problems, lag < 1000, "after a time in the background, a world does not run in fast motion");
 
     const link = `${PLAYER}#tab=album`;
@@ -435,9 +704,14 @@ async function connect(child, url, port) {
                 page.id === id && page.url.includes("rule="))); // the player has started
             return id;
         },
-        async open(address) {
+        // like on the first visit, unless it keeps the settings of the check before
+        async open(address, { keepsSettings = false } = {}) {
+            if (!keepsSettings) {
+                await send("Storage.clearDataForOrigin", { origin: "file://", storageTypes: "local_storage" });
+            }
             await send("Page.navigate", { url: address });
-            const isReady = `location.href.startsWith("${PLAYER}") && document.readyState === "complete"`;
+            // the browser writes the drive as C:, a terminal may say c:
+            const isReady = `location.href.toLowerCase().startsWith("${PLAYER.toLowerCase()}") && document.readyState === "complete"`;
             await waitFor(() => evaluate(isReady), async () =>
                 `${address} ${await evaluate("location.href + ' ' + document.readyState")} ${JSON.stringify(await ask("list"))}`);
         },

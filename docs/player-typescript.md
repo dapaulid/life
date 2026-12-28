@@ -1,6 +1,6 @@
 # Plan: the player in TypeScript
 
-Agreed in principle by Dani on 2026-12-28, **not started**. Written so that another session can do it without knowing the history. Delete this file when it is done; what stays true moves to `CLAUDE.md`.
+Agreed by Dani on 2026-12-28. **Step 1 is done, step 2 is next.** Written so that another session can do it without knowing the history. Delete this file when it is done; what stays true moves to `CLAUDE.md`.
 
 ## Why
 
@@ -53,7 +53,7 @@ The input fields are read in one place only (`controls.ts`), and turned into num
 
 One commit each, after `pls check` and `pls player`.
 
-1. **Safety net first.** Add checks for what `pls player` does not cover yet: previous and next mark, slider, fade, mutate, invert, random, clicking a pattern red, saved settings. Let the checks go through `window.player`. All of this still with the old JavaScript.
+1. **Safety net first. Done on 2026-12-28:** `pls player` has 64 checks instead of 37, all through `window.player`, and each new one was seen to fail when the player was broken on purpose. What it was: add checks for what `pls player` does not cover yet: previous and next mark, slider, fade, mutate, invert, random, clicking a pattern red, saved settings. Let the checks go through `window.player`. All of this still with the old JavaScript.
 2. **Tools.** `package.json`, `tsconfig.json`, `pls build`, type check as part of `pls check`, Node in `.github/workflows/check.yml`.
 3. **Move, change nothing.** Files become modules in TypeScript, still with a large `main.ts`. Compare with the version before: same pictures (pixels) of the recorded worlds, as square and as donut, in all three colors, on the same computer.
    **Before Dani pushes this step:** the workflow for the public page must be in it, and Dani switches Settings, Pages, Source to "GitHub Actions". Otherwise the public player has no `player.js`.
@@ -61,6 +61,16 @@ One commit each, after `pls check` and `pls player`.
 5. **Docs:** layout and commands in `CLAUDE.md`.
 
 Measure ticks per second before step 1 and at the end (`Story` at the big bang: about 14 ms per tick at size 256; `Ancestry` about 0.1 ms).
+
+## Learned in step 1
+
+* `labelPatterns()` assigns `numPatterns` without declaring it. In a module this throws, so step 3 has to add a `let`.
+* `checkTitle` presses mutate only once, so because of the rounding in `mutate()` it can fail by chance, about once in 1024 runs.
+* A script that breaks the player on purpose, once for each new check, is in `scratchpad/player-breaks/` (not in Git). Useful again in steps 3 and 4.
+
+## Who does it
+
+A subagent of the main session, in its own `git worktree`, one step at a time, as in step 1. Dani wants to be asked each time before a new Claude is started. The main session reads the changes, runs the checks itself, and brings them into the main folder once Dani has committed everything else there.
 
 ## Not part of it
 

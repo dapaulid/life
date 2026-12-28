@@ -140,7 +140,7 @@ A dance for couples: left and right mirror each other to the last cell. The crow
 
 Bred on 2026-12-28, child of `clockwork` and `find-07363`
 
-Triangles made of triangles, like Sierpinski's, but built from small falling things. The first child of two worlds that we kept, and neither of its parents looks like this.
+Triangles made of triangles, like Sierpinski's, but built from small falling things. The first child of two worlds that we kept, and neither of its parents looks like this. Claude's favorite of the trial. Dani: not a fan of Sierpinski triangles, he has clicked through too many, but has never seen one with so many tadpoles.
 
 [![pyramids](images/favorites/pyramids.png)](../web/player/index.html#size=256&initial=invbang&rule=8g800agj0g2w1k0tw61c40E010q1NEe8xwl6cqg7021ki1cqo8C5kl47k4omIC009hE46p8f5Iqc8u8w01yxC2&name=pyramids&tab=favorites)
 

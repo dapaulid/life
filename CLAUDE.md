@@ -20,7 +20,7 @@ Agreed on 2026-12-27, also as an experiment with long sessions. The session **"p
 | the goal; what a world, a rule or a rule string is; what we know about certain worlds | `docs/concept.md` |
 | anything about the search: what was tried, the plan, open questions | `docs/search.md` |
 | the hall of fame: finds Dani or Claude like, with name, picture and link. Claude may add its own; also store them in `data/worlds/`, `finds/` is not in Git | `docs/hall-of-fame.md` |
-| rebuilding the player in TypeScript: the plan, not started | `docs/player-typescript.md` |
+| rebuilding the player in TypeScript: the plan, and how far it is | `docs/player-typescript.md` |
 | thoughts beyond the project, Dani likes to philosophize; add to it when a good one comes up | `docs/philosophy.md` |
 
 ## Commands
@@ -101,5 +101,6 @@ Found on 2026-12-26.
 | `src/plot.py` | `set_window_title` no longer exists on the matplotlib canvas | looking it up in matplotlib 3.11 |
 | `src/play.py` | playing a file fails: `isdir` instead of `isfile`, and `args.filename` does not exist | reading |
 | `web/player/main.js` | `default_settings` is never used, so "Fade" is off on the first visit | running it |
+| `web/player/main.js` | the tick slider goes to the wrong place while the world is running: pausing puts the slider back before its position is read. Works when paused (found on 2026-12-28) | reading and measuring |
 | `web/player/rule.js` | `mutate()` rounds instead of cutting off: one time in 1024 nothing changes, and entry 0 changes half as often as the others | running it |
 | `web/player/shader/ca2d-frag.glsl.js` | `labelCount` is never initialized, which GLSL does not guarantee to be zero | reading |

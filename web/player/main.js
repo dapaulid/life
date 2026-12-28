@@ -1148,3 +1148,17 @@ function randomProperty(obj) {
 }
 
 init();
+
+// What tools/player.mjs needs to check the player from outside.
+window.player = {
+    get paused() { return paused; },
+    get world() { return world; },
+    viewPort: gui.viewPort,
+    gl,
+    step,
+    render,
+    getCurrentState,
+    updateStatus,
+    ThingFollower,
+    Timer,
+};
