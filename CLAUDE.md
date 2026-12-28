@@ -19,7 +19,7 @@ Agreed on 2026-12-27, also as an experiment with long sessions. The session **"p
 |---|---|
 | what a world, a rule or a rule string is; what we know about certain worlds | `docs/concept.md` |
 | anything about the search: what was tried, the plan, open questions | `docs/search.md` |
-| the best finds with picture and link; add new ones here, `finds/` is not in Git | `docs/favorites.md` |
+| the best finds with name, picture and link; add new ones here and in `data/worlds/`, `finds/` is not in Git | `docs/favorites.md` |
 | thoughts beyond the project, Dani likes to philosophize; add to it when a good one comes up | `docs/philosophy.md` |
 
 ## Commands

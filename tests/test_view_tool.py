@@ -19,7 +19,8 @@ def outside_of_vscode(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_without_arguments_lists_the_worlds(capsys: pytest.CaptureFixture[str]) -> None:
     assert view.main([]) == 0
-    assert "worlds/invbang/creatures  invbang  256" in capsys.readouterr().out
+    rows = [line.split() for line in capsys.readouterr().out.splitlines()]
+    assert ["worlds/invbang/creatures", "invbang", "256"] in rows
 
 
 def test_magnifier_at_a_spot(capsys: pytest.CaptureFixture[str]) -> None:

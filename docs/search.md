@@ -13,7 +13,7 @@ Dani's view from above, 2026-12-27. The goal is a search that can run as long as
 | **3. Algorithm** | evolution, because rule strings suggest it and it is cool; perhaps there is something better | evolution fits, small steps work. But keep the best of each category instead of the best of all (MAP-Elites), otherwise we get copies of `creatures`. Now: random search with an album |
 | **4. Speed** | run in parallel; HashLife to fast forward | in parallel since `pls search`. HashLife is fast mostly for regular worlds and skips the ticks in which we want to see species. Cheaper: throw out junk early. The GPU is an option, not tried |
 
-Open question of Dani: are there worlds in which things move in all four directions, diagonally, or even "360 degrees"? Since the first night: yes, all four in `find-02509`, but that alone does not make a world interesting.
+Open question of Dani: are there worlds in which things move in all four directions, diagonally, or even "360 degrees"? Since the first night: yes, all four in `campfires` (`find-02509`), but that alone does not make a world interesting.
 
 Always turn the weakest lever next. The measurements behind this are below, what is open is in "What is still open".
 
@@ -291,13 +291,13 @@ The number of breaks, 0 to 8, makes no clear difference.
 
 | Find | Dani |
 |---|---|
-| [find-09674](favorites.md#find-09674) | "Wow!", the best so far. Like `creatures`, but more natural: movement to the left, right and up, small things lying around (obstacles, or food?), mothers going up that blow children to the left and right |
-| [find-06835](favorites.md#find-06835) | diamonds that can grow, sometimes something seems to dock |
-| [find-04804](favorites.md#find-04804) | a lot happens, then structure takes over and wipes out all life |
-| [find-03716](favorites.md#find-03716) | a horizontal motorway that is extended until it is as large as the world |
-| [find-09002](favorites.md#find-09002) | seemed to have a fourth direction, from bottom left to top right, not confirmed by looking again |
+| [dandelion](favorites.md#dandelion), `find-09674` | "Wow!", the best so far. Like `creatures`, but more natural: movement to the left, right and up, small things lying around (obstacles, or food?), mothers going up that blow children to the left and right |
+| [crystals](favorites.md#crystals), `find-06835` | diamonds that can grow, sometimes something seems to dock |
+| [last-embers](favorites.md#last-embers), `find-04804` | a lot happens, then structure takes over and wipes out all life |
+| [roadworks](favorites.md#roadworks), `find-03716` | a horizontal motorway that is extended until it is as large as the world |
+| [mirage](favorites.md#mirage), `find-09002` | seemed to have a fourth direction, from bottom left to top right, not confirmed by looking again |
 
-* Also noted: `find-03547` (temporary worms, as if something could be built), `find-06497` (like oncoming traffic, zoomed out), `find-09463` (small birds flying down slowly), `find-08623` (pattern), `find-02615` (a Sierpinski triangle being decomposed), `find-02509` (two "fires" that survive).
+* Also noted: `find-03547` (temporary worms, as if something could be built), `find-06497` (like oncoming traffic, zoomed out), `find-09463` (small birds flying down slowly), `find-08623` (pattern), `find-02615` (a Sierpinski triangle being decomposed), `campfires` (`find-02509`) (two "fires" that survive).
 * Dull: the shelf "Dense" of the mothers (repetitive, looks the same everywhere), one-way, resting. Several directions: few encounters in which something happens. Unknown: only scrolled through, nothing caught the eye.
 * **What Dani likes, in his words:** heterogeneous worlds in which much happens that is unexpected and hard to predict, where one can read something into it. Whatever swarms and interacts. Not too much chaos, not too much order.
 
@@ -305,9 +305,9 @@ Checked by Claude:
 
 | Question | Result |
 |---|---|
-| The mother in `find-09674` | confirmed at tick 1930 near (77, 83): 6 cells, period 16, 4 up, two children of 4 cells |
-| The fourth direction in `find-09002` | nothing recognized moves diagonally at ticks 300, 600 and 1000, only left, right and up. Probably an illusion |
-| Four directions | `find-02509` really has up, down, left and right, but nearly everything goes down, and Dani was disappointed. In `find-08710` all four are slightly different angles to the bottom left (ticks 300, 1000, 1500): the metric counts too generously |
+| The mother in `dandelion` (`find-09674`) | confirmed at tick 1930 near (77, 83): 6 cells, period 16, 4 up, two children of 4 cells |
+| The fourth direction in `mirage` (`find-09002`) | nothing recognized moves diagonally at ticks 300, 600 and 1000, only left, right and up. Probably an illusion |
+| Four directions | `campfires` (`find-02509`) really has up, down, left and right, but nearly everything goes down, and Dani was disappointed. In `find-08710` all four are slightly different angles to the bottom left (ticks 300, 1000, 1500): the metric counts too generously |
 | Same worlds from different rules | `find-01297` and `find-05026` have the same cells at tick 300. No such pair among 117 random finds |
 | Worlds that fill up after tick 1000 | 3 of 117 random finds were above 5 % at tick 3000, none above 10 %. `find-06166` reaches 18.6 % |
 
