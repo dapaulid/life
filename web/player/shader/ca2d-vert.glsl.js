@@ -28,6 +28,8 @@ varying vec2        v_cellCoord;
 //
 // view projection
 uniform mat3        u_matrix; 
+// how far the world is rolled, it wraps around; zero for the simulation
+uniform vec2        u_offset;
 
 //------------------------------------------------------------------------------
 // main
@@ -35,7 +37,7 @@ uniform mat3        u_matrix;
 //
 void main() {
 	gl_Position = vec4((u_matrix * vec3(a_position, 1)).xy, 0, 1);
-	v_cellCoord = a_cellCoord;
+	v_cellCoord = a_cellCoord + u_offset;
 }
 
 `; // end vertex shader

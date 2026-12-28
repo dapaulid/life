@@ -1,6 +1,7 @@
 /* jshint esversion: 6 */
 
-const GLX_STATE = Symbol("GLX_STATE");
+const GLX_STATE = Symbol("GLX_STATE"); // of the program in use
+const GLX_UNITS = Symbol("GLX_UNITS"); // texture units, shared by all programs
 
 // our shaders will be loaded into this object in index.html
 const shaders = {}; 
@@ -11,7 +12,13 @@ const glx = {
 
 	createContext: function(canvas, vertSrc, fragSrc, contextAttributes) {
 		const gl = canvas.getContext('webgl', contextAttributes);
-		
+		gl[GLX_UNITS] = 0;
+		this.createProgram(gl, vertSrc, fragSrc);
+		return gl;
+	},
+
+	// uses it from now on, and returns it for useProgram
+	createProgram: function(gl, vertSrc, fragSrc) {
 		const vertShader = gl.createShader(gl.VERTEX_SHADER);
 		gl.shaderSource(vertShader, vertSrc);
 		gl.compileShader(vertShader);
@@ -46,7 +53,15 @@ const glx = {
 
 		this.initState(gl, program);
 
-		return gl;
+		return gl[GLX_STATE];
+	},
+
+	useProgram: function(gl, state) {
+		gl.useProgram(state.program);
+		gl[GLX_STATE] = state;
+		for (const name in state.attributes) {
+			this.bindAttribute(gl, state.attributes[name]);
+		}
 	},
 
 	initState: function(gl, program) {
@@ -55,7 +70,6 @@ const glx = {
 			program: program,
 			uniforms: {},
 			attributes: {}, 
-			units: 0,
 			numElements: 0,
 		};
 
@@ -70,7 +84,7 @@ const glx = {
 				location: gl.getUniformLocation(program, info.name),
 			};
 			if (info.type == gl.SAMPLER_2D) {
-				uniform.unit = state.units++;
+				uniform.unit = gl[GLX_UNITS]++;
 			}
 			uniform.setter = createSetter(gl, uniform, isVector);
 		}
@@ -111,22 +125,21 @@ const glx = {
 			const info = a.info = attributes[name];
 
 			// Create an empty buffer object
-			const buffer = gl.createBuffer();
+			a.buffer = gl.createBuffer();
 			// Bind appropriate array buffer to it
-			gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+			gl.bindBuffer(gl.ARRAY_BUFFER, a.buffer);
 			// Pass the vertex data to the buffer
 			gl.bufferData(gl.ARRAY_BUFFER, info.vertices, gl[info.usage]);
-         	// Point an attribute to the currently bound VBO
-         	gl.vertexAttribPointer(a.location, info.size, gl.FLOAT, false, 0, 0);
-	        // Enable the attribute
-    	    gl.enableVertexAttribArray(a.location);
+			this.bindAttribute(gl, a);
+			state.numElements = info.vertices.length / info.count;
 		}
-		// update number of elements to draw
-		// TODO use some kind of flag instead of special name?
-		const pos = state.attributes.a_position;
-		if (pos) {
-			state.numElements = pos.info.vertices.length / pos.info.count;
-		}
+	},
+
+	bindAttribute: function(gl, a) {
+		gl.bindBuffer(gl.ARRAY_BUFFER, a.buffer);
+		// Point an attribute to the currently bound VBO
+		gl.vertexAttribPointer(a.location, a.info.size, gl.FLOAT, false, 0, 0);
+		gl.enableVertexAttribArray(a.location);
 	},
 
 	draw: function(gl) {

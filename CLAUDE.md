@@ -26,6 +26,7 @@ Agreed on 2026-12-27, also as an experiment with long sessions. The session **"p
 
 ```bash
 pls view                                      # list of all worlds
+pls view creatures                            # only the link into the player
 pls view creatures --film 850 --at 8 -36 --width 48 --height 48   # GIF for Dani, tick by tick in the colors of the player; --save NAME --about TEXT stores it as scene
 pls view walker-meets-blinker                 # a stored scene
 pls species creatures --tick 1500             # which species live there: count, period, movement, and where to find one
@@ -54,6 +55,8 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 |---|---|
 | `web/player/` | the player: plain JavaScript and WebGL, no build step, opens directly from disk. Public at https://dapaulid.github.io/life/web/player |
 | `web/player/main.js` | user interface, simulation loop, history, coloring of patterns, example rules |
+| `web/player/lib/viewport-ctrl.js` | dragging rolls the world, which has no edge; zoom. Only the view, never the cells |
+| `web/player/donut.js`, `shader/donut.glsl.js` | the world as a torus in 3D, an experiment (2026-12-28). All cells stay square, but they are small in the hole |
 | `web/player/rule.js` | rules in JavaScript: encode, decode, mutate, invert, random |
 | `web/player/cycle.js` | notices when a world repeats; the player then pauses once and shows period and start |
 | `web/player/shader/` | the simulation itself runs in the fragment shader (`ca2d-frag.glsl.js`) |

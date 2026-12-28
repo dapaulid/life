@@ -1,27 +1,30 @@
 /* jshint esversion: 6 */
 
-/**
- * This code is based on https://jsfiddle.net/greggman/mdpxw3n6/
- */
+const MIN_ZOOM = 0.02;
+const MAX_ZOOM = 100;
+const START_TILT = 0.6; // radians, so that the hole of the donut is visible
+const MAX_TILT = 1.3; // from straight above, the front would hardly be visible
 
+/**
+ * Which part of the world we look at, by mouse or touch.
+ *
+ * The world wraps around, so it has no edge and no fixed middle. Dragging does
+ * not move the picture but rolls the world: what leaves on one side comes back
+ * on the other. Positions go from -1 to 1, (0, 0) is the big bang.
+ */
 class ViewportControl {
 
 	constructor(canvas, onchange) {
 		this.canvas = canvas;
 		this.onchange = null; // set below
-		this.camera = null;
 
-		// the view projection matrix and its inverse
-		this.matrix = null;
-		this.invMatrix = null;
+		this.center = [0, 0]; // the position in the middle of the picture
+		this.zoomFactor = 1;
+		this.isDonut = false;
+		this.tilt = START_TILT; // only of the donut
 
 		// state variables used during user operations
-		this.startInvViewProjMat = null;
-		this.startCamera = null;
-		this.startPos = null;
-		this.startMousePos = null;
-		this.rotate = false;
-		this.mouseDown = false;
+		this.lastPos = null; // of the mouse or finger while dragging
 		this.touchDistance = null;
 
 		// state variables for observers
@@ -47,159 +50,116 @@ class ViewportControl {
 	}
 
 	reset() {
-		// reset camera
-		this.camera = {
-			x: 0,
-			y: 0,
-			rotation: 0,
-			zoom: 1,
-		};
-		// reset aspect ratio
+		this.center = [0, 0];
+		this.zoomFactor = 1;
+		this.tilt = START_TILT;
 		this.canvas.width = this.canvas.clientWidth;
-		this.canvas.height = this.canvas.clientHeight;		
-		// done		
-		this.changed();	
+		this.canvas.height = this.canvas.clientHeight;
+		this.changed();
 	}
 
 	// shows a rectangle as large as possible, the whole world goes from -1 to 1
 	showRectangle(centerX, centerY, width, height) {
 		const c = this.canvas;
 		const m = Math.min(c.clientWidth, c.clientHeight);
-		// the camera moves after the aspect ratio is applied, see updateViewProjection
-		const [scaleX, scaleY] = [m / c.clientWidth, m / c.clientHeight];
-		this.camera.x = centerX * scaleX;
-		this.camera.y = centerY * scaleY;
-		this.camera.zoom = Math.min(2 / (width * scaleX), 2 / (height * scaleY));
-		this.changed();
+		this.zoomFactor = Math.min(2 * c.clientWidth / (width * m), 2 * c.clientHeight / (height * m));
+		this.moveTo(centerX, centerY);
 	}
 
 	zoom(factor) {
-		this.camera.zoom *= factor;
+		this.zoomFactor = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, this.zoomFactor * factor));
 		this.changed();
 	}
 
-	resizeCanvas() {
+	toggleDonut() {
+		this.isDonut = !this.isDonut;
+		this.changed();
+	}
+
+	// how large the picture of the world is, 1 fills the canvas
+	get scale() {
 		const c = this.canvas;
-		if (c.width != c.clientWidth || c.height != c.clientHeight) {
-			// reset aspect ratio
-			c.width = c.clientWidth;
-			c.height = c.clientHeight;
-			this.updateViewProjection();
-			// don't call changed, as this function is inteded to be called
-			// before rendering anyway
+		const m = Math.min(c.clientWidth, c.clientHeight);
+		return [m / c.clientWidth * this.zoomFactor, m / c.clientHeight * this.zoomFactor];
+	}
+
+	get matrix() {
+		return m3.scaling(...this.scale);
+	}
+
+	// how far the world is rolled, as a share of its size
+	get offset() {
+		return this.center.map(x => x / 2);
+	}
+
+	// the position in the world at a point of the window, null outside of the picture
+	positionAt(clientX, clientY) {
+		const inPicture = this.fromPictureMiddle(clientX, clientY);
+		if (inPicture.some(x => Math.abs(x) > 1)) {
+			return null;
 		}
+		return inPicture.map((x, i) => wrapPosition(x + this.center[i]));
 	}
 
-	translate(pos) {
-		return m3.transformPoint(this.invMatrix,
-			this.getClipSpaceMousePosition(pos[0], pos[1]));
-	}
-
-	updateViewProjection() {
-		// same as ortho(0, width, height, 0, -1, 1)
-		const projectionMat = m3.identity();//m3.projection(gl.canvas.width, gl.canvas.height);
-		const zoomScale = 1 / this.camera.zoom;
-		let cameraMat = m3.identity();
-		cameraMat = m3.translate(cameraMat, this.camera.x, this.camera.y);
-		cameraMat = m3.rotate(cameraMat, this.camera.rotation);
-		cameraMat = m3.scale(cameraMat, zoomScale, zoomScale);
-		let viewMat = m3.inverse(cameraMat);
-		this.matrix = m3.multiply(projectionMat, viewMat);
-		this.invMatrix = m3.inverse(this.matrix);
-
-		// the additional scaling may not intuitive (because simplified),
-		// but basically keeps the aspect ratio when resizing the canvas
-		// NOTE: this seems not to belong into the inverted matrix...
-		const m = Math.min(this.canvas.width, this.canvas.height);
-		this.matrix = m3.scale(this.matrix, m / this.canvas.clientWidth, m / this.canvas.clientHeight);
-	}
-
-	getClipSpaceMousePosition(clientX, clientY) {
-		// get canvas relative css position
+	fromPictureMiddle(clientX, clientY) {
 		const rect = this.canvas.getBoundingClientRect();
-		const cssX = clientX - rect.left;
-		const cssY = clientY - rect.top;
-
-		// get normalized 0 to 1 position across and down canvas
-		const normalizedX = cssX / this.canvas.clientWidth;
-		const normalizedY = cssY / this.canvas.clientHeight;
-
-		// convert to clip space
-		const clipX = normalizedX * 2 - 1;
-		const clipY = normalizedY * -2 + 1;
-
-		return [clipX, clipY];
+		const [scaleX, scaleY] = this.scale;
+		return [
+			((clientX - rect.left) / this.canvas.clientWidth * 2 - 1) / scaleX,
+			((clientY - rect.top) / this.canvas.clientHeight * -2 + 1) / scaleY,
+		];
 	}
 
-	moveCamera(e) {
-		const pos = m3.transformPoint(
-			this.startInvViewProjMat,
-			this.getClipSpaceMousePosition(e.clientX, e.clientY));
-
-		this.camera.x = this.startCamera.x + this.startPos[0] - pos[0];
-		this.camera.y = this.startCamera.y + this.startPos[1] - pos[1];
-
+	moveTo(x, y) {
+		this.center = [wrapPosition(x), wrapPosition(y)];
 		this.changed();
+	}
+
+	startDragging(point) {
+		this.lastPos = this.fromPictureMiddle(point.clientX, point.clientY);
+	}
+
+	drag(point, isTilting) {
+		const pos = this.fromPictureMiddle(point.clientX, point.clientY);
+		let [dx, dy] = [pos[0] - this.lastPos[0], pos[1] - this.lastPos[1]];
+		this.lastPos = pos;
+		if (this.isDonut && isTilting) {
+			this.tilt = Math.max(-MAX_TILT, Math.min(MAX_TILT, this.tilt - dy));
+			this.changed();
+			return;
+		}
+		if (this.isDonut) {
+			// the front should follow the mouse
+			const [perX, perY] = donut.frontSpeed(this.tilt);
+			[dx, dy] = [dx / perX, dy / perY];
+		}
+		this.moveTo(this.center[0] - dx, this.center[1] - dy);
 	}
 
 	handleMouseMove(e) {
-		if (!this.mouseDown) {
-			// nothing to do
-			return;
-		}
-		if (this.rotate) {
-			this.rotateCamera(e);
-		} else {
-			this.moveCamera(e);
+		if (this.lastPos) {
+			this.drag(e, e.shiftKey);
 		}
 	}
 
-	handleMouseUp(e) {
-		if (!this.mouseDown) {
-			// nothing to do
-			return;
-		}
-		this.rotate = false;
-		this.mouseDown = false;
+	handleMouseUp() {
+		this.lastPos = null;
 	}
 
 	handleMouseDown(e) {
 		e.preventDefault();
 		this.inputHandled = false;
-		this.mouseDown = true;
-
-		this.rotate = e.shiftKey;
-		this.startInvViewProjMat = this.invMatrix;
-		this.startCamera = Object.assign({}, this.camera);
-		this.startPos = this.translate([e.clientX, e.clientY]);
-		this.startMousePos = [e.clientX, e.clientY];
+		this.startDragging(e);
 	}
 
 	handleZoomEvent(clientX, clientY, factor) {
-		const [clipX, clipY] = this.getClipSpaceMousePosition(clientX, clientY);
-
-		// position before zooming
-		const [preZoomX, preZoomY] = m3.transformPoint(
-			this.invMatrix,
-			[clipX, clipY]);
-
-		// multiply the wheel movement by the current zoom level
-		// so we zoom less when zoomed in and more when zoomed out
-		const newZoom = this.camera.zoom * factor;
-		this.camera.zoom = Math.max(0.02, Math.min(100, newZoom));
-
-		this.updateViewProjection();
-
-		// position after zooming
-		const [postZoomX, postZoomY] = m3.transformPoint(
-			this.invMatrix,
-			[clipX, clipY]);
-
-		// camera needs to be moved the difference of before and after
-		this.camera.x += preZoomX - postZoomX;
-		this.camera.y += preZoomY - postZoomY;
-
-		this.changed();
+		const before = this.fromPictureMiddle(clientX, clientY);
+		this.zoom(factor);
+		if (!this.isDonut) {
+			// what is under the mouse stays there
+			const after = this.fromPictureMiddle(clientX, clientY);
+			this.moveTo(this.center[0] + before[0] - after[0], this.center[1] + before[1] - after[1]);
+		}
 	}
 
 	handleMouseWheel(e) {
@@ -221,23 +181,16 @@ class ViewportControl {
 			this.touchDistance = this.getTouchDistance(e);
 		} else {
 			// handle single touch -> moving around
-			const touch = e.touches[0];
-			this.startInvViewProjMat = this.invMatrix;
-			this.startCamera = Object.assign({}, this.camera);
-			this.startPos = this.translate([touch.clientX, touch.clientY]);
-			this.startMousePos = [touch.clientX, touch.clientY];
+			this.startDragging(e.touches[0]);
 		}
 	}
 
 	handleTouchEnd(e) {
-		console.debug("handleTouchEnd", e);
 		if (e.touches.length == 1) {
 			// handle transition from multiple to single touch -> moving around
-			const touch = e.touches[0];
-			this.startInvViewProjMat = this.invMatrix;
-			this.startCamera = Object.assign({}, this.camera);
-			this.startPos = this.translate([touch.clientX, touch.clientY]);
-			this.startMousePos = [touch.clientX, touch.clientY];
+			this.startDragging(e.touches[0]);
+		} else if (e.touches.length == 0) {
+			this.lastPos = null;
 		}
 	}
 
@@ -255,8 +208,7 @@ class ViewportControl {
 			this.handleZoomEvent(clientX, clientY, Math.abs(this.touchDistance / oldTouchDistance)); 
 		} else {
 			// handle single touch -> moving around
-			const touch = e.touches[0];
-			this.moveCamera(touch);	
+			this.drag(e.touches[0], false);
 		}		
 	}
 
@@ -271,10 +223,14 @@ class ViewportControl {
 	}
 
 	changed() {
-		this.updateViewProjection();
 		this.inputHandled = true;
 		if (this.onchange) {
 			this.onchange();
 		}
 	}
+}
+
+// from -1 up to, but not including, 1
+function wrapPosition(x) {
+	return x - 2 * Math.floor((x + 1) / 2);
 }

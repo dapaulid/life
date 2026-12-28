@@ -2,7 +2,8 @@
 //
 // pls player             does it still simulate as recorded in tests/data/player.json,
 //                        does it explain rules that are wrong, open links to a moment,
-//                        notice when a world repeats, and behave in several tabs?
+//                        roll the world, show it as a donut, notice when a world repeats,
+//                        and behave in several tabs?
 // pls player --record    record again, only after changing the simulation on purpose
 //
 // In JavaScript and not in Python, because Node speaks to the browser (DevTools
@@ -54,6 +55,8 @@ async function main() {
         }
         await checkWrongRules(browser, problems, recorded[0].rule);
         await checkMoment(browser, problems, recorded[2]);
+        await checkRolling(browser, problems, recorded[2]);
+        await checkDonut(browser, problems, recorded[2]);
         await checkCycle(browser, problems);
         await checkTitle(browser, problems, recorded[3].rule);
         await checkTabs(browser, problems);
@@ -126,7 +129,7 @@ async function checkMoment(browser, problems, { size, start, rule, tick, sha256 
         const box = canvas.getBoundingClientRect();
         // like the vertex shader, backwards: from the canvas to the cell
         const cellAt = (x, y) => m3.transformPoint(m3.inverse(gui.viewPort.matrix),
-            [x * 2 - 1, y * 2 - 1]).map(position => (position + 1) / 2 * ${size} - ${size} / 2);
+            [x * 2 - 1, y * 2 - 1]).map((position, i) => (position / 2 + gui.viewPort.offset[i]) * ${size});
         const cells = Array.from(getCurrentState(), x => (x >>> 24) & 31).join("");
         return { paused, tick: world.tick, cells, lower: cellAt(0, 0), upper: cellAt(1, 1), url: location.href };
     })()`);
@@ -157,6 +160,88 @@ async function checkMoment(browser, problems, { size, start, rule, tick, sha256 
     const after = await browser.evaluate("reset(), { url: location.href, tick: world.tick }");
     report(problems, seen.url.includes("tick=900") && !/tick|width/.test(after.url) && after.tick === 0,
         "the link stays the same until the world is reset");
+}
+
+// With real mouse events. Also defines what the checks of the view need in the page.
+const VIEW_TOOLS = `
+    const box = canvas.getBoundingClientRect();
+    const [middleX, middleY] = [box.left + box.width / 2, box.top + box.height / 2];
+    const mouse = (type, x, y, options = {}) => canvas.dispatchEvent(new MouseEvent(type,
+        { clientX: middleX + x, clientY: middleY + y, bubbles: true, ...options }));
+    const drag = (x, y, options) => {
+        mouse("mousedown", 0, 0); mouse("mousemove", x, y, options); mouse("mouseup", x, y); mouse("click", x, y);
+    };
+    const side = Math.min(canvas.clientWidth, canvas.clientHeight);
+    const cells = () => Array.from(getCurrentState(), x => x >>> 24).join();
+    // the drawn pixels of the world, without what is around it
+    const picture = () => {
+        render();
+        const pixels = new Uint8Array(4 * side * side);
+        gl.readPixels((canvas.width - side) / 2, (canvas.height - side) / 2, side, side, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        return pixels;
+    };
+    const close = (a, b) => Math.abs(a - b) < 1e-6;
+`;
+
+async function checkRolling(browser, problems, { size, start, rule }) {
+    await browser.open(`${PLAYER}?size=${size}&initial=${start}&rule=${rule}&tick=300`);
+    const seen = await browser.evaluate(`(() => {
+        ${VIEW_TOOLS}
+        const before = cells(), straight = picture();
+        drag(90, 40); // whole pixels, the browser rounds the others
+        const [x, y] = gui.viewPort.center;
+        const isRolled = picture().some((value, i) => value !== straight[i]);
+        gui.viewPort.moveTo(0, 0);
+        for (const [x, y] of [[1, 0], [1, 0], [0, 1], [0, 1]]) drag(x * side / 2, y * side / 2);
+        const isBack = picture().every((value, i) => value === straight[i]);
+        const isUntouched = cells() === before;
+
+        gui.viewPort.moveTo(0.9, 0);
+        const edge = gui.viewPort.positionAt(middleX + side / 4, middleY);
+        const outside = gui.viewPort.positionAt(middleX + side, middleY);
+        const underMouse = () => gui.viewPort.positionAt(middleX + 50, middleY + 30);
+        const unzoomed = underMouse();
+        canvas.dispatchEvent(new WheelEvent("wheel", { clientX: middleX + 50, clientY: middleY + 30, deltaY: -200 }));
+        const keepsPlace = underMouse().every((x, i) => close(x, unzoomed[i])) && gui.viewPort.zoomFactor > 1;
+        return { drags: close(x, -180 / side) && close(y, 80 / side) && isRolled, isBack, isUntouched,
+            wraps: close(edge[0], -0.6) && outside === null, keepsPlace };
+    })()`);
+    report(problems, seen.drags, "dragging rolls the world");
+    report(problems, seen.isBack, "once around the world, everything looks as before");
+    report(problems, seen.isUntouched, "rolling does not touch the cells");
+    report(problems, seen.wraps, "the world goes on behind its edge");
+    report(problems, seen.keepsPlace, "zooming keeps the place under the mouse");
+}
+
+async function checkDonut(browser, problems, { size, start, rule }) {
+    await browser.open(`${PLAYER}?size=${size}&initial=${start}&rule=${rule}&tick=300`);
+    const seen = await browser.evaluate(`(() => {
+        ${VIEW_TOOLS}
+        const square = picture();
+        for (let i = 0; i < 100; i++) step(1);
+        const expected = cells();
+        btnResetWorld.click();
+        step(300);
+        btnDonut.click();
+        const front = picture();
+        const isDrawn = gl.getError() === 0 && front.some((value, i) => value !== square[i]);
+        const { tilt } = gui.viewPort;
+        drag(0, 20, { shiftKey: true });
+        const isTilted = gui.viewPort.tilt > tilt && gui.viewPort.center.every(x => x === 0);
+        drag(30, 0);
+        const isTurned = gui.viewPort.center[0] < 0;
+        for (let i = 0; i < 100; i++) { step(1); render(); }
+        const isSame = cells() === expected;
+        btnDonut.click();
+        gui.viewPort.reset();
+        btnResetWorld.click();
+        step(300);
+        return { isDrawn, isTilted, isTurned, isSame, isBack: picture().every((value, i) => value === square[i]) };
+    })()`);
+    report(problems, seen.isDrawn, "the donut is drawn");
+    report(problems, seen.isTilted && seen.isTurned, "it can be turned and, with Shift, tilted");
+    report(problems, seen.isSame, "the world on it is the same");
+    report(problems, seen.isBack, "and the square comes back unchanged");
 }
 
 async function checkCycle(browser, problems) {

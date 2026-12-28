@@ -4,6 +4,8 @@ var gl;
 var currentState;
 var lastState;
 var frameBuffer;
+let squareProgram; // also runs the simulation
+let donutProgram;
 
 function ci(state, label) {
     return state | (label << 5);
@@ -137,6 +139,7 @@ let gui;
         btnZoomIn       : zoomIn,
         btnZoomOut      : zoomOut,
         btnResetView    : resetView,
+        btnDonut        : () => gui.viewPort.toggleDonut(),
         btnMutate       : mutate,
         btnInvert       : invert,
         btnRandom       : random,
@@ -169,6 +172,12 @@ let gui;
         a_cellCoord : glx.rectangle( 0.0,  0.0, 1.0, 1.0), 
     });
     frameBuffer = gl.createFramebuffer();
+    squareProgram = glx.getState(gl);
+
+    gl.getExtension('OES_standard_derivatives'); // for the shader of the donut
+    donutProgram = glx.createProgram(gl, shaders["donut-vert"], shaders["donut-frag"]);
+    glx.setAttributes(gl, { a_corner: donut.mesh() });
+    glx.useProgram(gl, squareProgram);
 
     // create viewport for zooming and moving the canvas
     gui.viewPort = new ViewportControl(gui.canvas, changed);
@@ -288,15 +297,39 @@ function render(){
 
     gl.viewport(0, 0, gui.canvas.width, gui.canvas.height);
 
+    //draw to canvas
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (gui.viewPort.isDonut) {
+        renderDonut();
+        return;
+    }
     glx.setUniforms(gl, {
         u_tick    : false,
         u_matrix  : gui.viewPort.matrix,
+        u_offset  : gui.viewPort.offset,
         u_world   : currentState,
     });        
-
-    //draw to canvas
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     glx.draw(gl);
+}
+
+function renderDonut() {
+    const { offset, scale, tilt, zoomFactor } = gui.viewPort;
+    glx.useProgram(gl, donutProgram);
+    glx.setUniforms(gl, {
+        u_offset  : offset,
+        u_scale   : scale,
+        u_tilt    : tilt,
+        u_shift   : -donut.frontHeight(tilt) * Math.max(0, 1 - 1 / zoomFactor),
+        u_tube    : donut.TUBE,
+        u_distance: donut.DISTANCE,
+        u_size    : donut.SIZE,
+        u_world   : currentState,
+    });
+    gl.enable(gl.DEPTH_TEST);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    glx.draw(gl);
+    gl.disable(gl.DEPTH_TEST);
+    glx.useProgram(gl, squareProgram);
 }
 
 function prepareTicks() {
@@ -305,6 +338,7 @@ function prepareTicks() {
     glx.setUniforms(gl, {
         u_tick    : true,
         u_matrix  : m3.identity(),
+        u_offset  : [0, 0],
         u_world   : currentState,
     });
 
@@ -472,12 +506,9 @@ function handleClick(e) {
         return;
     }
 
-    const m = Math.min(gui.canvas.clientWidth, gui.canvas.clientHeight);
-
-    let pos = gui.viewPort.translate([e.clientX, e.clientY]);
-    pos[0] *= gui.canvas.clientWidth / m;
-    pos[1] *= gui.canvas.clientHeight / m;
-    if (pos[0] < -1.0 || pos[0] > 1.0 || pos[1] < -1.0 || pos[1] > 1.0) {
+    // which cell of the donut was hit is not calculated yet
+    const pos = gui.viewPort.isDonut ? null : gui.viewPort.positionAt(e.clientX, e.clientY);
+    if (!pos) {
         // outside
         return;
     }
