@@ -441,6 +441,20 @@ Dani did not see the "amoeba" because it had about four colors (4.1 on average, 
 * **Dani's first impression** (in `find-01265`): "Things" is too colorful and does not help the overview; better give the same color to things of the same kind. "Story" is interesting, the amoeba is easy to see. Open: does it also find other things, or did we fit it to the amoeba?
 * **Provisional:** all numbers and colors, and which one is the default. Later `pls view` gets the same colors. In crowded worlds nearly everything is one single thing, there they do not help.
 
+### Tried: counting stories does not find what Dani likes (2026-12-28)
+
+"Story" was developed on one single thing, the amoeba. Is it more than that? Tested on the 30 worlds of both blind tests, with everything defined before the first result (`scratchpad/story_count.mjs`, `story_test.py`), ticks 300 to 3000:
+
+| Number | Definition | Rank correlation with Dani's points | First test (20) | Second test (10) |
+|---|---|---|---|---|
+| events | how often a thing goes from calm (at most 10 % new shapes in 32 ticks) to new (at least 50 %) | +0.19, by chance in 31 % of the cases | +0.46 | -0.46 |
+| glow | mean share of the living cells that glow in "Story" | -0.06, by chance in 75 % | -0.22 | +0.42 |
+
+* **Not used for the search.** The two tests even contradict each other. `find-07501` (threads in the wind, 2 points) and `find-06814` (the vanishing line, 2 points) have not a single event, `find-05493` has 242 and got 1 point.
+* No further numbers were tried on these 30 worlds: with enough attempts one of them would fit by chance. So the planned third blind test is not needed for this one.
+* 30 worlds with points mostly from 0 to 2 only show strong relations; a weak one cannot be excluded.
+* The color "Story" stays in the player: showing where something changes is useful even if it says nothing about whether we like it.
+
 ### Measured: the size of the world (2026-12-28)
 
 Dani saw that `roadworks` builds lane after lane at size 256, but stops at three at size 512. Until the big bang meets itself on the other side, at the earliest at tick size / 2, a world is the same in every size. After that, the size decides how things meet. From which tick on our favorites repeat (followed to tick 5000, size 512 only to 3000):
