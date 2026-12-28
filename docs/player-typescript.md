@@ -13,9 +13,9 @@ Agreed in principle by Dani on 2026-12-28, **not started**. Written so that anot
 
 | What | Why |
 |---|---|
-| opens directly from disk, by double click (`file://`) | Dani's daily use; ES modules do not load from there, so we need a bundle |
+| opens directly from disk, by double click (`file://`), after `pls build` | Dani's daily use |
 | the address `web/player/index.html` with all its parameters, behind `?` and `#` | links in `docs/`, `finds/`, and public ones |
-| public at https://dapaulid.github.io/life/web/player | GitHub Pages shows the files of the repo as they are (to be confirmed by Dani in the settings) |
+| public at https://dapaulid.github.io/life/web/player | today GitHub Pages seems to show the files of the repo as they are (Dani can see it in the settings) |
 | the simulation, cell by cell, and the colors | `tests/data/player.json`; never use `--record` for this task |
 | look and operation | Dani decides about everything visible |
 | saved settings (`localStorage`) | otherwise Dani loses speed, fade and colors |
@@ -24,9 +24,11 @@ Agreed in principle by Dani on 2026-12-28, **not started**. Written so that anot
 
 | Question | Proposal | Rejected |
 |---|---|---|
+| is a build needed? | yes. Tried in Chrome 159 on 2026-12-28: it does not run a script with types, and loads no ES modules from `file://`, while a plain script works. Node runs TypeScript directly, browsers do not | loading the `.ts` files directly |
 | bundle | `esbuild`, as in `economy1267` (`scripts/build.mjs` there) | no bundle, only types in comments (JSDoc): no build step, but everything stays global |
-| where does it go | `web/player/player.js`, **in Git**, not minified; `index.html` stays handwritten and loads only this file | building on GitHub: then links from a fresh clone and on GitHub Pages need more machinery |
-| forgotten to build? | `pls check` builds and fails if the result differs from the file in Git | trusting memory |
+| where does it go | `web/player/player.js`, in `.gitignore`; `index.html` stays handwritten, in its place, and loads only this file. So all links stay valid | in Git (Dani, 2026-12-28): a built file does not belong there, and `economy1267` does without. `build/`: would change all links |
+| forgotten to build? | `pls view`, `pls search` and `pls player` depend on `pls build`, which does nothing if nothing has changed. Without `player.js`, `index.html` says that `pls build` is missing | trusting memory |
+| public page | a workflow builds and publishes `web/` under the same address, like `pages.yml` in `economy1267`, but on every push to `master` as today | |
 | shared with Python | `examples.json`, and the label colors and `REACH` as JSON, imported by both | Python reads JavaScript with regular expressions, as today |
 | how `pls player` looks inside | one object `window.player` with what the checks need | the globals of today, they disappear in a bundle |
 
@@ -54,6 +56,7 @@ One commit each, after `pls check` and `pls player`.
 1. **Safety net first.** Add checks for what `pls player` does not cover yet: previous and next mark, slider, fade, mutate, invert, random, clicking a pattern red, saved settings. Let the checks go through `window.player`. All of this still with the old JavaScript.
 2. **Tools.** `package.json`, `tsconfig.json`, `pls build`, type check as part of `pls check`, Node in `.github/workflows/check.yml`.
 3. **Move, change nothing.** Files become modules in TypeScript, still with a large `main.ts`. Compare with the version before: same pictures (pixels) of the recorded worlds, as square and as donut, in all three colors, on the same computer.
+   **Before Dani pushes this step:** the workflow for the public page must be in it, and Dani switches Settings, Pages, Source to "GitHub Actions". Otherwise the public player has no `player.js`.
 4. **Take `main.ts` apart**, one topic after the other.
 5. **Docs:** layout and commands in `CLAUDE.md`.
 
