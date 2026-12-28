@@ -9,11 +9,11 @@ Dani's view from above, 2026-12-27. The goal is a search that can run as long as
 | Lever | Dani's idea | What we think and know |
 |---|---|---|
 | **1. Metrics** | tell interesting worlds from dull ones, as a score or as categories ("static", "chaos", "lifelike"), also for statistics. Not too close to `creatures`, or we overfit | the hardest one. Categories rather than one score, and Dani's judgments as the yardstick. Best so far: the length of the story, together with room |
-| **2. Search space** | 2^512 rules are too many; use symmetries, leave out mirror worlds, shorter rule strings | leaving out mirrored, turned and inverted twins saves a factor of 16 at most. Rules that are symmetric themselves have far fewer free bits (288, 140 or 102), but with turns nothing moved. Left and right alike looks promising, not proven |
+| **2. Search space** | 2^512 rules are too many; use symmetries, leave out mirror worlds, shorter rule strings | leaving out mirrored, turned and inverted twins saves a factor of 16 at most. Rules that are symmetric themselves have far fewer free bits (288, 140 or 102), but with turns nothing moved. Left and right alike gives about 3 times as many mothers (first night) |
 | **3. Algorithm** | evolution, because rule strings suggest it and it is cool; perhaps there is something better | evolution fits, small steps work. But keep the best of each category instead of the best of all (MAP-Elites), otherwise we get copies of `creatures`. Now: random search with an album |
 | **4. Speed** | run in parallel; HashLife to fast forward | in parallel since `pls search`. HashLife is fast mostly for regular worlds and skips the ticks in which we want to see species. Cheaper: throw out junk early. The GPU is an option, not tried |
 
-Open question of Dani: are there worlds in which things move in all four directions, diagonally, or even "360 degrees"? So far at most two directions in one world.
+Open question of Dani: are there worlds in which things move in all four directions, diagonally, or even "360 degrees"? Since the first night: yes, all four in `find-02509`, but that alone does not make a world interesting.
 
 Always turn the weakest lever next. The measurements behind this are below, what is open is in "What is still open".
 
@@ -273,16 +273,55 @@ Of the first 69 finds, 43 were "wild". Measured why, and what could sort them:
 
 So `bands` is a category of its own, and `unknown` is the rest. **Dani: bands are rather dull**, but some have something fractal with a lot of noise: `find-00012`, `16`, `17`, `37`, `49`. So they are recognized before the species, get no picture, but stay in `finds/all.jsonl`: once we can measure fractals, we look there again.
 
-### What is still open (2026-12-27)
+### The first night (2026-12-28)
+
+10.5 hours, 1,869,873 rules, 114,296 with room, 10,291 finds: 4035 bands, 3177 unknown, 1405 with mothers, 1261 one-way, 197 with several speeds, 186 with several directions, 30 resting.
+
+**Symmetry pays.** Each rule was mirrored (left and right alike, up to 8 breaks) or fully random with equal chance:
+
+| Finds | Random | Mirrored | Factor |
+|---|---|---|---|
+| Mothers | 361 | 1044 | 2.9 |
+| Several directions | 41 | 145 | 3.5 |
+| Several speeds | 28 | 169 | 6.0 |
+
+The number of breaks, 0 to 8, makes no clear difference.
+
+**Dani's judgment, second round,** after about an hour with the album. Favorites in this order:
+
+| Find | Dani |
+|---|---|
+| `find-09674` | "Wow!", the best so far. Like `creatures`, but more natural: movement to the left, right and up, small things lying around (obstacles, or food?), mothers going up that blow children to the left and right |
+| `find-06835` | diamonds that can grow, sometimes something seems to dock |
+| `find-04804` | a lot happens, then structure takes over and wipes out all life |
+| `find-03716` | a horizontal motorway that is extended until it is as large as the world |
+| `find-09002` | seemed to have a fourth direction, from bottom left to top right, not confirmed by looking again |
+
+* Also noted: `find-03547` (temporary worms, as if something could be built), `find-06497` (like oncoming traffic, zoomed out), `find-09463` (small birds flying down slowly), `find-08623` (pattern), `find-02615` (a Sierpinski triangle being decomposed), `find-02509` (two "fires" that survive).
+* Dull: the shelf "Dense" of the mothers (repetitive, looks the same everywhere), one-way, resting. Several directions: few encounters in which something happens. Unknown: only scrolled through, nothing caught the eye.
+* **What Dani likes, in his words:** heterogeneous worlds in which much happens that is unexpected and hard to predict, where one can read something into it. Whatever swarms and interacts. Not too much chaos, not too much order.
+
+Checked by Claude:
+
+| Question | Result |
+|---|---|
+| The mother in `find-09674` | confirmed at tick 1930 near (77, 83): 6 cells, period 16, 4 up, two children of 4 cells |
+| The fourth direction in `find-09002` | nothing recognized moves diagonally at ticks 300, 600 and 1000, only left, right and up. Probably an illusion |
+| Four directions | `find-02509` really has up, down, left and right, but nearly everything goes down, and Dani was disappointed. In `find-08710` all four are slightly different angles to the bottom left (ticks 300, 1000, 1500): the metric counts too generously |
+| Same worlds from different rules | `find-01297` and `find-05026` have the same cells at tick 300. No such pair among 117 random finds |
+| Worlds that fill up after tick 1000 | 3 of 117 random finds were above 5 % at tick 3000, none above 10 %. `find-06166` reaches 18.6 % |
+
+**So the number of directions is not a good first criterion:** one single creature is enough to count, and nothing tells whether anything meets.
+
+### What is still open (2026-12-28)
 
 | What | State |
 |---|---|
-| First night with `pls search` | not done. Before it, look at the first finds: what is junk? |
 | Dani's judgments as data | for later (Dani, 2026-12-27): a command like `pls rate 8 wow "tadpoles"` stores them, then we measure which numbers match his taste. So far they are only in this document |
-| The order on a shelf | a guess. Several speeds and directions count most, which fits what Dani likes so far |
+| The order on a shelf | to be changed: directions first did not fit Dani's taste, see the first night. Candidate: how much happens (encounters, change over time) |
 | A category "fractal" | Dani's idea. No measurement works yet, see above. Next idea: count empty triangles of different sizes, also with noise as in some bands |
 | Good worlds with a short story | `blockades`, `diagonal`, `settlers` are lost |
-| Symmetry | 3 of 106 mirrored worlds had mothers and 0 of 48 without symmetry: may be chance. `origin` in `finds/all.jsonl` will tell after a night. More than two directions perhaps need turns, but there nothing moved |
+| Symmetry | left and right alike pays, see the first night. Open: only mirrored rules from now on? |
 | Creatures from the true big bang, 360 degrees, encounters as a metric | ideas, see below |
 | Speed | about 50 rules per second with 14 processes. Not optimized; most time goes into rules that fail in the small world (not measured) |
 | Evolution | the plan below is from before `pls search`. New: finds as parents, `judge` as the test, the shelves of the album as the "best of each kind" (MAP-Elites) |
