@@ -341,6 +341,7 @@ An experiment for "how much happens?". For each living cell we look at its surro
 | A category "fractal" | Dani's idea. No measurement works yet, see above. Next idea: count empty triangles of different sizes, also with noise as in some bands |
 | Good worlds with a short story | `blockades`, `diagonal`, `settlers` are lost |
 | Symmetry | left and right alike pays, see the first night. Open: only mirrored rules from now on? |
+| Cycles that move | our cycle detection only notices a world that repeats at the same place. `nomads` counts as "over 5000", but repeats from tick 1475 on every 252 ticks, only 4 cells further up (252 down in a world of 256). At the same place it repeats after 64 rounds, 16,128 ticks. Open: how many of the 1920 finds with a story over 5000 are like this? |
 | Creatures from the true big bang, 360 degrees, encounters as a metric | ideas, see below |
 | Speed | about 50 rules per second with 14 processes. Not optimized; most time goes into rules that fail in the small world (not measured) |
 | Evolution | the plan below is from before `pls search`. New: finds as parents, `judge` as the test, the shelves of the album as the "best of each kind" (MAP-Elites) |

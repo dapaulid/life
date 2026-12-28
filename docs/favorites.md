@@ -102,7 +102,7 @@ A large woven triangle with a vertical chain running through it.
 
 `find-01412`
 
-A lonely swarm in empty space that keeps changing its shape.
+A lonely fleet in empty space. It keeps changing its shape until tick 1475, then four groups travel down together forever, one cell per tick, and repeat their dance every 252 ticks.
 
 [![nomads](images/favorites/nomads.png)](../web/player/index.html#size=256&initial=invbang&rule=w3zM7006P00kh407SB82i0y42C6zwwew88E520C8y4w65Sgk4yj18kG4mAqkAr0XwG4C0810480w000200O002&name=nomads&tab=favorites)
 
