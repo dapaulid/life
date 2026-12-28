@@ -313,6 +313,25 @@ Checked by Claude:
 
 **So the number of directions is not a good first criterion:** one single creature is enough to count, and nothing tells whether anything meets.
 
+### Measured: surprise (2026-12-28)
+
+An experiment for "how much happens?". For each living cell we look at its surroundings (7 x 7 cells). If this pattern was nowhere in the world during the last 200 ticks, it is a surprise. What rests, blinks or glides repeats itself all the time; something new appears when things collide, are born or fall apart. **Places** is the number of blocks (16 x 16 cells, 256 in a world) with a surprise, averaged over ticks 300 to 1500.
+
+| Worlds | Places | Between 1.5 and 20 |
+|---|---|---|
+| Dani's favorites | 1.7 to 11.6 | 5 of 5 |
+| Liked before: `oncoming-traffic`, `creatures`, `pachinko`, `clockwork` | 18.2, 6.2, 2.5, 0.0 | 3 of 4 |
+| Noted by Dani | 1.0 to 6.1 | 4 of 5 |
+| Claude's: `footbridge`, `loom`, `nomads` | 1.9, 1.1, 0.9 | 1 of 3 |
+| Dull: mothers, shelf "Dense" | 5.9, then 57 to 99 | 1 of 5 |
+| Dull: one-way | 0.0 to 21.9, mostly below 1.4 | 3 of 14 |
+| Dull: resting | 0.0 to 4.0, mostly below 0.5 | 1 of 14 |
+
+* This is "not too much chaos, not too much order" as a number: too many surprises are noise, none is a machine. Good is the middle, not the maximum.
+* **Not proven:** the limits 1.5 and 20 were chosen after seeing these 50 worlds. They have to pass on worlds that nobody has judged yet.
+* It misses `clockwork`, one of Dani's favorites: a perfect machine without any surprise. So it must not be the only criterion.
+* It is slow: 57 s for 50 worlds on all cores. Dense worlds cost most and could be given up early.
+
 ### What is still open (2026-12-28)
 
 | What | State |
