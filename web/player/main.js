@@ -165,7 +165,7 @@ let gui;
     // init WebGL
     gl = glx.createContext(gui.canvas, 
         shaders["ca2d-vert"], shaders["ca2d-frag"],
-        { antialias: false });
+        { antialias: true });
     gl.disable(gl.DEPTH_TEST);
     glx.setAttributes(gl, {
         a_position  : glx.rectangle(-1.0, -1.0, 2.0, 2.0),
