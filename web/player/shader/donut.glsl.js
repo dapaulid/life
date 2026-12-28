@@ -9,7 +9,6 @@ varying vec3        v_normal;
 uniform vec2        u_offset;   // how far the world is rolled
 uniform vec2        u_scale;
 uniform float       u_tilt;
-uniform float       u_shift;    // moves the picture up, in units of the donut
 uniform float       u_tube;     // radius
 uniform float       u_distance;
 uniform float       u_size;
@@ -23,8 +22,9 @@ vec3 tilted(vec3 p) {
 }
 
 void main() {
-	// the middle of the picture is in front, on the outside of the ring
-	vec2 angle = (a_corner - 0.5) * 2.0 * PI;
+	// the middle of the square is on the far side of the hole, the first thing we see
+	// through it; the corners are in front, on the outside of the ring
+	vec2 angle = a_corner * 2.0 * PI;
 	float ring = angle.x;
 	float tube = 2.0 * atan(STRETCH * sin(angle.y / 2.0), cos(angle.y / 2.0));
 
@@ -33,7 +33,7 @@ void main() {
 	vec3 p = tilted(middle + u_tube * normal);
 
 	float w = u_distance - p.z;
-	vec2 picture = p.xy * u_size * u_distance + vec2(0.0, u_shift * w);
+	vec2 picture = p.xy * u_size * u_distance;
 	gl_Position = vec4(picture * u_scale, -p.z / 2.0 * w, w);
 	v_normal = tilted(normal);
 	v_cellCoord = a_corner + u_offset;

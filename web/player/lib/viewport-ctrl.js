@@ -2,7 +2,7 @@
 
 const MIN_ZOOM = 0.02;
 const MAX_ZOOM = 100;
-const START_TILT = 0.6; // radians, so that the hole of the donut is visible
+const START_TILT = 0.9; // radians: the hole looks like a narrow eye, the big bang is right behind it
 const MAX_TILT = Math.PI / 2; // from straight above to straight below
 const RIGHT_BUTTON = 2;
 

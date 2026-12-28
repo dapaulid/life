@@ -313,13 +313,12 @@ function render(){
 }
 
 function renderDonut() {
-    const { offset, scale, tilt, zoomFactor } = gui.viewPort;
+    const { offset, scale, tilt } = gui.viewPort;
     glx.useProgram(gl, donutProgram);
     glx.setUniforms(gl, {
         u_offset  : offset,
         u_scale   : scale,
         u_tilt    : tilt,
-        u_shift   : -donut.frontHeight(tilt) * Math.max(0, 1 - 1 / zoomFactor),
         u_tube    : donut.TUBE,
         u_distance: donut.DISTANCE,
         u_size    : donut.SIZE,

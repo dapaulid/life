@@ -36,9 +36,4 @@ const donut = {
         // from straight above the front hardly moves up, but nobody wants to roll that fast
         return [Math.PI * nearness, Math.PI * nearness * Math.max(0.3, Math.cos(tilt))];
     },
-
-    // where the front is in the picture: zooming in should lead there
-    frontHeight(tilt) {
-        return -Math.sin(tilt) * donut.SIZE * donut.DISTANCE / (donut.DISTANCE - Math.cos(tilt));
-    },
 };
