@@ -18,7 +18,7 @@ def test_searches_and_stops_by_itself(tmp_path: Path, capsys: pytest.CaptureFixt
     [page] = tmp_path.glob("*/index.md")
     assert f"Album   {page.as_uri()}" in out
     assert " rules (" in out
-    assert "0 rules tried" not in page.read_text(encoding="utf-8")
+    assert "\n0 rules tried" not in page.read_text(encoding="utf-8")
 
 
 def test_a_find_comes_with_a_picture(monkeypatch: pytest.MonkeyPatch) -> None:

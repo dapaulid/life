@@ -23,6 +23,13 @@ def test_without_arguments_lists_the_worlds(capsys: pytest.CaptureFixture[str]) 
     assert ["worlds/invbang/creatures", "invbang", "256"] in rows
 
 
+def test_only_a_name_gives_the_link_into_the_player(capsys: pytest.CaptureFixture[str]) -> None:
+    assert view.main(["creatures"]) == 0
+    output = capsys.readouterr().out
+    assert "Player  file:" in output
+    assert "Image" not in output
+
+
 def test_magnifier_at_a_spot(capsys: pytest.CaptureFixture[str]) -> None:
     arguments = "sand --tick 0 --ticks 1 --at -1 0 --width 4 --height 4 --size 32"
     assert view.main(arguments.split()) == 0
@@ -126,7 +133,7 @@ def test_scene_gives_its_area_to_other_views(
 @pytest.mark.parametrize(
     ("arguments", "message"),
     [
-        ("creatures", "--film, --trail or --tick"),
+        ("creatures --ticks 5", "--film, --trail or --tick"),
         ("creaturs --tick 1", "did you mean 'creatures'"),
         ("creatures --tick -1", "at least 0"),
         ("creatures --tick 1 --size 16 --width 20 --height 5", "larger than the world"),

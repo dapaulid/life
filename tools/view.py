@@ -1,6 +1,7 @@
 """Look at a world: the same view for Dani and Claude.
 
 pls view                                  the list of all worlds and scenes
+pls view creatures                        only the link into the player
 pls view creatures --film 850             film: tick by tick, in the colors of the player
 pls view creatures --trail 900            image: who moved where from tick 900 on
 pls view creatures --tick 900             text: the busiest area, cell by cell
@@ -132,7 +133,7 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
         if is_unchanged and scenes.checksum(frames, area) != scene.checksum:
             print(OUTDATED_SCENE, file=sys.stderr)
             is_outdated = True
-    else:
+    elif area or options.ticks or options.sheet or options.colors is Colors.SPECIES:
         parser.error("what do you want to see? --film, --trail or --tick, each with a TICK")
 
     print()
