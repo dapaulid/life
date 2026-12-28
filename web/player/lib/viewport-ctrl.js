@@ -83,6 +83,7 @@ class ViewportControl {
 
 	toggleDonut() {
 		this.isDonut = !this.isDonut;
+		this.canvas.classList.toggle('space', this.isDonut);
 		this.changed();
 	}
 

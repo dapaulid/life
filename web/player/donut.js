@@ -10,7 +10,6 @@ const donut = {
     TUBE: 1 / (1 + Math.SQRT2), // radius, so that the whole donut has radius 1
     DISTANCE: 4, // from the eye to the middle of the donut
     SIZE: 0.92, // leaves a margin around it
-    BACKGROUND: [0.42, 0.42, 0.42], // bright enough for a black donut
     STEPS: 128, // squares along each side of the mesh
 
     // corners of a mesh over the world, from 0 to 1; the shader bends it
