@@ -78,8 +78,8 @@ class Verdict:
     life: Life | None = None  # only of finds
 
 
-def judge(rule: Rule) -> Verdict:
-    """What becomes of the inv bang with this rule?"""
+def judge(rule: Rule, *, with_life: bool = True) -> Verdict:
+    """What becomes of the inv bang with this rule? Describing the life takes longest."""
     if not _has_room_when_small(rule):
         return Verdict(Outcome.DULL)
     world = World(rule, DEFAULT_SIZE, Start.INV_BANG)
@@ -92,7 +92,8 @@ def judge(rule: Rule) -> Verdict:
     cycle = finder.run(MAX_STORY)
     if cycle and cycle.start < MIN_STORY:
         return Verdict(Outcome.SHORT)
-    return Verdict(Outcome.FIND, cycle.start if cycle else None, alive, describe_life(rule))
+    life = describe_life(rule) if with_life else None
+    return Verdict(Outcome.FIND, cycle.start if cycle else None, alive, life)
 
 
 def describe_life(rule: Rule, max_seconds: float = MAX_SPECIES_SECONDS) -> Life:

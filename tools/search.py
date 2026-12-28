@@ -15,8 +15,6 @@ from __future__ import annotations
 import argparse
 import io
 import multiprocessing
-import os
-import signal
 import sys
 import time
 from collections import Counter
@@ -33,10 +31,9 @@ from bigbang.library import FINDS
 from bigbang.random_rules import random_rule
 from bigbang.rule import Rule
 from bigbang.views import strip
+from bigbang.workers import DEFAULT_PROCESSES, start_process, stay_awake
 from bigbang.world import Start
 
-# Two cores stay free, so that the computer can still be used.
-DEFAULT_PROCESSES = max(1, (os.cpu_count() or 1) - 2)
 BATCH_SECONDS = 2.0  # so often a process reports what it has done
 SAVE_SECONDS = 10.0
 SEARCH_NAME = "%Y-%m-%d-%H%M%S"  # start time, sorts by itself
@@ -77,9 +74,9 @@ def main(arguments: Sequence[str] | None = None, folder: Path = FINDS.parent) ->
     album.save({})
     seconds = float("inf") if options.minutes is None else options.minutes * 60
     console = Console()
-    _stay_awake()
+    stay_awake()
     # Not a "with": we want to stop at once, not wait for the last batches.
-    pool = multiprocessing.Pool(options.processes, initializer=_start_process)
+    pool = multiprocessing.Pool(options.processes, initializer=start_process)
     try:
         _search(pool, album, console, options.processes, seconds, options.seed)
     except KeyboardInterrupt:
@@ -213,28 +210,6 @@ def _search(
             next_save = time.monotonic() + SAVE_SECONDS
         console.show_status()
         time.sleep(_POLL_SECONDS)
-
-
-def _start_process() -> None:
-    signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl+C is for the main process
-    if sys.platform == "win32":
-        import ctypes
-
-        below_normal = 0x4000
-        kernel = ctypes.windll.kernel32
-        kernel.SetPriorityClass(ctypes.c_void_p(kernel.GetCurrentProcess()), below_normal)
-    else:
-        os.nice(10)
-
-
-def _stay_awake() -> None:
-    """Windows would go to sleep in the middle of the night. The screen may turn off.
-    Ends by itself with this process."""
-    if sys.platform == "win32":
-        import ctypes
-
-        continuous, system_required = 0x80000000, 0x1
-        ctypes.windll.kernel32.SetThreadExecutionState(continuous | system_required)
 
 
 if __name__ == "__main__":

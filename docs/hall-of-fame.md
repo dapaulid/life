@@ -135,3 +135,15 @@ A dance for couples: left and right mirror each other to the last cell. The crow
 | Category | Story | Alive | Directions | Velocities | Mothers |
 | --- | --- | --- | --- | --- | --- |
 | mothers | 2307 | 1.09% | 1 | 5 | 2 |
+
+### pyramids
+
+Bred on 2026-12-28, child of `clockwork` and `find-07363`
+
+Triangles made of triangles, like Sierpinski's, but built from small falling things. The first child of two worlds that we kept, and neither of its parents looks like this.
+
+[![pyramids](images/favorites/pyramids.png)](../web/player/index.html#size=256&initial=invbang&rule=8g800agj0g2w1k0tw61c40E010q1NEe8xwl6cqg7021ki1cqo8C5kl47k4omIC009hE46p8f5Iqc8u8w01yxC2&name=pyramids&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| one-way | over 5000 | 3.05% | 1 | 1 | 0 |

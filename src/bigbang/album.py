@@ -34,9 +34,9 @@ from .world import DEFAULT_SIZE, Start
 
 SHELF_SIZE = 5  # finds with a picture per shelf
 UNKNOWN_SHELF_SIZE = 15  # new things may hide there, and no number tells which
-_PAGE_NAME = "index.md"
-_PROGRESS = "progress.json"
-_TAB = "album"  # all links open the player in the same tab
+PAGE_NAME = "index.md"
+PROGRESS = "progress.json"
+TAB = "album"  # all links open the player in the same tab
 _SHELF_LIMITS = (0.01, 0.025)  # share of living cells; more is on the third shelf
 _SHELVES = {  # name and share of living cells
     "Almost empty": "up to 1 %",
@@ -95,7 +95,7 @@ class Album:
         self._shelves: defaultdict[tuple[Category, int], list[Find]] = defaultdict(list)
         self._rules: set[str] = set()
         self._list = root / FINDS.name
-        self._progress = self.folder / _PROGRESS
+        self._progress = self.folder / PROGRESS
         self.outcomes: Counter[str] = Counter()
         if self._progress.exists():
             self.outcomes.update(json.loads(self._progress.read_text(encoding="utf-8")))
@@ -112,7 +112,7 @@ class Album:
 
     @property
     def page(self) -> Path:
-        return self.folder / _PAGE_NAME
+        return self.folder / PAGE_NAME
 
     @property
     def shown(self) -> dict[Category, list[Find]]:
@@ -150,7 +150,7 @@ class Album:
         )
         self.folder.mkdir(parents=True, exist_ok=True)
         with self._list.open("a", encoding="utf-8", newline="\n") as file:
-            file.write(_to_json(find) + "\n")
+            file.write(to_json(find) + "\n")
         dropped = self._place(find)
         if dropped is find:
             return None
@@ -167,7 +167,7 @@ class Album:
         self.folder.mkdir(parents=True, exist_ok=True)
         self._progress.write_text(json.dumps(self.outcomes, indent=2) + "\n", encoding="utf-8")
         self.page.write_text(self._render(), encoding="utf-8", newline="\n")
-        _write_overview(self.root)
+        write_overview(self.root)
 
     def _place(self, find: Find) -> Find | None:
         """Puts it on its shelf. Returns the one that has no room any more."""
@@ -204,10 +204,10 @@ class Album:
             bands=f"{self.bands:,}",
             shelf_size=SHELF_SIZE,
             unknown_size=UNKNOWN_SHELF_SIZE,
-            shelves=_table(("Shelf", "Living cells"), _SHELVES.items()),
+            shelves=table(("Shelf", "Living cells"), _SHELVES.items()),
             ticks=", ".join(map(str, STRIP_TICKS)),
             trail=TRAIL_TICKS,
-            columns=_table(("Column", "Meaning"), _COLUMNS.items()),
+            columns=table(("Column", "Meaning"), _COLUMNS.items()),
             links="\n\n".join(filter(None, [" · ".join(links.values()), unknown])),
             sections="\n".join(sections),
         )
@@ -250,7 +250,7 @@ def _picture(find: Find) -> str:
     return f"{find.life.category}/{find.name}.png"
 
 
-def _to_json(find: Find) -> str:
+def to_json(find: Find) -> str:
     life = find.life
     return json.dumps(
         {
@@ -310,8 +310,8 @@ def _entry(folder: Path, find: Find, rank: str, records: Records) -> str:
         name=find.name,
         rank=rank,
         picture=_picture(find),
-        link=player.markdown_link(world, folder, _TAB),
-        table=_table(facts, [facts.values()]),
+        link=player.markdown_link(world, folder, TAB),
+        table=table(facts, [facts.values()]),
     )
 
 
@@ -340,23 +340,23 @@ def _records(shown: Mapping[Category, Iterable[Find]]) -> Records:
     }
 
 
-def _write_overview(root: Path) -> None:
+def write_overview(root: Path) -> None:
     rows = []
-    for progress in sorted(root.glob(f"*/{_PROGRESS}"), reverse=True):
+    for progress in sorted(root.glob(f"*/{PROGRESS}"), reverse=True):
         outcomes = Counter(json.loads(progress.read_text(encoding="utf-8")))
         search = progress.parent.name
         rows.append(
             (
-                f"[{search}]({search}/{_PAGE_NAME})",
+                f"[{search}]({search}/{PAGE_NAME})",
                 f"{outcomes.total():,}",
                 f"{outcomes[Outcome.FIND]:,}",
             )
         )
-    page = "# Searches\n\n" + _table(("Started", "Rules tried", "Finds"), rows) + "\n"
-    (root / _PAGE_NAME).write_text(page, encoding="utf-8", newline="\n")
+    page = "# Searches\n\n" + table(("Started", "Rules tried", "Finds"), rows) + "\n"
+    (root / PAGE_NAME).write_text(page, encoding="utf-8", newline="\n")
 
 
-def _table(header: Iterable[str], rows: Iterable[Iterable[object]]) -> str:
+def table(header: Iterable[str], rows: Iterable[Iterable[object]]) -> str:
     titles = list(header)
     lines = [titles, ["---"] * len(titles), *rows]
     return "\n".join(f"| {' | '.join(map(str, line))} |" for line in lines)

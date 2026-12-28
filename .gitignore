@@ -5,3 +5,4 @@ build/
 scratchpad/
 finds/
 .venv/
+.claude/worktrees/

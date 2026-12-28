@@ -9,6 +9,7 @@ import numpy as np
 import numpy.typing as npt
 
 from .rule import NEIGHBORS, Rule
+from .ticker import GROUP, Ticker
 
 type Cells = npt.NDArray[np.uint8]
 
@@ -38,10 +39,14 @@ class World:
         # Lowest row first, like the texture in the player.
         self.cells: Cells = np.full((size, size), background, dtype=np.uint8)
         self.cells[size // 2, size // 2] = 1 - background
+        self._ticker = Ticker(rule) if size % GROUP == 0 else None
 
     def advance(self, ticks: int = 1) -> None:
         for _ in range(ticks):
-            self.cells = self.rule.entries[_rule_indices(self.cells)]
+            if self._ticker:
+                self.cells = self._ticker.tick(self.cells)
+            else:
+                self.cells = self.rule.entries[rule_indices(self.cells)]
             self.tick += 1
 
     def frames(self, count: int) -> Iterator[Cells]:
@@ -56,8 +61,9 @@ class World:
         return int(self.cells.sum())
 
 
-def _rule_indices(cells: Cells) -> npt.NDArray[np.uint16]:
-    """For every cell the index of its neighborhood in the rule."""
+def rule_indices(cells: Cells) -> npt.NDArray[np.uint16]:
+    """For every cell the index of its neighborhood in the rule. The simple way, for
+    sizes the ticker cannot handle, and to check it."""
     size = len(cells)
     # A copied border replaces wrapping around for each of the neighbors.
     padded = np.pad(cells, 1, mode="wrap").astype(np.uint16)

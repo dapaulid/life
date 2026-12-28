@@ -496,6 +496,30 @@ The first night brought 10,291 finds, and Dani has looked at perhaps a hundred. 
 * All eight parents have children that are finds (33 to 67 %, 9 each, too few to compare them).
 * **Not known:** are the children different enough from their parents to be worth a look, and does Dani like them more than random finds? Being a find is only what `judge` thinks.
 
+## `pls breed`: families instead of dice (2026-12-28)
+
+Our bottleneck is not finding but Dani's time for looking. So the next nights start from worlds he likes.
+
+| Step | What happens | Why |
+|---|---|---|
+| 1. Founders | ten worlds Dani likes, each founds a family. Other ones: `pls breed NAME ...` | his taste gives the direction |
+| 2. Children | the families take turns, anyone in a family may be the parent. 1, 2, 4, 8 or 16 entries flipped; one in ten has a second parent from another family | see the measurement above |
+| 3. Viable? | the same test as in `pls search`: room and a long story, no bands | |
+| 4. New? | its fingerprint has to differ from all worlds of the night by at least 0.12 | otherwise a hundred brothers |
+| 5. Album | of each family the founder and 6 children, from close to far away. The others are in `finds/all.jsonl` too | about 70 pictures to look at, not thousands |
+
+**There is no fitness on purpose.** Our numbers for "good" have failed (`bustle`, stories). The computer only decides what is viable and what is new, over many generations. Dani decides once per night: what he likes founds the next families.
+
+**Fingerprint:** for each of the 512 neighborhoods (3 x 3 cells) the share of places where it can be seen, at ticks 300, 1000 and 3000. The distance goes from 0 (same patterns) to 1 (none in common). Median distance of a child to its parent: 0.09 with 1 flip, 0.11 with 4, 0.32 with 16. Parents to each other: 0.47. By eye, 0.11 are close relatives and 0.26 is a different world. The limit of 0.12 is provisional.
+
+**Random finds are often twins:** of 60 random finds, a quarter had one among the other 59 at a distance of 0.01 or less, half at 0.12 or less. That is one reason why the album of the first night felt repetitive.
+
+**Trial:** 78 seconds with 11 processes: 178 children, 88 finds, 22 kept, up to generation 2. One of them is [pyramids](hall-of-fame.md#pyramids).
+
+**Faster ticks:** one tick at size 256 took about 1 ms, now 0.2 to 0.25 (`ticker.py`: looks up four cells at once in a table made for each rule). `pls search` gains from it as well.
+
+**To be checked:** do children please Dani more than random finds? Third blind test, 20 worlds: about 8 children, 7 random finds, and 5 he has rated before.
+
 ### What is still open (2026-12-28)
 
 | What | State |

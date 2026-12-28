@@ -38,6 +38,7 @@ pls view creatures --trail 900                # image of the movement from tick 
 pls species creatures --tick 1050 --alone 114 68  # what becomes of the creature closest to there, alone (a rule string needs --start)
 pls view creatures --tick 900 --at 12 -24     # magnifier: an area as text, tick by tick (--width with --height, --ticks); without --at the busiest one
 pls search                                    # search for new worlds until Ctrl+C; each search has an album, finds/index.md lists them
+pls breed                                     # children of worlds we like, families in an album; pls breed dandelion find-03778 for other founders
 pls view find-12 --film 600                   # a find, like any other world; --save NAME keeps it as scene in Git
 pls check                                     # lint, types and tests, before every commit
 pls coverage                                  # tests with coverage, minimum 90 %
@@ -75,6 +76,9 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `src/bigbang/area.py`, `views/` | a part of a world; magnifier, trail, film, strip and portraits |
 | `src/bigbang/judge.py`, `cycle.py`, `bands.py`, `random_rules.py` | is a world worth a look? When does it repeat? Is it only stripes? Random rules, also mirrored ones |
 | `src/bigbang/album.py`, `tools/search.py` | the album of finds with its page; `pls search` |
+| `src/bigbang/breeding.py`, `fingerprint.py`, `family_album.py`, `tools/breed.py` | families of worlds: children of worlds we like, kept if they are finds and look different from all others; `pls breed` |
+| `src/bigbang/ticker.py` | one tick, fast, four cells at a time. `rule_indices` in `world.py` is the simple version it is tested against |
+| `src/bigbang/workers.py` | what the processes of a whole night have in common |
 | `finds/` | not in Git: one folder per search with its album, `all.jsonl` with every find of all searches. Good ones become scenes |
 | `tools/view.py` | `pls view` |
 | `tools/player.mjs` | `pls player`, plain Node without packages |

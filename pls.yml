@@ -14,6 +14,11 @@ tasks:
     run: uv run python tools/search.py
     output: live  # it draws its own status line
 
+  breed:
+    desc: breed worlds from those we like until Ctrl+C, albums in finds/index.md (--minutes N)
+    run: uv run python tools/breed.py
+    output: stream
+
   player:
     desc: check the real player in an invisible Chrome or Edge (--record after changing its simulation)
     run: node tools/player.mjs
