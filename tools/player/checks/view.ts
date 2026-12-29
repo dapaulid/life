@@ -73,7 +73,7 @@ export async function checkViewButtons(browser: Browser, report: Report, world: 
 
 export async function checkDonut(browser: Browser, report: Report, world: RecordedWorld): Promise<void> {
     await browser.open(`${linkTo(world)}&tick=300`);
-    const seen = await inPage(browser, ({ player, click, cells, useView }) => {
+    const seen = await inPage(browser, ({ player, element, click, cells, useView }) => {
         const { viewPort, gl, drag, picture, isSamePicture } = useView();
         const square = picture();
         for (let i = 0; i < 100; i++) {
@@ -82,7 +82,10 @@ export async function checkDonut(browser: Browser, report: Report, world: Record
         const expected = cells();
         click("btnResetWorld");
         player.step(300);
+        const button = element("btnDonut");
+        const labels = [button.textContent];
         click("btnDonut");
+        labels.push(button.textContent);
         const front = picture();
         const isDrawn = gl.getError() == 0 && !isSamePicture(front, square);
         const { tilt } = viewPort;
@@ -99,12 +102,14 @@ export async function checkDonut(browser: Browser, report: Report, world: Record
         }
         const isSame = cells() == expected;
         click("btnDonut");
+        labels.push(button.textContent);
         click("btnResetView");
         click("btnResetWorld");
         player.step(300);
-        return { isDrawn, isTilted, isTurned, isRolled, isSame, isBack: isSamePicture(picture(), square) };
+        return { isLabeled: labels.join() == "🍩,⬛,🍩", isDrawn, isTilted, isTurned, isRolled, isSame, isBack: isSamePicture(picture(), square) };
     });
     report(seen.isDrawn, "the donut is drawn");
+    report(seen.isLabeled, "the button shows where it leads to");
     report(seen.isTilted && seen.isTurned, "it can be turned and tilted");
     report(seen.isRolled, "and its skin rolled with the right button");
     report(seen.isSame, "the world on it is the same");

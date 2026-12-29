@@ -247,6 +247,7 @@ function changeSpeed(): void {
 // the address remembers it, for reloading the page and for links
 function toggleDonut(): void {
     viewPort.toggleDonut();
+    controls.showView(viewPort.isDonut);
     updateLink({ view: viewPort.isDonut ? "donut" : null });
 }
 

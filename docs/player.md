@@ -90,6 +90,7 @@ Wishes by Dani and ideas by Claude, one after the other. What can be seen is pro
 | known mistakes: tick slider while running, "Fade" off on the first visit, mutate, `labelCount` | done |
 | space also around the square (Dani) | done, only outside of the world: the world itself shows the truth |
 | without parameters in the link, start with the donut (Dani) | done. The address remembers `view=donut`, because the player completes it at once, and a reload would show the square. Starts with `smokers` (`FIRST_WORLD` in `hall-of-fame.ts`) and the colors Kinds; before it was `creatures` as big bang, a green donut. Dani compared it with `creatures` as inv bang and chose `smokers`: best at size 512 with fade. At first the big bang ran at about 20 ticks per second and was orange, now at 50 and white |
+| the button for donut and square shows where it leads to (Dani) | done: a black square while the donut is shown. It always showed a donut, which was confusing |
 | what a link leaves out | is still 256, big bang and `creatures`, whatever the first world is. Otherwise old links would lead to other worlds |
 | choose the worlds of the hall of fame (Dani) | done, a list in the second row. A world is recognized by rule and start, not by size |
 | the checks in TypeScript, too (Dani) | done, in `tools/player/`. Compared with the old `player.mjs`: the same 80 messages, and the same 19 complaints about players broken on purpose in 16 ways |

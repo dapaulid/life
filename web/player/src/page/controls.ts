@@ -56,6 +56,7 @@ export class Controls {
     private readonly rngTick: HTMLInputElement;
     private readonly rngSpeed: HTMLInputElement;
 
+    private readonly btnDonut: HTMLButtonElement;
     private readonly btnPause: HTMLButtonElement;
     private readonly btnTick: HTMLButtonElement;
     private readonly btnPreviousMark: HTMLButtonElement;
@@ -74,7 +75,7 @@ export class Controls {
         findButton("btnZoomIn", actions.zoomIn);
         findButton("btnZoomOut", actions.zoomOut);
         findButton("btnResetView", actions.resetView);
-        findButton("btnDonut", actions.toggleDonut);
+        this.btnDonut = findButton("btnDonut", actions.toggleDonut);
         findButton("btnSaveWorld", actions.saveWorld);
         findButton("btnMutate", actions.mutate);
         findButton("btnInvert", actions.invert);
@@ -214,6 +215,12 @@ export class Controls {
             this.rngTick.value = "1";
             this.rngTick.disabled = true;
         }
+    }
+
+    // the button shows where it leads to, not what is there now
+    showView(isDonut: boolean): void {
+        this.btnDonut.textContent = isDonut ? "⬛" : "🍩";
+        this.btnDonut.title = isDonut ? "Show the world as a square" : "Show the world as a donut";
     }
 
     // the name in the hall of fame, if this world is in there
