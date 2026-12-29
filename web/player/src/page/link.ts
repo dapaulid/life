@@ -10,6 +10,7 @@ export interface WorldConfig {
 export interface LinkParams extends WorldConfig {
     name?: string;
     tab?: string;
+    measure?: string; // seconds, see measurements.ts
     view?: string; // "donut", otherwise it is a square
     tick?: string;
     x?: string;
@@ -33,8 +34,9 @@ interface Moment {
 // defaults: for what is missing in a link; first: for the address without any parameters
 export function readLink(defaults: WorldConfig, first: WorldConfig): LinkParams {
     const params = Object.fromEntries(readSearchParams());
-    if (Object.keys(params).length == 0) {
-        return { ...first, view: "donut" };
+    const { measure, ...others } = params;
+    if (Object.keys(others).length == 0) {
+        return { ...first, measure, view: "donut" };
     }
     return { ...defaults, ...params };
 }

@@ -1,5 +1,6 @@
 import { type ColorMode, Coloring } from "./coloring";
 import { Pursuit } from "./pursuit";
+import { stopwatch } from "./stopwatch";
 import { Timer } from "./timer";
 import type { Mark, NoMark } from "./world/history";
 import type { World } from "./world/world";
@@ -14,7 +15,8 @@ export class Playback {
     private currentColoring: Coloring;
     private currentPursuit: Pursuit | null = null;
     private readonly onChange: () => void;
-    private readonly timer = new Timer(() => this.step(this.ticksPerSec / 1000 * this.timer.interval));
+    private readonly timer = new Timer(() =>
+        stopwatch.time("step", () => this.step(this.ticksPerSec / 1000 * this.timer.interval)));
     private ticksPerSec = 0;
     private isPaused = false;
     private isPausedByCycle = false;
@@ -105,7 +107,7 @@ export class Playback {
         const startTime = performance.now();
 
         for (let i = 0; i < wholeTicks; i++) {
-            world.advance();
+            stopwatch.time("tick", () => world.advance());
             coloring.followTick();
             this.currentPursuit?.advance();
             // set a navigation mark every second

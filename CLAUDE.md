@@ -46,6 +46,7 @@ pls build                                     # bundles web/player/src/ to web/p
 pls coverage                                  # tests with coverage, minimum 90 %
 pls player                                    # the real player in an invisible Chrome: same simulation as recorded? Before and after every change to it, not part of pls check
 pls player --compare HEAD                     # does it still look as in this commit? Pictures of the page, pixel by pixel; differing ones in build/player-compare/
+pls phone                                     # shows the player of this folder on a phone in the same WLAN until Ctrl+C, nothing is published. Only Dani starts it
 pls bench                                     # how fast the player is, and where the time goes; pls bench 1024 for some of the benchmarks, about 40 s for all
 pls bench --compare HEAD                      # before and after: also the player of this commit, about 100 s. Before and after every change for more speed
 pls format                                    # format and apply safe lint fixes
@@ -68,6 +69,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `web/player/src/world/` | one world, without page and picture: rule, simulation on the GPU, living cells as pieces of rows (`segments.ts`), history, labels, and noticing when it repeats |
 | `web/player/src/view/` | the picture: `viewport.ts` rolls the world, which has no edge, and zooms, only the view, never the cells; `donut.ts` shows it as a torus in 3D, an experiment (2026-12-28), with square cells that are small in the hole |
 | `web/player/src/page/` | the page: `controls.ts` is the only place that reads and writes its elements; `legend.ts` explains the colors, with those the things are painted in; address, saved settings, errors shown on the page |
+| `web/player/src/stopwatch.ts`, `page/measurements.ts` | how long each step takes, as a table over the picture with `measure=SECONDS` in the address; for phones |
 | `web/player/src/shaders/`, `gl/` | the simulation itself runs in the fragment shader (`ca2d-frag.ts`); small helpers for WebGL |
 | `web/player/src/hall-of-fame.ts` | the worlds that can be chosen in the player, taken from `data/worlds/`. A new one in `docs/hall-of-fame.md` has to be added here, too; a test compares them |
 | `web/player/src/examples.json`, `coloring.json` | example rules; colors of the labels and how far apart the cells of a thing may be. Python reads them, too |
@@ -89,6 +91,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `src/bigbang/workers.py` | what the processes of a whole night have in common |
 | `finds/` | not in Git: one folder per search with its album, `all.jsonl` with every find of all searches. Good ones become scenes |
 | `tools/view.py` | `pls view` |
+| `tools/phone.py` | `pls phone`: a small web server, only for `web/player/` |
 | `tools/player/` | `pls player`, in TypeScript, which Node runs without a build. `checks/` has one file per topic, `page.ts` runs functions in the page, `browser.ts` controls Chrome. `bench.ts` is `pls bench`. Only `--compare` needs a package to run, esbuild |
 | `tests/data/player.json` | cells and labels recorded from the real player in Chrome. Must only change when the player's simulation changes on purpose |
 | `src/life.py` | the search of 2020: random rules until one passes a filter, then a live plot. Overwrites `data/rules/last_random.json` |

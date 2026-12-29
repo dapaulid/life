@@ -1,5 +1,6 @@
 import * as glx from "../gl/glx";
 import { DONUT_FRAG, DONUT_VERT } from "../shaders/donut";
+import { stopwatch } from "../stopwatch";
 import * as donut from "./donut";
 import { type Area, ViewportControl } from "./viewport";
 
@@ -43,7 +44,7 @@ export class Renderer {
         this.request = requestAnimationFrame(() => {
             // allow further render requests, also by render() itself
             this.request = null;
-            this.render();
+            stopwatch.time("draw", () => this.render());
             this.frameCount++;
         });
     }

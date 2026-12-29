@@ -4,6 +4,7 @@ import * as glx from "./gl/glx";
 import { famousName, findFamous, FIRST_WORLD, HALL_OF_FAME } from "./hall-of-fame";
 import { Controls } from "./page/controls";
 import { closeOlderTabs, type LinkParams, readLink, readMoment, updateLink, type WorldConfig } from "./page/link";
+import { showMeasurements } from "./page/measurements";
 import { loadSettings, saveSettings } from "./page/settings";
 import { Playback } from "./playback";
 import { ThingFollower } from "./things";
@@ -90,6 +91,9 @@ setInterval(updateStatus, STATUS_INTERVAL_MS);
 playback.start();
 if (linkedRule) {
     showMoment(link);
+}
+if (Number(link.measure) > 0) {
+    showMeasurements(Number(link.measure), reset);
 }
 
 // --- Worlds -------------------------------------------------------------------

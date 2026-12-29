@@ -1,3 +1,4 @@
+import { stopwatch } from "./stopwatch";
 import { type Snapshot, ThingFollower, type ThingMode } from "./things";
 import { type Cells, COLOR_MASK, withColor } from "./world/cells";
 import { paintLabels } from "./world/labels";
@@ -10,6 +11,10 @@ export type ColorMode = ThingMode | "ancestry";
 // Following things needs to know what they did before: when it starts in the
 // middle of a world, it looks back this far.
 const FOLLOW_BACK_TICKS = 300;
+
+// for page/measurements.ts: what is not done at each tick, to see what it costs
+export type LeftOut = "nothing" | "painting" | "following"; // without following, there is nothing to paint
+export const experiment: { leftOut: LeftOut } = { leftOut: "nothing" };
 
 // The colors of the cells in a world, painted over what the simulation gave them.
 export class Coloring {
@@ -75,14 +80,18 @@ export class Coloring {
 
     // to be called after every tick
     followTick(): void {
-        if (!this.follower) {
+        const { follower, mode } = this;
+        if (!follower) {
             return;
         }
         const { simulation, tick } = this.world;
-        this.buffer = simulation.readAlive(this.buffer);
-        this.follower.advance(tick, this.buffer);
-        if (this.mode != "ancestry") {
-            simulation.paint(this.follower.paint(this.mode));
+        const alive = this.buffer = stopwatch.time("read", () => simulation.readAlive(this.buffer));
+        if (experiment.leftOut == "following") {
+            return;
+        }
+        stopwatch.time("follow", () => follower.advance(tick, alive));
+        if (mode != "ancestry" && experiment.leftOut != "painting") {
+            stopwatch.time("paint", () => simulation.paint(follower.paint(mode)));
         }
     }
 

@@ -95,6 +95,21 @@ The same code differs by up to 10 % from run to run, more at size 512. Measured 
 
 `pls bench` measures the real player and always the same moments of `smokers`. It waits for the GPU by reading one pixel, because `gl.finish()` returns at once in Chrome. The big bang at size 1024 is measured up to tick 600, as the ticks from 300 on take the longest.
 
+## Slow on the iPhone (open, since 2026-12-29)
+
+On Dani's iPhone 16, `smokers` falls from 50 to about 20 ticks per second after 20 to 45 seconds, also at size 256. Reading the living cells back from the GPU is to blame; why it gets so slow is not known.
+
+| Tried | Result |
+|---|---|
+| nothing selected | the same |
+| start the world again | does not help |
+| send the browser to the background and back | fast again |
+| colors "Ancestry" | fast again at once, and stays so for more than 2 minutes |
+| `measure=5` at size 512 | reading takes 11 ms at first and 57 ms from second 30 on, painting and drawing below 1 ms. Without following and painting still about 40 ms |
+| on the PC in Chrome, 36,000 ticks at size 256, 20,000 at size 512 | no slower with time, memory stays below 200 MB |
+
+Next step: the CPU calculates the living cells itself, then nothing has to be read. `pls phone` shows the player on the phone without publishing it, and `measure=5` in the address tells every 5 seconds how long each step takes. The GPU works later than it is asked to, so its time shows up in the step that waits for it, mostly in reading. That is why painting and following can be left out there.
+
 ## Following a thing
 
 Since 2026-12-29, designed with Dani: a thin frame around the thing (`pursuit.ts`), the colors stay as they are. What a thing is, is the same as for "Things".
