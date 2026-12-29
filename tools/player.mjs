@@ -33,6 +33,8 @@ const BROWSERS = [
 ];
 // How the world of this scene repeats at this size, calculated in Python
 const CYCLE_SCENE = path.join(ROOT, "data", "scenes", "oncoming-traffic.json");
+// how far apart the cells of a thing may be
+const { reach: REACH } = JSON.parse(fs.readFileSync(path.join(ROOT, "web", "player", "src", "coloring.json"), "utf-8"));
 const CYCLE = { size: 128, start: 316, period: 384 };
 // The player sets a mark every second, so the speed decides where they are.
 const MARK_SPEED = 5; // position of the slider: 50 ticks per second
@@ -68,6 +70,7 @@ async function main() {
         await checkColors(browser, problems, recorded[2]);
         await checkRemembered(browser, problems, recorded[2]);
         await checkKinds(browser, problems);
+        await checkGroups(browser, problems);
         await checkColoring(browser, problems, recorded[1]);
         await checkFade(browser, problems, recorded[1]);
         await checkMarks(browser, problems, recorded[1]);
@@ -442,6 +445,11 @@ async function checkKinds(browser, problems) {
         const bodies = watch(tick => [
             rectangle(20, 20, 5, 4), rectangle(tick === 30 ? 27 : 28 + Math.max(0, tick - 40), 20, 4, 4),
         ].map((thing, i) => i === 1 && tick === 31 ? rectangle(28, 20, 4, 4) : thing), 60);
+        // the full area with a hole, and something in the hole
+        const [full, inside] = watch(tick => [
+            rectangle(0, 0, SIZE, SIZE).filter(([x, y]) => Math.max(Math.abs(x - 64), Math.abs(y - 64)) > 20),
+            rectangle(62, 62, 5, 5),
+        ], 2).at(-1);
         const shrinking = watch(tick => [rectangle(20, 20, tick < 8 && tick % 2 === 0 ? 8 : 7, 2)], 40).flat();
 
         return {
@@ -451,6 +459,7 @@ async function checkKinds(browser, problems) {
             isBodyApart: areDifferent(bodies[29]) && !bodies[29].some(color => [...first, ...last].includes(color)),
             isCalm: bodies[31][0] === bodies[31][1] && bodies[30][0] === bodies[31][0],
             isOwnLater: areDifferent(bodies[59]),
+            isFullWhite: full === 0xFFFFFF && inside !== full,
             isStillBody: new Set(shrinking.slice(0, 8)).size === 1 && shrinking[39] === resting,
         };
     `);
@@ -459,7 +468,44 @@ async function checkKinds(browser, problems) {
     report(problems, seen.isMoving, "each direction has another one, also across the edge");
     report(problems, seen.isBodyApart, "large bodies have their own");
     report(problems, seen.isCalm && seen.isOwnLater, "bodies that touch only change color when they stay apart");
+    report(problems, seen.isFullWhite, "the full area of a big bang is white, what is born in its hole is not");
     report(problems, seen.isStillBody, "a body does not flicker when it is a little smaller at times, only later it is none");
+}
+
+// The player searches with shortcuts for cells that belong together. Here without any.
+async function checkGroups(browser, problems) {
+    await browser.open(PLAYER);
+    const differences = await inPage(browser, `
+        const SIZE = 64, REACH = ${REACH};
+        const groupsOf = state => {
+            const groups = new Uint32Array(state.length);
+            let count = 0;
+            state.forEach((cell, first) => {
+                if (!isAlive(cell) || groups[first]) return;
+                groups[first] = ++count;
+                for (const queue = [first]; queue.length > 0;) {
+                    const spot = queue.pop();
+                    for (let dy = -REACH; dy <= REACH; dy++) {
+                        for (let dx = -REACH; dx <= REACH; dx++) {
+                            const x = (spot + dx) & (SIZE - 1), y = (Math.floor(spot / SIZE) + dy) & (SIZE - 1);
+                            const other = x + y * SIZE; // spot + dx wraps within its row, SIZE is a power of 2
+                            if (isAlive(state[other]) && !groups[other]) {
+                                groups[other] = count;
+                                queue.push(other);
+                            }
+                        }
+                    }
+                }
+            });
+            return groups;
+        };
+        // from single cells to a full world; in between, things reach around it
+        return [0.01, 0.02, 0.03, 0.04, 0.05, 0.1, 0.5, 0.9, 1].filter(density => {
+            const state = new Uint32Array(SIZE * SIZE).map(() => Math.random() < density ? 0x01FFFFFF : 0);
+            return new player.ThingFollower(SIZE, 0, state).ids.join() !== groupsOf(state).join();
+        });
+    `);
+    report(problems, differences.length === 0, "what belongs together is found as by a simple search");
 }
 
 // Only patterns without a color can be colored, so all of this has to happen

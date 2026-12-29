@@ -12,6 +12,11 @@ const SHRUNK_BODY_TICKS = 16;
 const APART_TICKS = 16;
 const MEMORY_TICKS = 64; // a shape has to come back within this time
 
+// A body with this share of the world is no creature but the full area, which empties
+// itself after an inv bang. In smokers, creatures and dandelion it shrinks from 99 % to
+// under 0.5 % without a stop, creatures stay below 1 %.
+const FULL_SHARE = 0.02;
+
 export type Color = readonly number[]; // red, green, blue
 
 // a shape that a thing had, and where
@@ -25,14 +30,17 @@ export interface Visit {
 // What we know about a living thing. Never changed, only replaced, so that the
 // player can keep it for going back in time.
 export interface Track {
+    readonly cells: number; // how many
     readonly born: number; // tick
     readonly isBody: boolean;
+    readonly isFull: boolean; // too large for a creature
     readonly lastLarge: number; // tick when it last had enough cells for a body
     readonly colorId: number; // of the thing whose color it has as a body
     readonly visits: readonly Visit[]; // the last one of each shape, the latest first
     readonly motion: readonly [number, number] | null; // until its shape came back; null if it did not
 }
 
+const FULL_COLOR = [255, 255, 255];
 const RESTING_COLOR = [105, 105, 115];
 const UNSETTLED_COLOR = [200, 190, 120];
 // counterclockwise, beginning with right; the diagonals are paler
@@ -57,8 +65,10 @@ export function follow(id: number, before: Track | undefined, origin: Track | un
     const visits = before?.visits ?? [];
     const last = visits.find(({ shape }) => shape == now.shape);
     return {
+        cells,
         born,
         isBody: cells >= SHRUNK_BODY_CELLS && now.tick - lastLarge < SHRUNK_BODY_TICKS,
+        isFull: cells >= BODY_CELLS && cells >= FULL_SHARE * size * size,
         lastLarge,
         colorId: isApart ? id : inherited,
         visits: [now, ...visits.filter(visit => visit != last && visit.tick > now.tick - MEMORY_TICKS)],
@@ -66,7 +76,10 @@ export function follow(id: number, before: Track | undefined, origin: Track | un
     };
 }
 
-export function kindColor({ isBody, colorId, motion }: Track): Color {
+export function kindColor({ isFull, isBody, colorId, motion }: Track): Color {
+    if (isFull) {
+        return FULL_COLOR;
+    }
     if (isBody) {
         return bodyColor(colorId);
     }

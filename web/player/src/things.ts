@@ -14,6 +14,8 @@ const STORY_TICKS = 32; // how long a new shape makes a thing glow
 // Dead things are kept, because the user may go back in time. Not forever, to save memory.
 const MAX_THINGS = 100000;
 
+const MIXED = -1; // no id
+
 export type ThingMode = "things" | "kinds" | "story";
 
 interface Thing {
@@ -51,6 +53,7 @@ export class ThingFollower {
     private nextId = 1;
     private tick = 0;
     private readonly patternOf: Int32Array; // number of the pattern, from 1
+    private readonly hasSearched: Uint8Array; // whether we have looked around this cell
     private readonly queue: Int32Array; // cells, one pattern after the other
     private readonly xs: Int32Array; // of the cells in the queue, not wrapped at the edge
     private readonly ys: Int32Array;
@@ -60,6 +63,7 @@ export class ThingFollower {
         this.size = size;
         this.ids = new Uint32Array(size * size);
         this.patternOf = new Int32Array(size * size);
+        this.hasSearched = new Uint8Array(size * size);
         this.queue = new Int32Array(size * size);
         this.xs = new Int32Array(size * size);
         this.ys = new Int32Array(size * size);
@@ -149,9 +153,11 @@ export class ThingFollower {
     }
 
     private findPatterns(cells: Cells): Pattern[] {
-        const { size, patternOf, queue, xs, ys } = this;
+        const { size, patternOf, hasSearched, queue, xs, ys } = this;
+        const last = size - 1; // also the mask to wrap around the edge, size is a power of 2
         const patterns: Pattern[] = [];
         patternOf.fill(0);
+        hasSearched.fill(0);
         let end = 0;
         for (let first = 0; first < cells.length; first++) {
             if (!isAlive(cells[first]) || patternOf[first] != 0) {
@@ -168,10 +174,18 @@ export class ThingFollower {
                 const x = xs[i], y = ys[i];
                 left = Math.min(left, x);
                 bottom = Math.min(bottom, y);
-                for (let dy = -REACH; dy <= REACH; dy++) {
-                    const row = ((y + dy) & (size - 1)) * size;
-                    for (let dx = -REACH; dx <= REACH; dx++) {
-                        const spot = row + ((x + dx) & (size - 1));
+                // Where a direct neighbor has searched, only the row or column that it
+                // did not reach is left. 5 times faster while a world is still full.
+                const column = x & last, row = (y & last) * size;
+                const fromX = hasSearched[row + ((x - 1) & last)] ? REACH : -REACH;
+                const toX = hasSearched[row + ((x + 1) & last)] ? -REACH : REACH;
+                const fromY = hasSearched[((y - 1) & last) * size + column] ? REACH : -REACH;
+                const toY = hasSearched[((y + 1) & last) * size + column] ? -REACH : REACH;
+                hasSearched[row + column] = 1;
+                for (let dy = fromY; dy <= toY; dy++) {
+                    const row = ((y + dy) & last) * size;
+                    for (let dx = fromX; dx <= toX; dx++) {
+                        const spot = row + ((x + dx) & last);
                         if (patternOf[spot] == 0 && isAlive(cells[spot])) {
                             patternOf[spot] = number;
                             queue[end] = spot;
@@ -203,57 +217,86 @@ export class ThingFollower {
     // For each pattern the id of the thing that goes on in it. If a thing falls
     // apart, it goes on where it has the most contacts; if things meet, the largest goes on.
     private findHeirs(patterns: Pattern[]): Map<Pattern, number> {
-        const { size, ids, queue } = this;
-        const sizes = new Map<number, number>();
-        for (const id of ids) {
-            if (id != 0) {
-                sizes.set(id, (sizes.get(id) || 0) + 1);
-            }
-        }
+        const { tracks } = this;
+        const contacts = this.countContacts(patterns.length);
         const best = new Map<number, { pattern: Pattern, count: number }>(); // id -> the pattern with the most contacts
-        for (const pattern of patterns) {
-            const contacts = new Map<number, number>();
-            let [last, count] = [0, 0]; // neighbors mostly belong to the same thing
-            for (let i = pattern.start; i < pattern.end; i++) {
-                const x = queue[i] % size, y = Math.floor(queue[i] / size);
-                for (let dy = -1; dy <= 1; dy++) {
-                    const row = ((y + dy) & (size - 1)) * size;
-                    for (let dx = -1; dx <= 1; dx++) {
-                        const id = ids[row + ((x + dx) & (size - 1))];
-                        if (id == 0) {
-                            continue;
-                        }
-                        if (id != last) {
-                            contacts.set(last, (contacts.get(last) || 0) + count);
-                            [last, count] = [id, 0];
-                        }
-                        count++;
-                    }
-                }
-            }
-            contacts.set(last, (contacts.get(last) || 0) + count);
-            contacts.delete(0);
+        patterns.forEach((pattern, i) => {
             let most = 0;
-            for (const [id, count] of contacts) {
-                if (count > most) {
-                    [pattern.origin, most] = [id, count];
+            for (const [id, count] of contacts[i]) {
+                if (count > most || (count == most && id < pattern.origin)) {
+                    pattern.origin = id;
+                    most = count;
                 }
                 const known = best.get(id);
                 if (!known || count > known.count) {
                     best.set(id, { pattern, count });
                 }
             }
-        }
+        });
         const heirs = new Map<Pattern, number>(); // pattern -> id
         for (const [id, { pattern }] of best) {
             const rival = heirs.get(pattern);
             // of the same size, the older one: only then is it the same after going back in time
-            const [size, rivalSize] = [sizes.get(id) ?? 0, sizes.get(rival ?? 0) ?? 0];
-            if (!rival || size > rivalSize || (size == rivalSize && id < rival)) {
+            const [cells, rivalCells] = [id, rival ?? 0].map(id => tracks.get(id)?.cells ?? 0);
+            if (!rival || cells > rivalCells || (cells == rivalCells && id < rival)) {
                 heirs.set(pattern, id);
             }
         }
         return heirs;
+    }
+
+    // For each pattern: id of a thing -> how often a cell of the pattern has a cell of
+    // this thing next to it, or did have it at the same place.
+    private countContacts(patternCount: number): Map<number, number>[] {
+        const { size, ids, patternOf } = this;
+        const contacts = Array.from({ length: patternCount }, () => new Map<number, number>());
+        // neighbors mostly belong to the same thing, so they are collected before the Map is asked
+        let pattern = 0, thing = 0, count = 0;
+        const add = (toPattern: number, id: number, times: number) => {
+            if (toPattern != pattern || id != thing) {
+                if (count > 0 && thing != 0) {
+                    const known = contacts[pattern - 1];
+                    known.set(thing, (known.get(thing) || 0) + count);
+                }
+                pattern = toPattern;
+                thing = id;
+                count = 0;
+            }
+            count += times;
+        };
+        for (let y = 0; y < size; y++) {
+            const rows = [y - 1, y, y + 1].map(y => (y & (size - 1)) * size);
+            const [below, here, above] = rows;
+            // the thing in all three cells of a column, or MIXED
+            const thingIn = (x: number) => {
+                const id = ids[here + x];
+                return id == ids[below + x] && id == ids[above + x] ? id : MIXED;
+            };
+            let known = -2; // the column for which the next three are right
+            let left = 0, middle = 0, right = 0;
+            for (let x = 0; x < size; x++) {
+                const number = patternOf[here + x];
+                if (number == 0) {
+                    continue;
+                }
+                const isNext = known == x - 1;
+                left = isNext ? middle : thingIn((x - 1) & (size - 1));
+                middle = isNext ? right : thingIn(x);
+                right = thingIn((x + 1) & (size - 1));
+                known = x;
+                if (left == middle && middle == right && middle != MIXED) {
+                    add(number, middle, 9);
+                    continue;
+                }
+                for (const row of rows) {
+                    for (let dx = -1; dx <= 1; dx++) {
+                        add(number, ids[row + ((x + dx) & (size - 1))], 1);
+                    }
+                }
+            }
+        }
+        add(0, 0, 0); // the last ones
+        return contacts;
     }
 
     // the oldest first, a Map keeps the order
