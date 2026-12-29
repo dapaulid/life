@@ -40,6 +40,31 @@ function makePageTools() {
         }
     };
     const isAlive = (cell: number) => ((cell >>> 24) & 31) != 0;
+    // what ThingFollower wants to know of the cells, see world/segments.ts
+    const packAlive = (state: Uint32Array) => {
+        const size = Math.sqrt(state.length), words = Math.ceil(size / 32);
+        const bits = new Uint32Array(words * size);
+        state.forEach((cell, i) => {
+            if (isAlive(cell)) {
+                const x = i % size;
+                bits[Math.floor(i / size) * words + (x >>> 5)] |= 1 << (x & 31);
+            }
+        });
+        return bits;
+    };
+    // the thing of each cell, 0 for none
+    const idsOf = (follower: InstanceType<PlayerForChecks["ThingFollower"]>, size: number) =>
+        Uint32Array.from({ length: size * size }, (_, i) => follower.idAt(i % size, Math.floor(i / size)));
+    // paints like the GPU: what ThingFollower.paint() returns, see Simulation.paint()
+    const applyStrokes = (state: Uint32Array, strokes: Float32Array) => {
+        const size = Math.sqrt(state.length);
+        for (let i = 0; i < strokes.length; i += 4) {
+            const [from, to, y, color] = strokes.subarray(i, i + 4);
+            for (let x = from; x <= to; x++) {
+                state[y * size + x] = state[y * size + x] & 0xFF000000 | color;
+            }
+        }
+    };
     const labelOf = (cell: number) => cell >>> 29;
     const colorOf = (cell: number) => cell & 0xFFFFFF; // blue, green, red
     const cells = () => Array.from(player.getCurrentState(), cell => cell >>> 24).join();
@@ -76,5 +101,8 @@ function makePageTools() {
         const isClose = (a: number, b: number) => Math.abs(a - b) < 1e-6;
         return { viewPort, gl, canvas, middleX, middleY, side, mouse, drag, picture, isSamePicture, isClose };
     };
-    return { player, element, click, choose, check, tickTo, isAlive, labelOf, colorOf, cells, useView };
+    return {
+        player, element, click, choose, check, tickTo, isAlive, packAlive, idsOf, applyStrokes, labelOf, colorOf,
+        cells, useView,
+    };
 }

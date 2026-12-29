@@ -58,10 +58,42 @@ The choice "Kinds" tells the creatures of a world apart, also when zoomed out. I
 * What belongs together is the same as for "Things": cells at most 3 apart. Two things that close count as one, so a creature passing another one turns yellow or into a body for a moment.
 * A large thing that rests is a body, too, not gray. As in the preview; otherwise bodies that keep their shape for a while would lose their color.
 * **Calm colors needed two rules.** Bodies touch and part all the time: in `smokers`, half of the parts are back after 2 ticks. A part keeps the color of the body it came from for 16 ticks. And a body that shrinks to 10 to 14 cells stays a body for 16 ticks. Of the cells that belong to a body before and after a tick, those that change their color went from 5.5 % to 1.6 % per tick (size 512, 400 ticks from tick 4200 on). The rest is bodies that really merge or part.
-* **Speed:** the same as "Things". While a world is still full, following things took 53 ms per tick for `smokers` at size 512; now 8 ms (2026-12-29). What belongs together is found with pieces of rows instead of single cells, the sizes of the things are known from the tick before, and large arrays are used again: collecting the garbage made single ticks late. A whole tick takes about 12 ms of the 20 at 50 ticks per second. Next step, if larger worlds need it: the colors in a thread of their own. Compared with the old code in 5 worlds, 3450 ticks: exactly the same things.
+* **Speed:** the same as "Things". While a world is still full, following things took 53 ms per tick for `smokers` at size 512; now 8 ms (2026-12-29). What belongs together is found with pieces of rows instead of single cells, the sizes of the things are known from the tick before, and large arrays are used again: collecting the garbage made single ticks late. A whole tick took about 12 ms of the 20 at 50 ticks per second; now it is less, see "Speed". Compared with the old code in 5 worlds, 3450 ticks: exactly the same things.
 * **Compared with the preview**, which put each small thing alone into an empty world: 264 things move up (preview 283), 176 rest (181), 105 bodies (91). Not the same tick, so only roughly comparable.
 * What is known about a thing (`Track`) is never changed, only replaced. So a mark can keep it for free, and the colors are the same again after going back.
 * **Dani's first impression** (2026-12-29, in `smokers`): he likes very much how the resting background stands out, and that the small things are all green. The bodies feel like too many colors, because each smoker has its own. Stays as it is for now, to gather more experience.
+
+## Speed (2026-12-29)
+
+Dani likes to watch `smokers` at size 1024, but it only ran at 30 ticks per second, also long after the big bang. Milliseconds per tick with the colors "Kinds" and fade, drawn once per tick, from `pls bench --compare` (GeForce GTX 1050 Ti, Chrome):
+
+| Size and time | Before | Now | Ticks per second, 50 wanted |
+|---|---|---|---|
+| 512, big bang | 12.0 | 4.5 | 50 |
+| 512, from tick 2000 on | 7.3 | 3.0 | 50 |
+| 1024, big bang | 38.7 | 10.4 | 50 instead of 29 |
+| 1024, from tick 2000 on | 23.0 | 8.5 | 50 instead of 34 |
+
+The same code differs by up to 10 % from run to run, more at size 512. Measured again by another Claude, five times on the same computer, size 1024 was slower than in the table: about 14 ms and 39 to 44 ticks per second during the big bang, 12.5 ms and 49 to 50 after it. Nobody knows why; the numbers before were the same in both. So there is no reserve yet at size 1024.
+
+**The idea: work with pieces of rows (segments) instead of cells.** Side by side, living cells always belong to the same thing. At size 1024 there are a million cells, but `smokers` has at most about 42,000 segments, and 21,000 after the big bang.
+
+| Step | Before | Now |
+|---|---|---|
+| read the cells | 4 bytes per cell | the GPU packs 32 cells into one pixel (`alive-frag.ts`), 128 KB instead of 4 MB |
+| find and follow things | through all cells, several times | through the segments. How often two of them touch is calculated, not counted |
+| paint | on the CPU, then all cells back to the GPU | the GPU draws a rectangle in the new color over each segment (`stroke.ts`). State and label are never touched |
+| marks | 4 MB per mark for the things, not counted in the limit of the history | about 0.3 MB |
+
+* So half of Dani's idea to color in the shader: the painting is there. Which cells belong together stays on the CPU: a shader only sees the surroundings of a cell, and would need many passes for a large body.
+* The order in which things are found is the same as before. That matters: ids depend on it, colors on ids, and for what reaches around the whole world also its frame.
+* `RowIndex` finds pieces in a row without searching, and contacts with the same thing are added up before a `Map` is asked. Without both, size 1024 took 12.1 instead of 10.0 ms after the big bang. Looking across the edge only where there is one brought the rest.
+* **Not done:** a thread of its own for the colors, not needed any more, and everything that asks for things would have to wait for it. Hashing whole segments instead of cells would save up to 2.5 ms per tick, but only during the big bang.
+* What is left at size 1024 after the big bang: 6.4 of the 8.5 ms are finding and following things on the CPU. Size 2048 has four times as many.
+* **Compared with the old player**: 22 cases (15 rules, sizes 16 to 1024, 300 to 800 ticks each), looked at every tick up to size 256, every 4 at 512 and every 16 at 1024, all color modes, going back in time, clicking on a thing: every cell with its color, trail and label, and at every 20th look all ids and all that is known about things, were the same. That comparison noticed all of 11 mistakes made on purpose; `pls player` missed three of them, and now has checks for these (colors on the GPU, tiny worlds, contacts across the edge).
+* **Other worlds at size 1024** are faster, too, also those full of single cells: `cool_maze` with a random start (145,000 segments) 61 instead of 68 ms, `loom` 17 instead of 32, `roadworks` 1.8 instead of 17 (40 ticks each, measured once).
+
+`pls bench` measures the real player and always the same moments of `smokers`. It waits for the GPU by reading one pixel, because `gl.finish()` returns at once in Chrome. The big bang at size 1024 is measured up to tick 600, as the ticks from 300 on take the longest.
 
 ## Following a thing
 
@@ -84,7 +116,7 @@ On the donut it is the same, except for where the thing is (Dani and Claude chos
 * While following, zooming goes to the thing, otherwise to the middle of the donut as before.
 
 * Provisional, until Dani has tried it: a click may miss by 60 pixels, but at least 2 and at most 64 cells; the wording; how quickly the view follows (`POSITION_GAIN`, `BODY_POSITION_GAIN`, `GLIDE_MS`).
-* **Clicking on something that moves was hard** (Dani). Calculated for small moving things in `smokers`, if the click goes to where they were 200 ms ago (an assumption), zoomed in 4 times: with 12 pixels, 89 % of the clicks found nothing. With 60 it is 1 %, and 72 % hit the right thing at 25 ticks per second, but only 38 % at 50; the others hit a neighbor. So what counts is also where things were when the button went down, not when it came up. And moving the mouse by less than 20 pixels within 250 ms is no dragging.
+* **Clicking on something that moves was hard** (Dani). Calculated for small moving things in `smokers`, if the click goes to where they were 200 ms ago (an assumption), zoomed in 4 times: with 12 pixels, 89 % of the clicks found nothing. With 60 it is 1 %, and 72 % hit the right thing at 25 ticks per second, but only 38 % at 50; the others hit a neighbor. So what counts is also where things were when the button went down, not when it came up. And moving the mouse by less than 20 pixels within 250 ms is no dragging. Dani then hit 10 of 10, so the calculation was too pessimistic. An idea if it is ever needed: a frame around the thing under the mouse before the click.
 * The view does not jump to the middle of the thing at each tick, because a thing that changes its shape would shake the whole world. It learns the speed (alpha-beta filter), so it does not stay behind what moves steadily. After a click it needs some ticks to learn it.
 * Smokers still fidgeted (Dani), so the view follows large bodies half as fast: it trembles by 0.13 instead of 0.26 cells per tick, and is 2.6 instead of 1.8 cells away from the middle of the frame on average (only 4 bodies in `smokers`, 100 ticks, 2026-12-29). Rejected: following the center of mass instead of the middle of the frame. Alone it only gives 0.21, together 0.10, too little for more code. The frame shows how large the thing is at this tick, so it goes on fidgeting.
 * It costs nothing with the colors "Things", "Kinds" and "Story", which follow all things anyway: `smokers` at size 512 still runs at 50 ticks per second. With the colors of ancestry the player follows things only as long as one is chosen.

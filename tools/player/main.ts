@@ -13,7 +13,7 @@
 import { type Browser, openBrowser } from "./browser.ts";
 import { checkColoring, checkColors, checkFade, checkRemembered } from "./checks/colors.ts";
 import { checkCycle } from "./checks/cycle.ts";
-import { checkGroups, checkKinds } from "./checks/kinds.ts";
+import { checkEdges, checkGroups, checkKinds, checkPainting } from "./checks/kinds.ts";
 import { checkMoment, checkTabs, checkTitle } from "./checks/links.ts";
 import { checkMarks } from "./checks/marks.ts";
 import { checkFamous, checkRuleButtons, checkWrongRules } from "./checks/rules.ts";
@@ -60,6 +60,8 @@ async function check(isRecording: boolean): Promise<void> {
         await checkRemembered(browser, report, recorded[2]);
         await checkKinds(browser, report);
         await checkGroups(browser, report);
+        await checkEdges(browser, report);
+        await checkPainting(browser, report, recorded[2]);
         await checkPursuit(browser, report);
         await checkClicks(browser, report, recorded[2]);
         await checkDonutClicks(browser, report, recorded[2]);

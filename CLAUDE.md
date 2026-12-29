@@ -46,6 +46,8 @@ pls build                                     # bundles web/player/src/ to web/p
 pls coverage                                  # tests with coverage, minimum 90 %
 pls player                                    # the real player in an invisible Chrome: same simulation as recorded? Before and after every change to it, not part of pls check
 pls player --compare HEAD                     # does it still look as in this commit? Pictures of the page, pixel by pixel; differing ones in build/player-compare/
+pls bench                                     # how fast the player is, and where the time goes; pls bench 1024 for some of the benchmarks, about 40 s for all
+pls bench --compare HEAD                      # before and after: also the player of this commit, about 100 s. Before and after every change for more speed
 pls format                                    # format and apply safe lint fixes
 ```
 
@@ -62,8 +64,8 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `web/player/` | the player: TypeScript and WebGL, opens directly from disk after `pls build`. Public at https://dapaulid.github.io/life/web/player, published by `.github/workflows/pages.yml` |
 | `web/player/index.html`, `main.css` | the page, written by hand. Loads only `player.js`, which is built from `src/` and not in Git |
 | `web/player/src/main.ts` | starts the player and connects the others: what happens when the user does something. Its first import has to stay `console-redirect.ts`, which logs the errors of all others |
-| `web/player/src/playback.ts`, `coloring.ts`, `things.ts`, `kinds.ts`, `pursuit.ts` | runs a world, pauses, goes back in time; the choice of colors; follows single things on the CPU for "Things", "Kinds" and "Story"; tells whether a thing rests, moves or is a large body; goes with a single thing that was clicked on. The simulation stays on the GPU, only the colors are painted over after each tick |
-| `web/player/src/world/` | one world, without page and picture: rule, simulation on the GPU, history, labels, and noticing when it repeats |
+| `web/player/src/playback.ts`, `coloring.ts`, `things.ts`, `patterns.ts`, `kinds.ts`, `pursuit.ts` | runs a world, pauses, goes back in time; the choice of colors; follows single things on the CPU for "Things", "Kinds" and "Story"; finds which cells belong together; tells whether a thing rests, moves or is a large body; goes with a single thing that was clicked on. The simulation stays on the GPU, only the colors are painted over after each tick |
+| `web/player/src/world/` | one world, without page and picture: rule, simulation on the GPU, living cells as pieces of rows (`segments.ts`), history, labels, and noticing when it repeats |
 | `web/player/src/view/` | the picture: `viewport.ts` rolls the world, which has no edge, and zooms, only the view, never the cells; `donut.ts` shows it as a torus in 3D, an experiment (2026-12-28), with square cells that are small in the hole |
 | `web/player/src/page/` | the page: `controls.ts` is the only place that reads and writes its elements; address, saved settings, errors shown on the page |
 | `web/player/src/shaders/`, `gl/` | the simulation itself runs in the fragment shader (`ca2d-frag.ts`); small helpers for WebGL |
@@ -87,7 +89,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `src/bigbang/workers.py` | what the processes of a whole night have in common |
 | `finds/` | not in Git: one folder per search with its album, `all.jsonl` with every find of all searches. Good ones become scenes |
 | `tools/view.py` | `pls view` |
-| `tools/player/` | `pls player`, in TypeScript, which Node runs without a build. `checks/` has one file per topic, `page.ts` runs functions in the page, `browser.ts` controls Chrome. Only `--compare` needs a package to run, esbuild |
+| `tools/player/` | `pls player`, in TypeScript, which Node runs without a build. `checks/` has one file per topic, `page.ts` runs functions in the page, `browser.ts` controls Chrome. `bench.ts` is `pls bench`. Only `--compare` needs a package to run, esbuild |
 | `tests/data/player.json` | cells and labels recorded from the real player in Chrome. Must only change when the player's simulation changes on purpose |
 | `src/life.py` | the search of 2020: random rules until one passes a filter, then a live plot. Overwrites `data/rules/last_random.json` |
 | `src/rule.py`, `src/world.py` | rule and world of 2020 |

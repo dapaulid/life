@@ -12,7 +12,7 @@ type Box = [left: number, bottom: number, width: number, height: number];
 // With things made by hand, as in checkKinds().
 export async function checkPursuit(browser: Browser, report: Report): Promise<void> {
     await browser.open(PLAYER);
-    const seen = await inPage(browser, ({ player }) => {
+    const seen = await inPage(browser, ({ player, packAlive }) => {
         const SIZE = 128;
         const draw = (boxes: Box[]) => {
             const state = new Uint32Array(SIZE * SIZE);
@@ -22,7 +22,7 @@ export async function checkPursuit(browser: Browser, report: Report): Promise<vo
                     state[(x & (SIZE - 1)) + (y & (SIZE - 1)) * SIZE] = 0x01FFFFFF;
                 }
             }
-            return state;
+            return packAlive(state);
         };
         // follows the thing at this cell from tick 0 on
         const follow = (boxesAt: (tick: number) => Box[], column: number, row: number) => {
@@ -151,15 +151,16 @@ export async function checkClicks(browser: Browser, report: Report, world: Recor
         choose("rngSpeed", markSpeed);
         const state = () => player.getCurrentState().join();
         const untouched = state();
-        const follower = new player.ThingFollower(size, 0, player.getCurrentState());
+        const follower = new player.ThingFollower(size, 0, page.packAlive(player.getCurrentState()));
+        const ids = page.idsOf(follower, size);
         let chosen = 0; // a cell of the thing
         const clickThing = () => clickCell(chosen % size, Math.floor(chosen / size));
-        const empty = follower.ids.findIndex((_, i) =>
+        const empty = ids.findIndex((_, i) =>
             follower.findNear(i % size, Math.floor(i / size), 8) == null);
 
         const isFreeAtFirst = player.pursuit == null && text() == "";
         // one that moves, otherwise nobody would notice when the view stays behind
-        const firstCells = [...new Set(follower.ids)].filter(id => id != 0).map(id => follower.ids.indexOf(id));
+        const firstCells = [...new Set(ids)].filter(id => id != 0).map(id => ids.indexOf(id));
         for (chosen of firstCells) {
             clickThing();
             if (text().startsWith("moving ")) {

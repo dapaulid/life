@@ -1,10 +1,10 @@
-import type { GlxContext, ProgramState } from "../gl/glx";
+import type { GlxContext } from "../gl/glx";
 import { type Cells, createCells } from "./cells";
 import { CycleDetector, hashCells } from "./cycle";
 import { History } from "./history";
 import { labelPatterns } from "./labels";
 import type { Rule } from "./rule";
-import { Simulation } from "./simulation";
+import { type CellPrograms, Simulation } from "./simulation";
 
 const HISTORY_BYTES = 1024*1024*100;
 
@@ -19,10 +19,10 @@ export class World {
     private readonly initialState: Cells | undefined; // missing if it is too large for the history
     private readonly cycleDetector: CycleDetector;
 
-    constructor(gl: GlxContext, program: ProgramState, rule: Rule, size: number, initial: string) {
+    constructor(gl: GlxContext, programs: CellPrograms, rule: Rule, size: number, initial: string) {
         this.size = size;
         this.rule = rule;
-        this.simulation = new Simulation(gl, program, rule, size, createCells(size, initial));
+        this.simulation = new Simulation(gl, programs, rule, size, createCells(size, initial));
         this.setMark();
         this.initialState = this.history.get(0);
         this.cycleDetector = new CycleDetector(size, (tick, offsets) => this.replay(tick, offsets));

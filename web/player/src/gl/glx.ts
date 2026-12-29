@@ -2,10 +2,12 @@
 
 const GLX_STATE = Symbol("GLX_STATE"); // of the program in use
 const GLX_UNITS = Symbol("GLX_UNITS"); // texture units, shared by all programs
+const GLX_INSTANCING = Symbol("GLX_INSTANCING"); // the extension for it
 
 export type GlxContext = WebGLRenderingContext & {
     [GLX_STATE]?: ProgramState;
     [GLX_UNITS]?: number;
+    [GLX_INSTANCING]?: ANGLE_instanced_arrays;
 };
 
 type Vector = readonly number[] | Float32Array;
@@ -27,6 +29,7 @@ interface Attribute {
     location: number;
     size: number; // dimensions, once it has data
     buffer: WebGLBuffer | null;
+    isPerInstance: boolean; // otherwise per vertex
 }
 
 export interface ProgramState {
@@ -34,6 +37,7 @@ export interface ProgramState {
     setters: Map<string, (value: UniformValue) => void>;
     attributes: Map<string, Attribute>;
     numElements: number;
+    numInstances: number | null; // null if it is only drawn once
 }
 
 interface TextureOptions {
@@ -52,6 +56,11 @@ export function createContext(canvas: HTMLCanvasElement, attributes: WebGLContex
     if (!gl) {
         throw Error("this browser offers no WebGL");
     }
+    const instancing = gl.getExtension("ANGLE_instanced_arrays");
+    if (!instancing) {
+        throw Error("the WebGL of this browser cannot draw many things at once (ANGLE_instanced_arrays)");
+    }
+    gl[GLX_INSTANCING] = instancing;
     return gl;
 }
 
@@ -121,8 +130,30 @@ export function setAttributes(gl: GlxContext, attributes: Record<string, Attribu
     }
 }
 
+// From now on, the program draws everything once for each of these: so many numbers
+// of data in a row as the attribute has dimensions, for the next draw().
+export function setInstances(gl: GlxContext, name: string, size: number, data: Float32Array): void {
+    const state = getState(gl);
+    const attribute = state.attributes.get(name);
+    if (!attribute) {
+        throw Error("unknown attribute: " + name);
+    }
+    if (!attribute.buffer) {
+        Object.assign(attribute, { size, buffer: gl.createBuffer(), isPerInstance: true });
+        bindAttribute(gl, attribute);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, attribute.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
+    state.numInstances = data.length / size;
+}
+
 export function draw(gl: GlxContext): void {
-    gl.drawArrays(gl.TRIANGLES, 0, getState(gl).numElements);
+    const { numElements, numInstances } = getState(gl);
+    if (numInstances == null) {
+        gl.drawArrays(gl.TRIANGLES, 0, numElements);
+    } else {
+        gl[GLX_INSTANCING]?.drawArraysInstancedANGLE(gl.TRIANGLES, 0, numElements, numInstances);
+    }
 }
 
 export function createTexture(gl: GlxContext, options: TextureOptions): WebGLTexture {
@@ -175,7 +206,7 @@ function compile(gl: GlxContext, type: GLenum, source: string): WebGLShader {
 }
 
 function readState(gl: GlxContext, program: WebGLProgram): ProgramState {
-    const state: ProgramState = { program, setters: new Map(), attributes: new Map(), numElements: 0 };
+    const state: ProgramState = { program, setters: new Map(), attributes: new Map(), numElements: 0, numInstances: null };
 
     const numUniforms: number = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
     for (let i = 0; i < numUniforms; i++) {
@@ -198,7 +229,7 @@ function readState(gl: GlxContext, program: WebGLProgram): ProgramState {
         const info = gl.getActiveAttrib(program, i);
         if (info) {
             const location = gl.getAttribLocation(program, info.name);
-            state.attributes.set(info.name, { location, size: 0, buffer: null });
+            state.attributes.set(info.name, { location, size: 0, buffer: null, isPerInstance: false });
         }
     }
     return state;
@@ -209,6 +240,8 @@ function bindAttribute(gl: GlxContext, attribute: Attribute): void {
     // Point an attribute to the currently bound VBO
     gl.vertexAttribPointer(attribute.location, attribute.size, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(attribute.location);
+    // belongs to the location, which the next program uses for something else
+    gl[GLX_INSTANCING]?.vertexAttribDivisorANGLE(attribute.location, attribute.isPerInstance ? 1 : 0);
 }
 
 // only for the types that our shaders use

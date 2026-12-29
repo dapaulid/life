@@ -28,6 +28,12 @@ tasks:
     run: node tools/player/main.ts
     output: stream
 
+  bench:
+    desc: how fast the player is, and where the time goes ([NAME] for some benchmarks, --compare COMMIT for before and after)
+    deps: [build]
+    run: node tools/player/bench.ts
+    output: stream
+
   packages:
     desc: install the packages from package-lock.json (runs by itself before build and typecheck-player)
     run: npm ci

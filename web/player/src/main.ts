@@ -12,7 +12,7 @@ import { Pursuit } from "./pursuit";
 import { Renderer } from "./view/renderer";
 import type { Area } from "./view/viewport";
 import { Rule } from "./world/rule";
-import { createCellProgram, setFade } from "./world/simulation";
+import { createCellPrograms, setFade } from "./world/simulation";
 import { World } from "./world/world";
 
 const DEFAULT_TITLE = document.title;
@@ -60,8 +60,8 @@ const controls = new Controls({
     saveSettings: () => saveSettings(controls.settings),
 });
 const gl = glx.createContext(controls.canvas, { antialias: true });
-const cellProgram = createCellProgram(gl);
-const renderer = new Renderer(gl, controls.canvas, cellProgram, () => playback.world.simulation.texture,
+const cellPrograms = createCellPrograms(gl);
+const renderer = new Renderer(gl, controls.canvas, cellPrograms.tick, () => playback.world.simulation.texture,
     aim, () => playback.stopPursuit());
 const { viewPort } = renderer;
 
@@ -113,7 +113,7 @@ function createWorld(rule: Rule): World {
     const famous = famousName(config);
     controls.showFamous(famous);
     document.title = name || famous || exampleName(config.rule) || DEFAULT_TITLE;
-    return new World(gl, cellProgram, rule, controls.worldSize, config.initial);
+    return new World(gl, cellPrograms, rule, controls.worldSize, config.initial);
 }
 
 // instead of a link with a broken rule, which stays to be seen with what is wrong with it
@@ -276,7 +276,7 @@ function toggleDonut(): void {
 }
 
 function changeFade(): void {
-    setFade(gl, cellProgram, controls.isFading);
+    setFade(gl, cellPrograms.tick, controls.isFading);
 }
 
 function changeColors(): void {

@@ -8,12 +8,14 @@ import { MARK_SPEED } from "./marks.ts";
 
 export async function checkColors(browser: Browser, report: Report, world: RecordedWorld): Promise<void> {
     await browser.open(`${linkTo(world)}&tick=300`);
-    const seen = await inPage(browser, ({ player, click, choose, tickTo, isAlive, colorOf, cells }, markSpeed) => {
+    const seen = await inPage(browser, (page, markSpeed) => {
+        const { player, click, choose, tickTo, isAlive, packAlive, idsOf, colorOf, cells } = page;
         const living = () => player.getCurrentState().map(cell => isAlive(cell) ? cell : 0).join();
         // how many patterns have more than one color
         const countMixed = () => {
             const state = player.getCurrentState();
-            const patterns = new player.ThingFollower(player.world.width, 0, state).ids;
+            const size = player.world.width;
+            const patterns = idsOf(new player.ThingFollower(size, 0, packAlive(state)), size);
             const colors = new Map<number, Set<number>>();
             state.forEach((cell, i) => {
                 if (isAlive(cell)) {

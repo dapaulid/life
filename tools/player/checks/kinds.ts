@@ -6,6 +6,7 @@ import path from "node:path";
 import type { Browser } from "../browser.ts";
 import { inPage } from "../page.ts";
 import { PLAYER, ROOT } from "../paths.ts";
+import { linkTo, type RecordedWorld } from "../recording.ts";
 import type { Report } from "../report.ts";
 
 const COLORING = path.join(ROOT, "web", "player", "src", "coloring.json");
@@ -14,13 +15,13 @@ type Thing = [x: number, y: number][]; // its cells
 
 export async function checkKinds(browser: Browser, report: Report): Promise<void> {
     await browser.open(PLAYER);
-    const seen = await inPage(browser, ({ player, colorOf }) => {
+    const seen = await inPage(browser, ({ player, packAlive, applyStrokes, colorOf }) => {
         const SIZE = 128, ALIVE = 0x01FFFFFF, WHITE = 0xFFFFFF;
         const rectangle = (left: number, bottom: number, width: number, height: number): Thing =>
             Array.from({ length: width * height }, (_, i) => [left + i % width, bottom + Math.floor(i / width)]);
         // what is alive at a tick -> the color of the first cell of each thing, at each tick
         const watch = (thingsAt: (tick: number) => Thing[], ticks: number) => {
-            const follower = new player.ThingFollower(SIZE, -1, new Uint32Array(SIZE * SIZE));
+            const follower = new player.ThingFollower(SIZE, -1, packAlive(new Uint32Array(SIZE * SIZE)));
             return Array.from({ length: ticks }, (_, tick) => {
                 const spots = thingsAt(tick).map(thing =>
                     thing.map(([x, y]) => (x & (SIZE - 1)) + (y & (SIZE - 1)) * SIZE));
@@ -28,8 +29,8 @@ export async function checkKinds(browser: Browser, report: Report): Promise<void
                 for (const spot of spots.flat()) {
                     state[spot] = ALIVE;
                 }
-                follower.advance(tick, state);
-                follower.paint(state, "kinds");
+                follower.advance(tick, packAlive(state));
+                applyStrokes(state, follower.paint("kinds"));
                 return spots.map(([first]) => colorOf(state[first]));
             });
         };
@@ -85,7 +86,7 @@ export async function checkKinds(browser: Browser, report: Report): Promise<void
 export async function checkGroups(browser: Browser, report: Report): Promise<void> {
     await browser.open(PLAYER);
     const { reach } = JSON.parse(fs.readFileSync(COLORING, "utf-8")) as { reach: number };
-    const differences = await inPage(browser, ({ player, isAlive }, reach) => {
+    const differences = await inPage(browser, ({ player, isAlive, packAlive, idsOf }, reach) => {
         const SIZE = 64;
         const groupsOf = (state: Uint32Array) => {
             const groups = new Uint32Array(state.length);
@@ -115,8 +116,63 @@ export async function checkGroups(browser: Browser, report: Report): Promise<voi
         // from single cells to a full world; in between, things reach around it
         return [0.01, 0.02, 0.03, 0.04, 0.05, 0.1, 0.5, 0.9, 1].filter(density => {
             const state = new Uint32Array(SIZE * SIZE).map(() => Math.random() < density ? 0x01FFFFFF : 0);
-            return new player.ThingFollower(SIZE, 0, state).ids.join() != groupsOf(state).join();
+            const follower = new player.ThingFollower(SIZE, 0, packAlive(state));
+            return idsOf(follower, SIZE).join() != groupsOf(state).join();
         });
     }, reach);
     report(differences.length == 0, "what belongs together is found as by a simple search");
+}
+
+// A single cell steps across the edge: only there the player can see that it is still
+// the same thing.
+export async function checkEdges(browser: Browser, report: Report): Promise<void> {
+    await browser.open(PLAYER);
+    const isSame = await inPage(browser, ({ player, packAlive }) => {
+        const SIZE = 64;
+        const step = (from: [number, number], to: [number, number]) => {
+            const cellAt = ([x, y]: [number, number]) => {
+                const state = new Uint32Array(SIZE * SIZE);
+                state[y * SIZE + x] = 0x01FFFFFF;
+                return packAlive(state);
+            };
+            const follower = new player.ThingFollower(SIZE, 0, cellAt(from));
+            const id = follower.idAt(...from);
+            follower.advance(1, cellAt(to));
+            return id != 0 && follower.idAt(...to) == id;
+        };
+        const last = SIZE - 1;
+        return step([last, 5], [0, 5]) && step([0, 5], [last, 5]) && step([5, last], [5, 0]) &&
+            step([5, 0], [5, last]) && step([last, last], [0, 0]) && !step([5, 5], [7, 5]);
+    });
+    report(isSame, "what steps across the edge is still the same thing");
+}
+
+// The GPU packs and paints the cells. Here the same without it, also in a world so
+// tiny that a row does not fill a pixel of the packed cells.
+export async function checkPainting(browser: Browser, report: Report, world: RecordedWorld): Promise<void> {
+    for (const size of [16, 64]) {
+        await browser.open(linkTo({ ...world, size, start: "random" }));
+        const isSame = await inPage(browser, ({ player, click, choose, packAlive, applyStrokes }, size) => {
+            if (!player.paused) {
+                click("btnPause");
+            }
+            return (["things", "kinds", "story"] as const).every(mode => {
+                choose("cbxColors", mode);
+                click("btnResetWorld");
+                const state = player.getCurrentState();
+                const follower = new player.ThingFollower(size, 0, packAlive(state));
+                for (let tick = 1; tick <= 40; tick++) {
+                    player.step(1);
+                    const seen = player.getCurrentState(), expected = seen.slice();
+                    follower.advance(tick, packAlive(seen));
+                    applyStrokes(expected, follower.paint(mode));
+                    if (seen.join() != expected.join()) {
+                        return false;
+                    }
+                }
+                return true;
+            });
+        }, size);
+        report(isSame, `the GPU gives each cell the color of its thing, size ${size}`);
+    }
 }

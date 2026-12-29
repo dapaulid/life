@@ -1,20 +1,19 @@
 // Does the player still look as in another commit?
 
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { type Browser, openBrowser } from "./browser.ts";
 import { inPage, type PageTools } from "./page.ts";
 import { PLAYER, ROOT } from "./paths.ts";
 import { linkTo, readRecording } from "./recording.ts";
+import { unpack } from "./unpack.ts";
 
 // not the same as for the checks: the browser remembers the size of its window there
 const PROFILE = path.join(ROOT, "build", "player-compare-profile");
 const FOLDER = path.join(ROOT, "build", "player-compare");
 
 export async function compare(commit: string): Promise<void> {
-    const oldPage = await unpack(commit);
+    const oldPage = await unpack(commit, FOLDER);
     // drawn by the GPU, the sliders differ by one shade from run to run
     const browser = await openBrowser(PROFILE, ["--window-size=1100,900", "--disable-gpu-rasterization"]);
     try {
@@ -37,25 +36,6 @@ export async function compare(commit: string): Promise<void> {
     } finally {
         await browser.close();
     }
-}
-
-// the player of this commit, returns its address
-async function unpack(commit: string): Promise<string> {
-    fs.rmSync(FOLDER, { recursive: true, force: true });
-    fs.mkdirSync(FOLDER, { recursive: true });
-    // data/worlds: the hall of fame in the player reads it
-    execFileSync("git", ["archive", `--output=${FOLDER}/old.tar`, commit, "web/player", "data/worlds"], { cwd: ROOT });
-    execFileSync("tar", ["-xf", "old.tar"], { cwd: FOLDER }); // relative, some take C: for a computer
-    const old = path.join(FOLDER, "web", "player");
-    const source = path.join(old, "src", "main.ts");
-    if (fs.existsSync(source)) { // it was plain JavaScript before
-        const { build } = await import("esbuild"); // options as in pls.yml
-        await build({
-            entryPoints: [source], outfile: path.join(old, "player.js"),
-            bundle: true, format: "iife", target: "es2022",
-        });
-    }
-    return pathToFileURL(path.join(old, "index.html")).href;
 }
 
 async function takePictures(browser: Browser, page: string): Promise<Map<string, Buffer>> {

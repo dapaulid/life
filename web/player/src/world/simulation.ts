@@ -1,20 +1,34 @@
 import * as glx from "../gl/glx";
 import * as m3 from "../gl/m3";
+import { ALIVE_FRAG, ALIVE_VERT } from "../shaders/alive-frag";
 import { CA2D_FRAG } from "../shaders/ca2d-frag";
 import { CA2D_VERT } from "../shaders/ca2d-vert";
+import { STROKE_FRAG, STROKE_VERT } from "../shaders/stroke";
 import { ALIVE, type Cells, DEAD } from "./cells";
 import { LABEL_COLORS } from "./labels";
 import type { Rule } from "./rule";
+import { type AliveBits, wordsPerRow } from "./segments";
 
-// The program with the shader that calculates a tick. It also draws the world as
-// a square, and is the same for all worlds.
-export function createCellProgram(gl: glx.GlxContext): glx.ProgramState {
-    const program = glx.createProgram(gl, CA2D_VERT, CA2D_FRAG);
+export const NUMBERS_PER_STROKE = 4;
+
+// the same for all worlds
+export interface CellPrograms {
+    tick: glx.ProgramState; // also draws the world as a square
+    alive: glx.ProgramState; // which cells are alive, as bits
+    stroke: glx.ProgramState; // new colors for some cells
+}
+
+export function createCellPrograms(gl: glx.GlxContext): CellPrograms {
+    const alive = glx.createProgram(gl, ALIVE_VERT, ALIVE_FRAG);
+    glx.setAttributes(gl, { a_position: glx.rectangle(-1.0, -1.0, 2.0, 2.0) });
+    const stroke = glx.createProgram(gl, STROKE_VERT, STROKE_FRAG);
+    glx.setAttributes(gl, { a_corner: glx.rectangle(0.0, 0.0, 1.0, 1.0) });
+    const tick = glx.createProgram(gl, CA2D_VERT, CA2D_FRAG);
     glx.setAttributes(gl, {
         a_position  : glx.rectangle(-1.0, -1.0, 2.0, 2.0),
         a_cellCoord : glx.rectangle( 0.0,  0.0, 1.0, 1.0),
     });
-    return program;
+    return { tick, alive, stroke };
 }
 
 // whether dying cells leave a trail, from the next tick on
@@ -26,19 +40,28 @@ export function setFade(gl: glx.GlxContext, program: glx.ProgramState, isOn: boo
 // The cells of one world, on the GPU.
 export class Simulation {
     private readonly gl: glx.GlxContext;
-    private readonly program: glx.ProgramState;
+    private readonly programs: CellPrograms;
     private readonly size: number;
     private readonly frameBuffer: WebGLFramebuffer;
+    private readonly aliveBits: WebGLTexture;
     private currentState: WebGLTexture;
     private lastState: WebGLTexture;
 
-    constructor(gl: glx.GlxContext, program: glx.ProgramState, rule: Rule, size: number, cells: Cells) {
+    constructor(gl: glx.GlxContext, programs: CellPrograms, rule: Rule, size: number, cells: Cells) {
         this.gl = gl;
-        this.program = program;
+        this.programs = programs;
         this.size = size;
         this.frameBuffer = gl.createFramebuffer();
         this.lastState = this.createState(null);
         this.currentState = this.createState(cells);
+        this.aliveBits = glx.createTexture(gl, {
+            src: null,
+            width: wordsPerRow(size),
+            height: size,
+            min: gl.NEAREST,
+            mag: gl.NEAREST,
+            wrap: gl.CLAMP_TO_EDGE,
+        });
         this.setRule(rule);
     }
 
@@ -52,7 +75,7 @@ export class Simulation {
         const { gl } = this;
         gl.viewport(0, 0, this.size, this.size);
 
-        glx.useProgram(gl, this.program);
+        glx.useProgram(gl, this.programs.tick);
         glx.setUniforms(gl, {
             u_tick    : true,
             u_matrix  : m3.identity(),
@@ -84,10 +107,42 @@ export class Simulation {
         return cells;
     }
 
+    // Which cells are alive, much faster than read(). Into target, if there is one.
+    readAlive(target?: AliveBits): AliveBits {
+        const { gl, size } = this;
+        const width = wordsPerRow(size);
+        const alive = target ?? new Uint32Array(width * size);
+        glx.useProgram(gl, this.programs.alive);
+        glx.setUniforms(gl, { u_world: this.currentState, u_size: size });
+        gl.bindFramebuffer(gl.FRAMEBUFFER, this.frameBuffer);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.aliveBits, 0);
+        gl.viewport(0, 0, width, size);
+        glx.draw(gl);
+        gl.readPixels(0, 0, width, size, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(alive.buffer));
+        this.prepareTicks();
+        return alive;
+    }
+
+    // Gives cells new colors, their states and labels stay. For each stroke first and
+    // last column, row and color, the latter as in a cell.
+    paint(strokes: Float32Array): void {
+        const { gl, size } = this;
+        glx.useProgram(gl, this.programs.stroke);
+        glx.setUniforms(gl, { u_size: size });
+        glx.setInstances(gl, "a_stroke", NUMBERS_PER_STROKE, strokes);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, this.frameBuffer);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.currentState, 0);
+        gl.viewport(0, 0, size, size);
+        gl.colorMask(true, true, true, false);
+        glx.draw(gl);
+        gl.colorMask(true, true, true, true);
+        this.prepareTicks();
+    }
+
     write(cells: Cells): void {
         const { gl, size } = this;
         // also selects its texture unit, otherwise we might replace the rule in another one
-        glx.useProgram(gl, this.program);
+        glx.useProgram(gl, this.programs.tick);
         glx.setUniforms(gl, { u_world: this.currentState });
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA,
             size, size, 0, gl.RGBA,
@@ -132,7 +187,7 @@ export class Simulation {
              1.0 * dx, -1.0 * dy,
         ];
 
-        glx.useProgram(gl, this.program);
+        glx.useProgram(gl, this.programs.tick);
         glx.setUniforms(gl, {
             u_states  : rule.states,
             u_ruleSize: rule.length,
