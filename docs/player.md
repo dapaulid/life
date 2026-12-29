@@ -39,3 +39,19 @@ How the player is built, and why so. Rebuilt in TypeScript on 2026-12-28 and 29,
 * `npx` instead of `node node_modules/esbuild/bin/esbuild`: outside of Windows, esbuild may replace that file by a native program, which `node` cannot run.
 * The title check of `pls player` presses mutate only once. Because `mutate()` rounds (known problems in `CLAUDE.md`), it can fail by chance, about once in 1024 runs.
 * A new check is only worth something if it fails when the player is broken on purpose. Try it.
+
+## Next: colors by kind (agreed on 2026-12-29)
+
+A fourth choice "Kinds", next to the other three, provisional until Dani has played with it. Idea by Dani: tell the creatures of `smokers` apart when zoomed out. He finds the preview promising (`scratchpad/brainstorm/kinds.py`, picture `smokers-colors.png`, one still image at size 512, tick 3000).
+
+| Color | What the thing does |
+|---|---|
+| gray | rests |
+| green, blue | keeps its shape and moves; one color per direction |
+| pale yellow | small, no fixed shape yet |
+| strong warm colors | a large body (15 cells or more), each its own color |
+
+* What belongs together stays as in `things.ts` (cells at most 3 apart). Two bodies that touch count as one.
+* **To solve:** the preview puts each small thing alone into an empty world (`Observer` in `species.py`), which the player cannot do. `things.ts` already knows the shapes of each thing and when it had them: a shape that comes back at the same place rests, at another place moves.
+* **To check:** do the colors stay calm while bodies merge and fall apart all the time? Is it fast enough at size 512, where "Things" makes about 100 ticks per second?
+* In the preview all movers came out green, because the name of the direction contains the distance ("1 up").

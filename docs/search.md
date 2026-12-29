@@ -574,6 +574,15 @@ Dani let two Claudes think about the project without him. Results are in [what-w
 | Album | pictures at ticks 1000, 3000 and 5000, no ranking | one number has failed us three times |
 | First | the fourth blind test: do worlds that still invent get more points? | if not, it is not worth a night |
 
+**Not decided or not done yet:**
+
+* **Fourth blind test:** `scratchpad/blind4/index.md` waits for Dani. 10 bred finds with freshness of at least 0.3 against 10 bred ones below 0.05, the key is in `key.json`. Fixed before: success from 1.0 points of difference on, if chance does that in less than 5 % of the draws. With 10 per group only a large difference shows; a clear answer needs about 25.
+* **`pls breed`** is still the old one, Dani asked to wait with it.
+* **Another day with a guest Claude** (Dani, 2026-12-29): agreed to do it again some time, with one question instead of many topics. A good one could be: is there a world of level 4, in which creatures need each other?
+* **Names of finds:** two searches at the same time would give the same number twice (`album.py`).
+* **The code of 2020** directly in `src/` could go. It is Dani's, he decides.
+* **Not looked at yet:** the 50 inventive finds (pictures would spoil the blind test), and K1, a different child of `smokers` with growing checkered triangles (`f2-38` in `experiments/c9/`).
+
 ### What is still open (2026-12-28)
 
 | What | State |
