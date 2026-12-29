@@ -111,9 +111,9 @@ export async function checkColoring(browser: Browser, report: Report, world: Rec
         const colors = new Set(colored.filter(isAlive).map(colorOf));
         const isColored = isWhole(colored) && !colored.some(isWhite) && colors.size > 1 && isSameLife(colored);
         choose("cbxColors", "things");
-        const isOff = element("btnLabel").disabled;
+        const isOff = element("btnLabel").hidden;
         choose("cbxColors", "ancestry");
-        return { isColored, isOnlyForAncestry: isOff && !element("btnLabel").disabled };
+        return { isColored, isOnlyForAncestry: isOff && !element("btnLabel").hidden };
     }, { size: world.size });
     report(seen.isColored, "the button gives all patterns a color");
     report(seen.isOnlyForAncestry, "but only with the colors of ancestry");

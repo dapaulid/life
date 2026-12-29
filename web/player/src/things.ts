@@ -49,9 +49,9 @@ export interface Snapshot {
     nextId: number;
 }
 
-const YOUNG_COLOR = [95, 95, 100];
-const CALM_COLOR = [60, 90, 150]; // only shapes it already had
-const NEW_COLOR = [255, 170, 30]; // only new ones
+export const YOUNG_COLOR = [95, 95, 100];
+export const CALM_COLOR = [60, 90, 150]; // only shapes it already had
+export const NEW_COLOR = [255, 170, 30]; // only new ones
 
 export class ThingFollower {
     keptId = 0; // of a thing we never forget, because somebody follows it
@@ -322,7 +322,7 @@ function countNeighbors(from: number, to: number, otherFrom: number, otherTo: nu
 
 // Steps of the golden ratio around the color wheel: things born one after the
 // other look very different.
-function distinctColor(id: number): Color {
+export function distinctColor(id: number): Color {
     const hue = (id * 0.618034) % 1 * 6;
     const lowest = [0.15, 0.5][id % 2]; // strong or pale
     return [0, 4, 2].map(shift => {

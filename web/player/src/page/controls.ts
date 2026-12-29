@@ -1,8 +1,10 @@
 import type { ColorMode } from "../coloring";
 import type { Playback } from "../playback";
+import type { ThingText } from "../pursuit";
 import { Rule } from "../world/rule";
 import type { World } from "../world/world";
 import { findButton, findElement, findInput, findSlider } from "./elements";
+import { createLegend } from "./legend";
 import type { WorldConfig } from "./link";
 import type { Settings } from "./settings";
 
@@ -42,7 +44,13 @@ export class Controls {
 
     private readonly outTPS = findElement("outTPS", HTMLOutputElement);
     private readonly outFPS = findElement("outFPS", HTMLOutputElement);
-    private readonly outThing = findElement("outThing", HTMLOutputElement);
+    private readonly thing = findElement("thing", HTMLDivElement);
+    private readonly outDoing = findElement("outDoing", HTMLOutputElement);
+    private readonly outCells = findElement("outCells", HTMLOutputElement);
+    private readonly outAge = findElement("outAge", HTMLOutputElement);
+    private readonly outEvent = findElement("outEvent", HTMLOutputElement);
+    private readonly legend = findElement("legend", HTMLDivElement);
+    private readonly ruleRow = findElement("ruleRow", HTMLDivElement);
     private readonly outTicksPerSec = findElement("outTicksPerSec", HTMLOutputElement);
     private readonly outTick = findElement("outTick", HTMLOutputElement);
     private readonly outCycle = findElement("outCycle", HTMLOutputElement);
@@ -54,6 +62,7 @@ export class Controls {
     private readonly cbxColors = findElement("cbxColors", HTMLSelectElement);
     private readonly nbrDensity = findInput("nbrDensity");
     private readonly cbxFade: HTMLInputElement;
+    private readonly cbxLegend: HTMLInputElement;
     private readonly rngTick: HTMLInputElement;
     private readonly rngSpeed: HTMLInputElement;
 
@@ -63,6 +72,7 @@ export class Controls {
     private readonly btnPreviousMark: HTMLButtonElement;
     private readonly btnNextMark: HTMLButtonElement;
     private readonly btnLabel: HTMLButtonElement;
+    private readonly btnRule: HTMLButtonElement;
 
     constructor(actions: Actions) {
         this.canvas.addEventListener("mousedown", e => actions.pressCanvas(e.clientX, e.clientY));
@@ -83,18 +93,24 @@ export class Controls {
         findButton("btnInvert", actions.invert);
         findButton("btnRandom", actions.random);
         this.btnLabel = findButton("btnLabel", actions.labelPatterns);
+        this.btnRule = findButton("btnRule", () => {
+            this.showRuleRow(!this.isRuleOpen);
+            actions.saveSettings();
+        });
 
         this.rngTick = findSlider("rngTick", actions.moveTickSlider);
         this.rngSpeed = findSlider("rngSpeed", actions.changeSpeed);
         this.cbxFade = findInput("cbxFade", actions.changeFade);
+        this.cbxLegend = findInput("cbxLegend", () => this.showLegend());
         this.cbxColors.addEventListener("change", actions.changeColors);
+        this.cbxColors.addEventListener("change", () => this.showLegend());
         this.cbxFamous.addEventListener("change", () => {
             if (this.cbxFamous.value) { // not the title of the list
                 actions.chooseFamous(this.cbxFamous.value);
             }
         });
         // at once and not when the tab closes: the next one may already be open
-        for (const input of [this.rngSpeed, this.cbxFade, this.cbxColors]) {
+        for (const input of [this.rngSpeed, this.cbxFade, this.cbxLegend, this.cbxColors]) {
             input.addEventListener("input", actions.saveSettings);
         }
 
@@ -111,6 +127,9 @@ export class Controls {
             rule = Rule.decode(this.edtRule.value.trim());
         } catch (e) {
             problem = e instanceof Error ? e.message : String(e);
+        }
+        if (problem) {
+            this.showRuleRow(true); // otherwise nobody would see it
         }
         this.edtRule.setCustomValidity(problem);
         this.edtRule.reportValidity();
@@ -152,7 +171,13 @@ export class Controls {
     }
 
     get settings(): Settings {
-        return { speed: this.rngSpeed.value, fade: this.cbxFade.checked, colors: this.cbxColors.value };
+        return {
+            speed: this.rngSpeed.value,
+            fade: this.cbxFade.checked,
+            colors: this.cbxColors.value,
+            legend: this.cbxLegend.checked,
+            rule: this.isRuleOpen,
+        };
     }
 
     // --- What the program enters ---
@@ -171,10 +196,13 @@ export class Controls {
         }
     }
 
-    enterSettings({ speed, fade, colors }: Settings): void {
+    enterSettings({ speed, fade, colors, legend, rule }: Settings): void {
         this.rngSpeed.value = String(speed);
         this.cbxFade.checked = Boolean(fade);
         this.cbxColors.value = String(colors);
+        this.cbxLegend.checked = Boolean(legend);
+        this.showLegend();
+        this.showRuleRow(Boolean(rule));
     }
 
     enterConfig({ size, rule, initial }: WorldConfig): void {
@@ -202,7 +230,7 @@ export class Controls {
     // which buttons can be used, and where the sliders are
     showState({ paused, world: { tick, history } }: Playback): void {
         this.outTicksPerSec.value = this.ticksPerSec + " tick/s";
-        this.btnLabel.disabled = this.colorMode != "ancestry";
+        this.btnLabel.hidden = this.colorMode != "ancestry";
         this.btnPause.className = paused ? "button icon-play" : "button icon-pause";
         this.btnTick.disabled = !paused;
         this.btnPreviousMark.disabled = history.empty() || (history.first >= tick);
@@ -232,19 +260,40 @@ export class Controls {
 
     showTick({ tick, cycle }: World): void {
         this.outTick.value = String(tick);
-        this.outCycle.value = cycle ? `↻ ${cycle.period} since ${cycle.start}` : "";
+        this.outCycle.value = cycle ? `repeats every ${cycle.period} ticks since tick ${cycle.start}` : "";
     }
 
-    // what we know about the thing we follow
-    showThing(text: string): void {
-        this.outThing.value = text;
+    // what we know about the thing we follow, null if there is none
+    showThing(text: ThingText | null): void {
+        this.thing.hidden = !text;
+        if (text) {
+            this.thing.classList.toggle("gone", !text.isAlive);
+            this.outDoing.value = text.doing;
+            this.outCells.value = text.cells;
+            this.outAge.value = text.age;
+            this.outEvent.value = text.event;
+        }
     }
 
     // per second
     showRates(ticks: number, frames: number, isTooSlow: boolean): void {
-        this.outTPS.value = "TPS: " + ticks;
+        this.outTPS.value = "TPS " + ticks;
         this.outTPS.classList.toggle("bad", isTooSlow);
-        this.outFPS.value = "FPS: " + frames;
+        this.outFPS.value = "FPS " + frames;
+    }
+
+    private showLegend(): void {
+        this.legend.hidden = !this.cbxLegend.checked;
+        this.legend.replaceChildren(...createLegend(this.colorMode));
+    }
+
+    private get isRuleOpen(): boolean {
+        return !this.ruleRow.hidden;
+    }
+
+    private showRuleRow(isOpen: boolean): void {
+        this.ruleRow.hidden = !isOpen;
+        this.btnRule.setAttribute("aria-pressed", String(isOpen));
     }
 }
 

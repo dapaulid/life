@@ -49,11 +49,11 @@ export interface Track {
     readonly motion: readonly [number, number] | null; // until its shape came back; null if it did not
 }
 
-const FULL_COLOR = [255, 255, 255];
-const RESTING_COLOR = [105, 105, 115];
-const UNSETTLED_COLOR = [200, 190, 120];
+export const FULL_COLOR = [255, 255, 255];
+export const RESTING_COLOR = [105, 105, 115];
+export const UNSETTLED_COLOR = [200, 190, 120];
 // counterclockwise, beginning with right; the diagonals are paler
-const DIRECTION_COLORS = [
+export const DIRECTION_COLORS = [
     [0, 200, 220], [140, 230, 200], // right, up right
     [60, 210, 90], [185, 225, 130], // up, up left
     [170, 110, 255], [200, 170, 255], // left, down left
@@ -92,7 +92,8 @@ export function kindColor({ isFull, isBody, colorId, motion }: Track): Color {
         return FULL_COLOR;
     }
     if (isBody) {
-        return bodyColor(colorId);
+        // steps of the golden ratio, so that bodies born one after the other look different
+        return bodyColor(colorId * 0.618034 % 1);
     }
     if (!motion) {
         return UNSETTLED_COLOR;
@@ -111,9 +112,9 @@ function distance(from: number, to: number, size: number): number {
     return way > size / 2 ? way - size : way;
 }
 
-// steps of the golden ratio, so that bodies born one after the other look different
-function bodyColor(id: number): Color {
-    const hue = (FIRST_HUE + HUE_RANGE * (id * 0.618034 % 1)) % 1 * 6;
+// part: 0 to 1, which one of all colors of bodies
+export function bodyColor(part: number): Color {
+    const hue = (FIRST_HUE + HUE_RANGE * part) % 1 * 6;
     return [0, 4, 2].map(shift => {
         const strength = Math.min(1, Math.max(0, Math.abs((hue + shift) % 6 - 3) - 1));
         return Math.round(255 * (0.15 + 0.85 * strength));

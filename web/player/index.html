@@ -12,63 +12,74 @@
 </head>
 <body>
 <div class="header">
-    <output id="outTPS"></output>
-    <output id="outThing" title="The thing you clicked on. Click beside it or drag the world to let it go"></output>
-    <output id="outFPS"></output>
+    <output class="panel" id="outTPS" title="Ticks per second, red if it cannot keep up"></output>
+    <output class="panel" id="outFPS" title="Pictures per second"></output>
+    <output class="panel" id="outCycle" title="The world repeats itself from here on"></output>
 </div>
-<canvas class="content space" id="canvas"></canvas>
+<div class="stage">
+    <canvas class="space" id="canvas"></canvas>
+    <!-- beside TPS and FPS, or over the picture if there is no room, see main.css -->
+    <div class="thing" id="thing" title="The thing you clicked on. Click beside it or drag the world to let it go" hidden>
+        <output class="panel" id="outDoing"></output>
+        <output class="panel" id="outCells"></output>
+        <output class="panel" id="outAge"></output>
+        <output class="panel" id="outEvent"></output>
+    </div>
+    <div class="legend" id="legend"></div>
+</div>
 <div class="footer">
     <div class="button-group">
+        <button class="button icon-ccw" id="btnResetWorld" title="Start again"></button>
+        <button class="button icon-to-start-alt" id="btnPreviousMark" title="Previous mark"></button>
         <button class="button icon-pause" id="btnPause" title="Pause/Resume"></button>
         <button class="button icon-to-end" id="btnTick" title="Tick"></button>
-        <button class="button icon-to-start-alt" id="btnPreviousMark" title="Previous mark"></button>
         <button class="button icon-to-end-alt" id="btnNextMark" title="Next mark"></button>
-        <button class="button icon-ccw" id="btnResetWorld" title="Reset World"></button>
     </div>
+    <label class="slider wide">Tick: <output id="outTick"></output><input type="range" id="rngTick" title="Tick" value="1" min="0" max="1"></label>
+    <label class="slider">Speed: <output id="outTicksPerSec"></output><input type="range" id="rngSpeed" title="Speed" min="0" max="9"></label>
     <div class="button-group">
-        <button class="button icon-zoom-in" id="btnZoomIn" title="Zoom in"></button>
         <button class="button icon-zoom-out" id="btnZoomOut" title="Zoom out"></button>
-        <button class="button icon-resize-normal" id="btnResetView" title="Reset View"></button>
+        <button class="button icon-zoom-in" id="btnZoomIn" title="Zoom in"></button>
+        <button class="button icon-resize-normal" id="btnResetView" title="Reset view"></button>
         <button class="button" id="btnDonut" title="Show the world as a donut">🍩</button>
     </div>
-    <div class="button-group">
-        <button class="button icon-floppy" id="btnSaveWorld" title="Save current world"></button>    
-    </div>    
-    <label for="rngTick">Tick:</label>
-    <input type="range" id="rngTick" title="Tick" value="1" min="0" max="1">
-    <output class="numeric" id="outTick"></output>
-    <output id="outCycle" title="The world repeats: period in ticks, and since which tick"></output>
-    <label for="rngSpeed">Speed:</label>
-    <input type="range" id="rngSpeed" title="Speed" min="0" max="9">
-    <output id="outTicksPerSec"></output>
-    <label><input type="checkbox" id="cbxFade">Fade</label>
-    <label for="cbxColors">Colors:</label>
-    <select id="cbxColors" title="Things: each thing keeps its own color. Kinds: gray rests, green to violet moves (one color per direction), pale yellow is small without a fixed shape, pink to orange is a large body, white is the full area of the big bang. Story: glows when a thing takes a shape it never had. Ancestry: which pattern of an early tick it comes from">
+</div>
+<div class="footer">
+    <label>World:
+    <select id="cbxFamous" title="Worlds we like, from our hall of fame">
+        <option value=""></option>
+    </select>
+    </label>
+    <label>Size:
+    <select id="cbxSize" dir="rtl" title="World size"></select>
+    </label>
+    <label>Colors:
+    <select id="cbxColors" title="Things: each thing keeps its own color. Kinds: what a thing does. Story: glows when a thing takes a shape it never had. Ancestry: which pattern of an early tick it comes from">
         <option value="things">Things</option>
         <option value="kinds">Kinds</option>
         <option value="story">Story</option>
         <option value="ancestry">Ancestry</option>
     </select>
+    </label>
     <button class="button icon-magic" id="btnLabel" title="Colorize current patterns"></button>
+    <label title="What the colors mean"><input type="checkbox" id="cbxLegend">Legend</label>
+    <label title="Dying cells leave a trail"><input type="checkbox" id="cbxFade">Fade</label>
+    <button class="button last" id="btnRule" title="Show the rule of this world, its DNA">🧬</button>
 </div>
-<div class="footer">
-    <select id="cbxFamous" title="Worlds we like, from our hall of fame">
-        <option value="">Hall of fame</option>
-    </select>
-    <label for="cbxSize">Size:</label>
-    <select id="cbxSize" dir="rtl" title="World size"></select>
-    <label for="cbxInitial">Initial:</label>
-    <select id="cbxInitial" title="Initial condition">
+<div class="footer" id="ruleRow" hidden>
+    <label>Start:
+    <select id="cbxInitial" title="How the world begins">
         <option value="bigbang">Big Bang</option>
         <option value="invbang">Inv Bang</option>
         <option value="random">Random</option>
-    </select>    
+    </select>
+    </label>
     <label for="edtRule">Rule:</label>
-    <input type="text" class="edit" id="edtRule" title="Rule string" style="flex: 1">
+    <input type="text" class="edit" id="edtRule" title="Rule string">
     <button class="button icon-magic" id="btnMutate" title="Mutate the current rule"></button>
-    <button class="button icon-color-adjust" id="btnInvert" title="Invert rule and initial condition"></button>
-    <label for="nbrDensity">Density:</label>
-    <input type="number" class="numeric" id="nbrDensity" min="0" max="100" size="3">    
+    <button class="button icon-color-adjust" id="btnInvert" title="Invert rule and start"></button>
+    <button class="button icon-floppy" id="btnSaveWorld" title="Save current world"></button>
+    <label>Density: <input type="number" class="numeric" id="nbrDensity" title="Living entries in a random rule, in percent" min="0" max="100" size="3"></label>
     <button class="button" id="btnRandom" title="Generate a new random rule">🎲</button>
 </div>
 <div class="overlay" id="console" hidden="true"></div>

@@ -19,7 +19,7 @@ export async function checkCycle(browser: Browser, report: Report): Promise<void
         player.updateStatus();
         return { tick: player.world.tick, text: element("outCycle").value };
     });
-    const text = `↻ ${CYCLE.period} since ${CYCLE.start}`;
+    const text = `repeats every ${CYCLE.period} ticks since tick ${CYCLE.start}`;
     const first = Math.ceil((CYCLE.start + CYCLE.period) / CHECK_TICKS) * CHECK_TICKS;
 
     await browser.open(`${link}&tick=${first - 1}`);

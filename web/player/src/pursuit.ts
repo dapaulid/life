@@ -22,6 +22,15 @@ export interface Box { // around a thing
     height: number;
 }
 
+// what the user should know about it; empty where there is nothing to say
+export interface ThingText {
+    doing: string;
+    cells: string;
+    age: string;
+    event: string; // the last one in its life
+    isAlive: boolean;
+}
+
 export class Pursuit {
     private readonly follower: ThingFollower;
     private readonly size: number; // of the world
@@ -100,24 +109,31 @@ export class Pursuit {
         return Math.hypot(...this.detour) > GLIDE_END_CELLS;
     }
 
-    describe(tick: number): string {
+    describe(tick: number): ThingText | null {
         const state = this.follower.lookAt(this.id);
         if (!state) {
-            return "";
+            return null;
         }
         const { born, isOlder, track, end } = state;
         const age = (end?.tick ?? tick) - born;
         const ageText = `${isOlder ? "over " : ""}${age} ticks old`;
         if (track) {
             const isJoined = this.joinedTick != null && this.joinedTick <= tick;
-            const joined = isJoined ? `, became part of this one at tick ${this.joinedTick}` : "";
-            return `${activity(track)}, ${track.cells} ${track.cells == 1 ? "cell" : "cells"}, ${ageText}${joined}`;
+            return {
+                doing: activity(track),
+                cells: track.cells + (track.cells == 1 ? " cell" : " cells"),
+                age: ageText,
+                event: isJoined ? `joined at tick ${this.joinedTick}` : "",
+                isAlive: true,
+            };
         }
-        if (end) {
-            const what = end.heir ? "vanished in the full area" : "died";
-            return `${what} at tick ${end.tick}, ${ageText}`;
+        const gone = { cells: "", isAlive: false };
+        if (!end) {
+            return { ...gone, doing: "not born yet", age: "", event: `born at tick ${born}` };
         }
-        return `not born before tick ${born}`;
+        return end.heir ?
+            { ...gone, doing: "in the full area", age: ageText, event: `vanished at tick ${end.tick}` } :
+            { ...gone, doing: "dead", age: ageText, event: `died at tick ${end.tick}` };
     }
 
     // returns whether it goes on in another thing

@@ -42,7 +42,10 @@ export async function checkPursuit(browser: Browser, report: Report): Promise<vo
                 pursuit.jump();
             };
             const settle = () => pursuit.moveView(performance.now() + 60000); // it glides for a moment
-            const text = () => pursuit.describe(now);
+            const text = () => {
+                const { doing, cells, age, event } = pursuit.describe(now) ?? { doing: "" };
+                return [doing, cells, age, event].filter(part => part).join(", ");
+            };
             return { follower, pursuit, goTo, goBack, settle, text };
         };
         const apart = (a: number, b: number) => Math.abs((a - b + 1.5 * SIZE) % SIZE - SIZE / 2);
@@ -113,14 +116,14 @@ export async function checkPursuit(browser: Browser, report: Report): Promise<vo
     report(seen.tremble < 0.13, "and is calm when a large body changes its shape");
     report(seen.moverText == "moving up right, 2 cells, 100 ticks old", "it says what a thing does");
     report(seen.earlyText == "moving left, 4 cells, 10 ticks old" && seen.joinedBox?.width == 8 &&
-        /^resting, 40 cells, 30 ticks old, became part of this one at tick \d+$/.test(seen.joinedText),
+        /^resting, 40 cells, 30 ticks old, joined at tick \d+$/.test(seen.joinedText),
         "what becomes part of a larger thing is followed there");
     report(seen.isJoinedAgain && seen.textInPast == "resting, 36 cells, 10 ticks old", "also after going back");
     report(seen.larger?.width == 6, "when it falls apart, the larger part is followed");
-    report(seen.dead.text == "died at tick 20, 20 ticks old" && seen.dead.box == null &&
+    report(seen.dead.text == "dead, 20 ticks old, died at tick 20" && seen.dead.box == null &&
         seen.dead.place.join() == seen.before.join(), "where it died, the view stops");
     report(seen.isAliveAgain, "it lives again after going back");
-    report(/^vanished in the full area at tick \d+, \d+ ticks old$/.test(seen.swallowedText),
+    report(/^in the full area, \d+ ticks old, vanished at tick \d+$/.test(seen.swallowedText),
         "nobody follows the full area");
 }
 
@@ -137,7 +140,8 @@ export async function checkClicks(browser: Browser, report: Report, world: Recor
         };
         const text = () => {
             player.updateStatus();
-            return element("outThing").value;
+            const parts = ["outDoing", "outCells", "outAge", "outEvent"].map(id => element(id).value);
+            return element("thing").hidden ? "" : parts.filter(part => part).join(", ");
         };
         const wrap = (cells: number) => ((cells % size) + 1.5 * size) % size - size / 2; // around 0
         const clickCell = (column: number, row: number) => {

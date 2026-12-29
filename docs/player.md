@@ -122,6 +122,20 @@ On the donut it is the same, except for where the thing is (Dani and Claude chos
 * It costs nothing with the colors "Things", "Kinds" and "Story", which follow all things anyway: `smokers` at size 512 still runs at 50 ticks per second. With the colors of ancestry the player follows things only as long as one is chosen.
 * With the colors of ancestry, going back to a mark from before the click lets the thing go: nobody knows any more which one it was.
 
+## The controls (2026-12-29)
+
+Dani chose them from previews before they were built.
+
+| What | Why |
+|---|---|
+| first row: time and view; second: what you see; third: the rule, folded away behind 🧬 | what is used together stands together, what is rarely used is not in the way. The size stays in the second row: it is often changed. A broken rule in a link opens the third row, otherwise nobody would see the complaint |
+| header in panels of fixed width | a line of text jumped with each number that changed |
+| the legend stands over the picture and lets clicks through | in a row with the controls it looked like buttons. It takes its colors from the code that paints, so it cannot be wrong |
+| below 1180 pixels, what we know about the followed thing lies over the picture | there is no room in the header, and a second row would move the picture when a thing is clicked on |
+| below 760 pixels (a phone) long sliders in rows of their own, no legend at first, only the last event of a dead thing | little room. The width is in `main.css` and in `settings.ts` |
+
+Rejected: a button with an arrow to fold the rule away, it looked like a list to choose from.
+
 ## More love for the player (since 2026-12-29)
 
 Wishes by Dani and ideas by Claude, one after the other. What can be seen is provisional until Dani has tried it.
@@ -137,4 +151,6 @@ Wishes by Dani and ideas by Claude, one after the other. What can be seen is pro
 | the checks in TypeScript, too (Dani) | done, in `tools/player/`. Compared with the old `player.mjs`: the same 80 messages, and the same 19 complaints about players broken on purpose in 16 ways |
 | click on a thing and follow it, the view goes with it | done, see "Following a thing". The one Dani likes most. The click that turned a pattern red was meant for this, but was too primitive and never worked well (Dani), so it is gone |
 | click on a thing on the donut | done, see "Following a thing" |
-| legend for the colors; coordinates under the mouse; tidy up the controls | ideas |
+| tidy up the controls, a legend for the colors | done, see "The controls" |
+| coordinates under the mouse | idea |
+| following a thing with the finger on a phone | never tried, works only with the published player |

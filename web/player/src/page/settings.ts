@@ -4,12 +4,16 @@ export interface Settings {
     speed?: string; // position of the slider
     fade?: boolean;
     colors?: string;
+    legend?: boolean;
+    rule?: boolean; // whether its row is open
 }
 
 const DEFAULT_SETTINGS = {
     fade: true,
     speed: "5",
     colors: "kinds",
+    legend: !matchMedia("(max-width: 760px)").matches, // as in main.css; it would hide too much there
+    rule: false,
 };
 
 export function loadSettings(): Settings {

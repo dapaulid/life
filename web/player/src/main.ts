@@ -298,7 +298,7 @@ function refresh(): void {
 
 function updateStatus(): void {
     controls.showTick(playback.world);
-    controls.showThing(playback.pursuit?.describe(playback.world.tick) ?? "");
+    controls.showThing(playback.pursuit?.describe(playback.world.tick) ?? null);
 }
 
 function updateRates(): void {

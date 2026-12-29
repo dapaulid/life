@@ -14,6 +14,7 @@ import { type Browser, openBrowser } from "./browser.ts";
 import { checkColoring, checkColors, checkFade, checkRemembered } from "./checks/colors.ts";
 import { checkCycle } from "./checks/cycle.ts";
 import { checkEdges, checkGroups, checkKinds, checkPainting } from "./checks/kinds.ts";
+import { checkLayout } from "./checks/layout.ts";
 import { checkMoment, checkTabs, checkTitle } from "./checks/links.ts";
 import { checkMarks } from "./checks/marks.ts";
 import { checkFamous, checkRuleButtons, checkWrongRules } from "./checks/rules.ts";
@@ -70,6 +71,7 @@ async function check(isRecording: boolean): Promise<void> {
         await checkMarks(browser, report, recorded[1]);
         await checkRuleButtons(browser, report, recorded[1]);
         await checkSettings(browser, report);
+        await checkLayout(browser, report, recorded[2]);
         await checkFirstVisit(browser, report, recorded[2]);
         await checkFamous(browser, report);
         await checkCycle(browser, report);

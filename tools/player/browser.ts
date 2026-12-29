@@ -122,6 +122,15 @@ export class Browser {
         return result.result.value as Result;
     }
 
+    // the size of the page, until resetSize
+    async resize(width: number, height: number): Promise<void> {
+        await this.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 0, mobile: false });
+    }
+
+    async resetSize(): Promise<void> {
+        await this.send("Emulation.clearDeviceMetricsOverride");
+    }
+
     async picture(): Promise<Buffer> {
         return Buffer.from((await this.send("Page.captureScreenshot")).result.data, "base64");
     }
