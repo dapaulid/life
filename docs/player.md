@@ -39,6 +39,8 @@ How the player is built, and why so. Rebuilt in TypeScript on 2026-12-28 and 29,
 * `npx` instead of `node node_modules/esbuild/bin/esbuild`: outside of Windows, esbuild may replace that file by a native program, which `node` cannot run.
 * The checks of the view give the canvas a fixed size with an even height. With an odd one, the middle is between two pixels, and pictures differ although nothing is wrong. It depended on how the buttons below wrap (2026-12-29).
 * First run a new check with a player that is not broken: one that always fails also "finds" every mistake (2026-12-29).
+* **Checks in the page are real functions** (`inPage` in `tools/player/page.ts`), so TypeScript checks them against the player itself. They are sent as text: they only know the tools and what is given to them in `args`, nothing else of their file. TypeScript does not notice that, the browser says "... is not defined".
+* Node only removes the types and checks nothing, so `tools/player/` needs `import type` and the ending `.ts` in imports. `tools/tsconfig.json` makes sure of it.
 * A new check is only worth something if it fails when the player is broken on purpose. Try it.
 
 ## Colors by kind (2026-12-29, provisional)
@@ -72,6 +74,6 @@ Wishes by Dani and ideas by Claude, one after the other. What can be seen is pro
 | without parameters in the link, start with the donut (Dani) | done. The address remembers `view=donut`, because the player completes it at once, and a reload would show the square. Starts with `smokers` (`FIRST_WORLD` in `hall-of-fame.ts`) and the colors Kinds; before it was `creatures` as big bang, a green donut. Dani compared it with `creatures` as inv bang and chose `smokers`: best at size 512 with fade. At first the big bang ran at about 20 ticks per second and was orange, now at 50 and white |
 | what a link leaves out | is still 256, big bang and `creatures`, whatever the first world is. Otherwise old links would lead to other worlds |
 | choose the worlds of the hall of fame (Dani) | done, a list in the second row. A world is recognized by rule and start, not by size |
-| `tools/player.mjs` in TypeScript (Dani) | agreed. It is from before the change to TypeScript. Node 24 runs it as it is with the ending `.mts`, without a build; the type check needs `@types/node`. Better in several files, and the code for the page as functions instead of text, so that it is checked, too |
+| the checks in TypeScript, too (Dani) | done, in `tools/player/`. Compared with the old `player.mjs`: the same 80 messages, and the same 19 complaints about players broken on purpose in 16 ways |
 | click on a thing and follow it, the view goes with it | the one Dani likes most. The click that turns a pattern red was meant for this, but is too primitive and never worked well (Dani). Needs a design first |
 | legend for the colors; coordinates under the mouse; tidy up the controls | ideas |

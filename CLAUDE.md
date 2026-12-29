@@ -87,7 +87,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `src/bigbang/workers.py` | what the processes of a whole night have in common |
 | `finds/` | not in Git: one folder per search with its album, `all.jsonl` with every find of all searches. Good ones become scenes |
 | `tools/view.py` | `pls view` |
-| `tools/player.mjs` | `pls player`, plain Node; only `--compare` needs a package, esbuild |
+| `tools/player/` | `pls player`, in TypeScript, which Node runs without a build. `checks/` has one file per topic, `page.ts` runs functions in the page, `browser.ts` controls Chrome. Only `--compare` needs a package to run, esbuild |
 | `tests/data/player.json` | cells and labels recorded from the real player in Chrome. Must only change when the player's simulation changes on purpose |
 | `src/life.py` | the search of 2020: random rules until one passes a filter, then a live plot. Overwrites `data/rules/last_random.json` |
 | `src/rule.py`, `src/world.py` | rule and world of 2020 |

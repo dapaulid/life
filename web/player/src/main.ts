@@ -255,8 +255,8 @@ function updateRates(): void {
 
 // --- For the checks -----------------------------------------------------------
 
-// What tools/player.mjs needs to check the player from outside.
-Object.assign(window, { player: {
+// What tools/player/ needs to check the player from outside.
+const playerForChecks = {
     get paused() { return playback.paused; },
     get world() {
         const { tick, size, rule, history } = playback.world;
@@ -270,4 +270,6 @@ Object.assign(window, { player: {
     updateStatus,
     ThingFollower,
     Timer,
-} });
+};
+export type PlayerForChecks = typeof playerForChecks;
+Object.assign(window, { player: playerForChecks });

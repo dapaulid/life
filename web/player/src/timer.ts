@@ -6,7 +6,7 @@ export class Timer {
     interval = 0; // ms
     private readonly handler: () => void;
     private readonly tickCallback = () => this.tick();
-    private handle: number | null = null;
+    private handle: ReturnType<typeof setTimeout> | null = null;
     private ticks = 0;
     private startTime = 0;
 

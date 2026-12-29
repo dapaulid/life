@@ -25,7 +25,7 @@ tasks:
   player:
     desc: check the real player in an invisible Chrome or Edge (--compare COMMIT for the pictures, --record after changing its simulation)
     deps: [build]
-    run: node tools/player.mjs
+    run: node tools/player/main.ts
     output: stream
 
   packages:
@@ -66,10 +66,12 @@ tasks:
     sources: [src/bigbang/**, tests/**, tools/**, pyproject.toml, uv.lock]
 
   typecheck-player:
-    desc: types of the TypeScript of the player
+    desc: types of the TypeScript of the player and its checks
     deps: [packages]
-    run: npx --no -- tsc
-    sources: [web/player/src/**, data/worlds/**, tsconfig.json, package-lock.json]
+    run: |
+      npx --no -- tsc
+      npx --no -- tsc --project tools
+    sources: [web/player/src/**, tools/player/**, tools/tsconfig.json, data/worlds/**, tsconfig.json, package-lock.json]
 
   test:
     desc: all tests, in parallel
