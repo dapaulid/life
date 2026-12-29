@@ -9,7 +9,7 @@ export interface Settings {
 const DEFAULT_SETTINGS = {
     fade: true,
     speed: "5",
-    colors: "ancestry",
+    colors: "kinds",
 };
 
 export function loadSettings(): Settings {

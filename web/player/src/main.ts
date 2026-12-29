@@ -1,7 +1,7 @@
 import "./page/console-redirect"; // must be first to log all errors
 import examples from "./examples.json";
 import * as glx from "./gl/glx";
-import { famousName, findFamous, HALL_OF_FAME } from "./hall-of-fame";
+import { famousName, findFamous, FIRST_WORLD, HALL_OF_FAME } from "./hall-of-fame";
 import { Controls } from "./page/controls";
 import { closeOlderTabs, type LinkParams, readLink, readMoment, updateLink, type WorldConfig } from "./page/link";
 import { loadSettings, saveSettings } from "./page/settings";
@@ -15,6 +15,7 @@ import { createCellProgram, setFade } from "./world/simulation";
 import { World } from "./world/world";
 
 const DEFAULT_TITLE = document.title;
+// Whatever a link leaves out. Must not change, or old links lead to other worlds.
 const DEFAULT_CONFIG: WorldConfig = {
     size: "256",
     initial: "bigbang",
@@ -24,7 +25,7 @@ const STATUS_INTERVAL_MS = 100;
 
 // --- Start --------------------------------------------------------------------
 
-const link = readLink(DEFAULT_CONFIG);
+const link = readLink(DEFAULT_CONFIG, FIRST_WORLD);
 if (link.tab) {
     closeOlderTabs(link.tab);
 }

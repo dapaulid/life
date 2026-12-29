@@ -68,7 +68,8 @@ Wishes by Dani and ideas by Claude, one after the other. What can be seen is pro
 |---|---|
 | known mistakes: tick slider while running, "Fade" off on the first visit, mutate, `labelCount` | done |
 | space also around the square (Dani) | done, only outside of the world: the world itself shows the truth |
-| without parameters in the link, start with the donut (Dani) | done. The address remembers `view=donut`, because the player completes it at once, and a reload would show the square |
+| without parameters in the link, start with the donut (Dani) | done. The address remembers `view=donut`, because the player completes it at once, and a reload would show the square. Starts with `smokers` (`FIRST_WORLD` in `hall-of-fame.ts`) and the colors Kinds; before it was `creatures` as big bang, a green donut. Dani still compares it with `creatures` as inv bang. For: `smokers` is more colorful. Against: at size 512, while nearly everything is alive, it only makes 20 to 35 of the 50 ticks per second, for about 10 seconds |
+| what a link leaves out | is still 256, big bang and `creatures`, whatever the first world is. Otherwise old links would lead to other worlds |
 | choose the worlds of the hall of fame (Dani) | done, a list in the second row. A world is recognized by rule and start, not by size |
 | `tools/player.mjs` in TypeScript (Dani) | agreed. It is from before the change to TypeScript. Node 24 runs it as it is with the ending `.mts`, without a build; the type check needs `@types/node`. Better in several files, and the code for the page as functions instead of text, so that it is checked, too |
 | click on a thing and follow it, the view goes with it | the one Dani likes most. The click that turns a pattern red was meant for this, but is too primitive and never worked well (Dani). Needs a design first |

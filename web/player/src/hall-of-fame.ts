@@ -2,6 +2,7 @@
 // compares them.
 
 import campfires from "../../../data/worlds/invbang/campfires.json";
+import creatures from "../../../data/worlds/invbang/creatures.json";
 import crystals from "../../../data/worlds/invbang/crystals.json";
 import dandelion from "../../../data/worlds/invbang/dandelion.json";
 import footbridge from "../../../data/worlds/invbang/footbridge.json";
@@ -17,12 +18,15 @@ import type { WorldConfig } from "./page/link";
 
 export const HALL_OF_FAME: Record<string, Record<string, WorldConfig>> = {
     "Dani's favorites": {
-        dandelion, crystals, "last-embers": lastEmbers, roadworks, mirage, smokers,
+        dandelion, crystals, "last-embers": lastEmbers, roadworks, mirage, smokers, creatures,
     },
     "Claude's favorites": {
         campfires, loom, nomads, footbridge, minuet, pyramids,
     },
 };
+
+// what somebody sees who comes without a link
+export const FIRST_WORLD = HALL_OF_FAME["Dani's favorites"].smokers;
 
 export function findFamous(name: string): WorldConfig | undefined {
     return Object.values(HALL_OF_FAME).find(worlds => name in worlds)?.[name];

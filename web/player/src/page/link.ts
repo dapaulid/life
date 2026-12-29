@@ -30,10 +30,11 @@ interface Moment {
     area: Area | null;
 }
 
-export function readLink(defaults: WorldConfig): LinkParams {
+// defaults: for what is missing in a link; first: for the address without any parameters
+export function readLink(defaults: WorldConfig, first: WorldConfig): LinkParams {
     const params = Object.fromEntries(readSearchParams());
     if (Object.keys(params).length == 0) {
-        return { ...defaults, view: "donut" }; // for a nice first impression
+        return { ...first, view: "donut" };
     }
     return { ...defaults, ...params };
 }

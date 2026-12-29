@@ -661,8 +661,9 @@ async function checkSettings(browser, problems) {
 }
 
 async function checkFirstVisit(browser, problems, { size, start, rule }) {
-    const look = `return { isDonut: player.viewPort.isDonut, fade: element("cbxFade").checked, url: location.href };`;
-    await browser.open(PLAYER);
+    const look = `return { isDonut: player.viewPort.isDonut, fade: element("cbxFade").checked,
+        colors: element("cbxColors").value, world: element("cbxFamous").value, url: location.href };`;
+    await browser.open(PLAYER, { isFirstVisit: true });
     const first = await inPage(browser, look);
     await browser.open(first.url); // the player has completed the address, this is like reloading
     const reloaded = await inPage(browser, look);
@@ -671,13 +672,17 @@ async function checkFirstVisit(browser, problems, { size, start, rule }) {
     const reloadedSquare = await inPage(browser, look);
     await browser.open(`${PLAYER}?size=${size}&initial=${start}&rule=${rule}`);
     const linked = await inPage(browser, look);
-    report(problems, first.isDonut && first.fade, "who comes for the first time sees a donut, with fade");
+    await browser.open(`${PLAYER}?rule=${rule}`);
+    const { size: defaultSize, initial } = await inPage(browser, `return player.world.config;`);
+    report(problems, first.isDonut && first.fade && first.colors === "kinds" && first.world === "smokers",
+        "who comes for the first time sees the smokers on a donut, with fade and by kind");
+    report(problems, defaultSize === "256" && initial === "bigbang", "old links that leave out something still lead to the same world");
     report(problems, reloaded.isDonut && !square.isDonut && !reloadedSquare.isDonut, "a reload shows the same as before");
     report(problems, !linked.isDonut, "a link to a world still shows the square");
 }
 
 async function checkFamous(browser, problems) {
-    await browser.open(PLAYER);
+    await browser.open(`${PLAYER}?initial=random`);
     const seen = await inPage(browser, `
         const list = element("cbxFamous");
         const look = () => ({ chosen: list.value, title: document.title, tick: player.world.tick,
@@ -905,16 +910,21 @@ async function connect(child, url, port) {
         async picture() {
             return Buffer.from((await send("Page.captureScreenshot")).result.data, "base64");
         },
-        // like on the first visit, unless it keeps the settings of the check before
-        async open(address, { keepsSettings = false } = {}) {
+        // With the colors of ancestry, unless it is the first visit or keeps the settings
+        // of the check before: the others are slower, and end long steps early.
+        async open(address, { keepsSettings = false, isFirstVisit = false } = {}) {
             if (!keepsSettings) {
                 await send("Storage.clearDataForOrigin", { origin: "file://", storageTypes: "local_storage" });
             }
+            const source = keepsSettings || isFirstVisit ? "" :
+                `localStorage.setItem(location.pathname + "/settings/", '{"colors":"ancestry"}')`;
+            const { identifier } = (await send("Page.addScriptToEvaluateOnNewDocument", { source })).result;
             await send("Page.navigate", { url: address });
             // the browser writes the drive as C:, a terminal may say c:
             const isReady = `location.href.toLowerCase().startsWith("${address.split(/[?#]/)[0].toLowerCase()}") && document.readyState === "complete"`;
             await waitFor(() => evaluate(isReady), async () =>
                 `${address} ${await evaluate("location.href + ' ' + document.readyState")} ${JSON.stringify(await ask("list"))}`);
+            await send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
         },
         async close() {
             const closed = new Promise(resolve => child.once("exit", resolve));
