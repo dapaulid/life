@@ -1,0 +1,33 @@
+Rated 2026-12-29, 10:27, from one picture each (tick 236, trail of 12), before opening the key. 0 dull line, 5 looks alive.
+0 1 noisy front
+1 4 two wrigglers and a row of droppings
+2 0 roof
+3 1 noisy front
+4 1 noisy front
+5 4 one wriggler up, sparse crumbs behind it, irregular
+6 0 roof
+7 0 line
+8 5 two hatched bodies, small ones leaving sideways, crumbs of different kinds, lots of room
+9 3 walkers and long bars
+10 0 line
+11 0 two lines
+12 3 a column in which things travel
+13 1 perfect fleet
+14 4 diagonal swarm with side streams
+15 3 heap of walkers, both ends busy
+16 4 two busy ends, different kinds in between
+17 1 string of beads
+18 0 line
+19 2 shaggy diagonal, one child
+20 3 fleet with bars, busy
+21 0 line
+22 0 angle
+23 3 sparse row, irregular
+24 0 line
+25 4 diagonal swarm, irregular clumps
+26 2 a lump
+27 2 a small lump
+28 2 bundle of threads
+29 0 line
+30 2 dashes and one hatched body
+31 4 column of many different things

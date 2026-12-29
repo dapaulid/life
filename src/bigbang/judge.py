@@ -16,7 +16,7 @@ from math import gcd
 
 from .bands import has_bands
 from .cycle import CycleFinder
-from .rule import Rule
+from .rule import NEIGHBORS, Rule
 from .species import Mother, Observer, Species, SpeciesError, Spot
 from .world import DEFAULT_SIZE, Start, World
 
@@ -41,7 +41,8 @@ MIN_RECOGNIZED = 0.5  # share of the cells
 class Outcome(StrEnum):
     """How far a rule came."""
 
-    DULL = "dull"  # dies, repeats at once, or gets crowded in the small world
+    # dies, repeats at once, gets crowded in the small world, or cannot have creatures
+    DULL = "dull"
     CROWDED = "crowded"
     SHORT = "short story"
     FIND = "find"
@@ -80,7 +81,7 @@ class Verdict:
 
 def judge(rule: Rule, *, with_life: bool = True) -> Verdict:
     """What becomes of the inv bang with this rule? Describing the life takes longest."""
-    if not _has_room_when_small(rule):
+    if not can_have_creatures(rule) or not _has_room_when_small(rule):
         return Verdict(Outcome.DULL)
     world = World(rule, DEFAULT_SIZE, Start.INV_BANG)
     finder = CycleFinder(world)
@@ -94,6 +95,18 @@ def judge(rule: Rule, *, with_life: bool = True) -> Verdict:
         return Verdict(Outcome.SHORT)
     life = describe_life(rule) if with_life else None
     return Verdict(Outcome.FIND, cycle.start if cycle else None, alive, life)
+
+
+def can_have_creatures(rule: Rule) -> bool:
+    """False if every pattern in an empty world grows forever, whatever it is.
+
+    Say a lone cell gives birth at its upper right. The rightmost cell in the top
+    row of any pattern is alone for the place at its upper right, so the pattern
+    gets one row higher and one column wider there, tick by tick. With one such
+    corner, creatures have to fly along at full speed. With a second one the
+    pattern is pulled apart, and nothing can stay as large as it is.
+    """
+    return int(rule.entries[_LONE_CORNERS].sum()) < 2
 
 
 def describe_life(rule: Rule, max_seconds: float = MAX_SPECIES_SECONDS) -> Life:
@@ -129,6 +142,9 @@ def describe_life(rule: Rule, max_seconds: float = MAX_SPECIES_SECONDS) -> Life:
 
 
 # --- Internals ----------------------------------------------------------------
+
+# Entries of the rule for a place whose only living neighbor is a diagonal one.
+_LONE_CORNERS = [1 << bit for bit, (dx, dy) in enumerate(NEIGHBORS) if dx and dy]
 
 
 class _TooSlowError(Exception):

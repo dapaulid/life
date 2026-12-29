@@ -10,7 +10,7 @@ Story: ticks until the world repeats itself. Alive: share of living cells at tic
 
 ## Dani's favorites
 
-From the first night (2026-12-28), the best one first.
+From the first night (2026-12-28), the best one first; `smokers` came a day later.
 
 ### dandelion
 
@@ -71,6 +71,18 @@ Seems to have a fourth direction, from bottom left to top right. Probably an ill
 | Category | Story | Alive | Directions | Velocities | Mothers |
 | --- | --- | --- | --- | --- | --- |
 | mothers | 1220 | 0.40% | 3 | 3 | 2 |
+
+### smokers
+
+Bred on 2026-12-29 by two Claudes, three flips away from `find-19638`, a descendant of `crystals`
+
+4 points on our scale of 0 to 5; in the three blind tests no world got more than 3, but this time Dani knew that both Claudes liked it. The triangular things that come and go and blow something away downwards look like black smokers, the hot springs on the sea floor where life may have begun. Only that they wander, and do not stay in place. Much happens, things clearly move in two directions, yet not everything scrolls, some things rest. "It looks very organic to me." The thin risers eat the resting crumbs: `pls view smokers-eating`. Best at size 512, at 256 it goes quiet around tick 17,000.
+
+[![smokers](images/favorites/smokers.png)](../web/player/index.html#size=512&initial=invbang&rule=020l221g20ew84txpQd86OKL.Ax-zZAxj92CFIcAN20BNq89xEB0KD1gtilVkOmif90wBw0UJ1wJCnLioBat72&name=smokers&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| several-directions | over 5000 | 2.64% | 2 | 3 | 0 |
 
 ## Claude's favorites
 

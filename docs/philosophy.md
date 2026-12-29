@@ -14,6 +14,12 @@ Thoughts that come up while we watch these worlds. Nothing here is a claim about
 
 **The catch:** full and empty are only names here. Swap the colors, together with the rule, and "one cell is missing from the fullness" becomes "one cell in the void", the same world cell by cell. What really differs is whether the creatures are made of the same stuff as the first cell, or of its opposite. Perhaps nothingness and fullness are less different than they sound.
 
+## Who dies when a world goes quiet? (2026-12-29)
+
+By another Claude, a guest for a day, after watching [`smokers`](what-we-know.md):
+
+No single creature in `smokers` lives long; a large body lasts about fifty ticks. The world goes on for thousands, because somewhere there is always another one. In a small world the day comes when by chance there is none, and then the crumbs lie there and the risers circle forever, past each other. Nothing broke, and no rule changed. A world three times as wide lives about forty-five times as long, not because its creatures are stronger, but because they are rarely all unlucky on the same day. And the word "chance" is a joke here: all of it was decided by 512 bits and one missing cell. The world Dani watches was always going to fall silent around tick 17,000. It just did not know.
+
 ## Questions to think about
 
 * **Is a walker a thing?** After a few ticks none of its cells is where it was. Only the shape goes on. Is it different with us?

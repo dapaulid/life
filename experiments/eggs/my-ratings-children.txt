@@ -1,0 +1,33 @@
+2026-12-29, before opening the key. Ticks 236, 1000, 3000. 0 dull, 5 looks alive. I think I recognize the parents: A6, B4, C0.
+A0 3
+A1 2 the same column again and again
+A2 3 regular lattice, wrigglers in formation
+A3 3
+A4 4 dots and a growing crowd side by side
+A5 1 fills
+A6 4 
+A7 4 several kinds of trails, still room
+A8 0 fills
+A9 3 crowd that stays apart from the empty half
+A10 4 
+B0 2
+B1 1 fills
+B2 3 
+B3 3 stairs and loose groups
+B4 3
+B5 1 fills
+B6 2 thin line of beads
+B7 1 frozen
+B8 3
+B9 0 fills
+B10 3
+C0 3 life story with an end
+C1 5 large irregular bodies, crumbs, small ones flying off, lots of room at 3000
+C2 2 burns out
+C3 2 crowds
+C4 5 several bodies in a group, crumbs, a loose swarm of flyers, lots of room
+C5 3 large bodies, crowded
+C6 1 burns out
+C7 1 burns out
+C8 1 burns out
+C9 5 like C4

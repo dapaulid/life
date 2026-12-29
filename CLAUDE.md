@@ -18,7 +18,8 @@ Agreed on 2026-12-27, also as an experiment with long sessions. The session **"p
 | When | File |
 |---|---|
 | the goal; what a world, a rule or a rule string is; what we know about certain worlds | `docs/concept.md` |
-| anything about the search: what was tried, the plan, open questions | `docs/search.md` |
+| what we believe today and how sure we are, on one page; read this first, keep it current | `docs/what-we-know.md` |
+| the diary of the search: what was tried, the plan, open questions | `docs/search.md` |
 | the hall of fame: finds Dani or Claude like, with name, picture and link. Claude may add its own; also store them in `data/worlds/`, `finds/` is not in Git | `docs/hall-of-fame.md` |
 | before changing the player: what must not change, how it is built, why so and what was rejected | `docs/player.md` |
 | thoughts beyond the project, Dani likes to philosophize; add to it when a good one comes up | `docs/philosophy.md` |

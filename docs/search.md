@@ -2,6 +2,8 @@
 
 Goal: find new worlds that are as surprising as `creatures` (see [concept.md](concept.md)), without clicking through thousands of dull ones.
 
+This is the diary, in the order things happened. What we believe today is on one page: [what-we-know.md](what-we-know.md).
+
 ## The four levers
 
 Dani's view from above, 2026-12-27. The goal is a search that can run as long as we like, for example overnight. In the morning we look through the results, turn one of these levers, and repeat.
@@ -545,6 +547,32 @@ Our bottleneck is not finding but Dani's time for looking. So the next nights st
 * **What he writes** about worlds with few points: "nothing interacts", "no subjects", "nothing more happens". About those with more: different things side by side, something gets built.
 * **Symmetry is no longer a clear plus:** nearly mirrored worlds (at most 10 pairs differ, without the repeated ones) got 0.8, the others 1.2. In the second test it was 1.6 against 1.2. The trace in the first test may have been chance.
 * Claude's points, from still pictures, fit better than before (rank correlation 0.48; -0.04 in the first test), but Claude's favorite got 1 point.
+
+### Proven: which rules cannot have creatures (2026-12-29)
+
+Found by two Claudes while thinking about eggs, and checked on all finds. Look at the nine entries of a rule that say what a lone living cell leaves behind. If it gives birth at its upper right, then so does every pattern: the rightmost cell of its top row is alone for the place at its upper right. The pattern gets one row higher and one column wider there, tick by tick.
+
+| Corners where a lone cell gives birth | What is possible | Share of random finds | With mothers | Points from Dani (mean) |
+|---|---|---|---|---|
+| none | everything | 57 % | 22 % | 1.3 (43 worlds) |
+| one | creatures, but all fly diagonally at full speed, so two of them never meet | 8 % | 13 % | 0.6 (5 worlds) |
+| two or more | no creatures at all, every pattern grows forever | 34 % | 0 % | 0 and 1 (2 worlds) |
+
+* **Two or more corners are sorted out now**, before anything is simulated (`can_have_creatures` in `judge.py`). They were 60 % of the random rules and took 31 % of the time. None of our favorites from the inv bang is among them. The finds left out were bands and wallpaper, 97 % of them with a "story over 5000".
+* **One corner stays:** `footbridge` and `river-delta` belong there.
+* Holds for rules that leave an empty world empty. All 28,413 finds do.
+
+### Two Claudes for a day (2026-12-29)
+
+Dani let two Claudes think about the project without him. Results are in [what-we-know.md](what-we-know.md), code and pictures in `experiments/`, with a README each. What follows from it for the next night, proposed and not decided:
+
+| Step | Proposal | Why |
+|---|---|---|
+| Founders | `smokers` and about nine of the 50 finds that still invent at tick 5000 | nobody has looked at them yet |
+| Test | no small world; at tick 5000 at most 5 % alive, 5 or more things, none with half of the cells, freshness over 0.1; the same again after a small disturbance | the small world throws `smokers` away; "story over 5000" measures clocks |
+| New? | measure each founder's distance to itself after a disturbance and ask for more than that | the limit of 0.12 is below it for `mirage`, `crystals` and `last-embers`, so part of their many children may be twins |
+| Album | pictures at ticks 1000, 3000 and 5000, no ranking | one number has failed us three times |
+| First | the fourth blind test: do worlds that still invent get more points? | if not, it is not worth a night |
 
 ### What is still open (2026-12-28)
 

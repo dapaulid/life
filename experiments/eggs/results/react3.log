@@ -1,0 +1,276 @@
+Tue Dec 29 10:55:55 WEST 2026
+
+=== creatures: 10 species seen
+   A1 2-2 cells p2 (0,0) seen in the world 179
+   A2 3-4 cells p4 (-1,0) seen in the world 122
+   A3 4-5 cells p4 (0,-4) seen in the world 53
+   A4 14-20 cells p8 (0,-8) seen in the world 4
+   meetings 397 {'something else': '29%', 'both gone': '25%', 'one gone': '24%', 'a mother': '11%', 'both unchanged': '9%', 'never settles': '1%', 'one becomes the other': '1%', 'more of the same': '0%'}
+   come out for the first time: 46 | of these also in the world: 4
+   B1 25-43 cells p16 (0,-16) seen in the world 2
+   B2 5-6 cells p4 (0,-4) seen in the world 3
+   B3 6-10 cells p4 (0,-4) seen in the world 1
+   B4 9-11 cells p4 (0,-4) seen in the world 0
+   meetings 689 {'something else': '43%', 'one gone': '20%', 'both gone': '12%', 'a mother': '11%', 'both unchanged': '9%', 'never settles': '4%', 'one becomes the other': '1%', 'more of the same': '1%', 'large': '0%'}
+   come out for the first time: 80 | of these also in the world: 0
+   C1 8-10 cells p4 (0,-4) seen in the world 0
+   C2 9-10 cells p4 (0,-4) seen in the world 0
+   C3 6-7 cells p4 (0,-4) seen in the world 0
+   C4 12-14 cells p4 (0,-4) seen in the world 0
+   meetings 994 {'something else': '56%', 'one gone': '15%', 'both gone': '10%', 'a mother': '9%', 'both unchanged': '6%', 'never settles': '2%', 'one becomes the other': '1%', 'large': '0%'}
+   come out for the first time: 124 | of these also in the world: 0
+   made from others: {'A1': [('B2+A2', 20), ('C4+A2', 18), ('C4+A4', 18), ('B4+A2', 17)], 'A2': [('C1+B1', 11), ('A4+A4', 9), ('A1+A3', 7), ('B1+B4', 7)], 'A3': [('C3+A2', 19), ('C2+A2', 17), ('B4+A2', 16), ('B4+A1', 15)], 'A4': [('A2+A3', 4), ('C1+A1', 4), ('B4+A1', 3), ('C2+A1', 3)], 'B1': [('A1+A2', 4), ('B4+A1', 3), ('C3+A1', 2), ('C1+A1', 1)], 'B2': [('C3+A2', 18), ('C4+A2', 11), ('C2+A2', 10), ('C3+A1', 10)], 'B3': [('C1+A1', 3), ('A2+A3', 2), ('A3+A4', 1), ('C2+A2', 1)], 'B4': [('C4+A1', 3), ('A1+A4', 2), ('C1+A2', 2), ('C2+A4', 1)], 'C1': [('B4+A2', 4), ('C4+C4', 4), ('C4+A1', 3), ('B4+A1', 2)], 'C2': [('B4+A2', 4), ('B1+B4', 1), ('C1+A1', 1), ('C4+A2', 1)], 'C3': [('B3+B4', 3), ('C4+B3', 2), ('C1+B3', 1)], 'C4': [('C1+A2', 4), ('B4+A1', 3), ('C1+C1', 3), ('C1+B1', 3)]}
+   2080 meetings, 265 with more than two things afterwards
+10:57:44
+
+=== walking-mother: 9 species seen
+   A1 2-2 cells p2 (0,0) seen in the world 1660
+   A2 4-5 cells p4 (0,-4) seen in the world 11
+   A3 10-19 cells p8 (0,-8) seen in the world 10
+   A4 7-10 cells p4 (0,-4) seen in the world 9
+   meetings 196 {'one gone': '32%', 'something else': '29%', 'both gone': '19%', 'a mother': '9%', 'both unchanged': '8%', 'large': '2%', 'never settles': '2%'}
+   come out for the first time: 20 | of these also in the world: 1
+   B1 5-6 cells p4 (0,-4) seen in the world 0
+   B2 12-14 cells p4 (0,-4) seen in the world 0
+   B3 8-10 cells p4 (0,-4) seen in the world 0
+   B4 11-14 cells p4 (0,-4) seen in the world 0
+   meetings 355 {'something else': '40%', 'one gone': '29%', 'both gone': '12%', 'a mother': '11%', 'both unchanged': '5%', 'one becomes the other': '3%', 'large': '1%', 'never settles': '1%', 'more of the same': '0%'}
+   come out for the first time: 34 | of these also in the world: 0
+   C1 9-11 cells p4 (0,-4) seen in the world 0
+   C2 17-20 cells p8 (0,-8) seen in the world 0
+   C3 18-37 cells p8 (0,-8) seen in the world 0
+   C4 16-19 cells p4 (0,-4) seen in the world 0
+   meetings 512 {'something else': '54%', 'one gone': '13%', 'a mother': '12%', 'large': '8%', 'both unchanged': '6%', 'both gone': '4%', 'one becomes the other': '1%', 'never settles': '1%', 'more of the same': '1%'}
+   come out for the first time: 64 | of these also in the world: 1
+   made from others: {'A1': [('B2+A3', 5), ('C3+B4', 5), ('C4+B4', 5), ('A3+A4', 4)], 'A2': [('C2+A1', 10), ('C1+A1', 9), ('B2+A1', 8), ('B3+A1', 6)], 'A3': [('B1+A1', 9), ('B3+A1', 9), ('A1+A4', 7), ('A1+A2', 6)], 'A4': [('B2+A1', 4), ('C4+A1', 4), ('B3+A1', 3), ('C1+B2', 3)], 'B1': [('B2+A1', 14), ('C1+A1', 11), ('A1+A4', 10), ('B3+A1', 7)], 'B2': [('A1+A4', 5), ('C2+A1', 5), ('C4+A1', 3), ('A3+A4', 2)], 'B3': [('C4+A1', 31), ('C4+A3', 11), ('C4+B4', 7), ('C4+A2', 5)], 'B4': [('A1+A4', 2)], 'C1': [('B2+A1', 3), ('C2+A1', 1)], 'C2': [('C1+A1', 3), ('B2+A1', 2)], 'C3': [('B2+A1', 2)], 'C4': [('B3+B3', 2)]}
+   1063 meetings, 142 with more than two things afterwards
+10:59:17
+
+=== find-20980: 45 species seen
+   A1 4-4 cells p1 (-1,0) seen in the world 194
+   A2 6-6 cells p3 (-3,0) seen in the world 105
+   A3 6-12 cells p8 (-8,0) seen in the world 104
+   A4 12-14 cells p6 (0,6) seen in the world 53
+   meetings 205 {'one gone': '42%', 'something else': '35%', 'large': '12%', 'a mother': '5%', 'both unchanged': '4%', 'more of the same': '0%', 'one becomes the other': '0%', 'both gone': '0%'}
+   come out for the first time: 38 | of these also in the world: 12
+   B1 3-4 cells p2 (0,2) seen in the world 33
+   B2 2-2 cells p1 (0,1) seen in the world 45
+   B3 5-10 cells p6 (0,6) seen in the world 3
+   B4 7-8 cells p3 (-3,0) seen in the world 17
+   meetings 868 {'something else': '39%', 'one gone': '25%', 'both gone': '23%', 'large': '7%', 'a mother': '5%', 'both unchanged': '1%', 'one becomes the other': '0%'}
+   come out for the first time: 50 | of these also in the world: 7
+   C1 3-3 cells p2 (0,2) seen in the world 17
+   C2 6-12 cells p6 (0,6) seen in the world 3
+   C3 4-6 cells p2 (0,2) seen in the world 9
+   C4 13-19 cells p4 (0,4) seen in the world 1
+   meetings 861 {'something else': '45%', 'both gone': '21%', 'one gone': '19%', 'large': '7%', 'a mother': '5%', 'never settles': '1%', 'both unchanged': '1%', 'one becomes the other': '1%'}
+   come out for the first time: 45 | of these also in the world: 8
+   made from others: {'A1': [('C2+A3', 19), ('B3+B4', 17), ('C2+B4', 16), ('C1+B4', 14)], 'A2': [('C1+A1', 12), ('C2+B4', 10), ('C2+A1', 9), ('B3+A1', 8)], 'A3': [('C1+A1', 12), ('C2+B4', 12), ('B3+B4', 7), ('C4+B1', 6)], 'A4': [('C2+B4', 15), ('B2+A1', 13), ('C2+A3', 12), ('C3+A1', 12)], 'B1': [('B3+A2', 7), ('B3+B4', 6), ('C2+A1', 6), ('A2+A4', 5)], 'B2': [('C1+A2', 10), ('C2+A1', 9), ('B1+B4', 8), ('B3+A2', 8)], 'B3': [('C2+A2', 8), ('C3+A2', 4), ('C1+B4', 3), ('C2+A1', 3)], 'B4': [('B3+A1', 6), ('C2+A1', 3), ('A2+A3', 2), ('B2+A2', 2)], 'C1': [('B2+B4', 8), ('B2+A2', 5), ('B1+A2', 4), ('B2+A1', 4)], 'C2': [('B3+A2', 6), ('B3+B4', 5), ('B3+A1', 4), ('B3+B3', 2)], 'C3': [('B1+A1', 3), ('B1+A3', 3), ('B4+A3', 3), ('C2+A2', 3)], 'C4': [('B4+A1', 4), ('C1+A1', 4), ('B1+A1', 2), ('C2+A2', 2)]}
+   1934 meetings, 276 with more than two things afterwards
+11:00:45
+
+=== find-19638: 33 species seen
+   A1 2-2 cells p1 (0,1) seen in the world 187
+   A2 2-2 cells p2 (0,0) seen in the world 155
+   A3 3-5 cells p4 (-2,2) seen in the world 48
+   A4 9-9 cells p2 (0,0) seen in the world 26
+   meetings 318 {'something else': '38%', 'both gone': '35%', 'one gone': '23%', 'both unchanged': '2%', 'one becomes the other': '1%', 'large': '1%', 'more of the same': '1%'}
+   come out for the first time: 21 | of these also in the world: 10
+   B1 4-4 cells p2 (0,0) seen in the world 12
+   B2 5-5 cells p2 (0,0) seen in the world 5
+   B3 3-3 cells p2 (0,0) seen in the world 22
+   B4 10-10 cells p2 (0,0) seen in the world 0
+   meetings 584 {'something else': '55%', 'both gone': '22%', 'one gone': '22%', 'large': '0%', 'one becomes the other': '0%', 'a mother': '0%'}
+   come out for the first time: 30 | of these also in the world: 2
+   C1 4-4 cells p1 (0,1) seen in the world 3
+   C2 12-12 cells p2 (0,0) seen in the world 0
+   C3 11-11 cells p2 (0,0) seen in the world 0
+   C4 6-6 cells p1 (0,1) seen in the world 0
+   meetings 1338 {'something else': '66%', 'both gone': '15%', 'one gone': '13%', 'large': '3%', 'a mother': '3%', 'one becomes the other': '1%'}
+   come out for the first time: 58 | of these also in the world: 6
+   made from others: {'A1': [('C1+B2', 24), ('B4+A3', 23), ('C1+C3', 23), ('C1+A4', 22)], 'A2': [('C3+A3', 29), ('C1+B3', 28), ('C4+B1', 27), ('C4+B3', 25)], 'A3': [('C1+C3', 13), ('C1+B4', 11), ('C3+C4', 10), ('C2+A1', 8)], 'A4': [('B4+A1', 1), ('B4+A3', 1), ('C1+B4', 1), ('C4+B4', 1)], 'B1': [('C1+A4', 10), ('A1+A4', 8), ('B3+A1', 8), ('C4+A4', 8)], 'B2': [('C1+B4', 23), ('C1+A4', 12), ('C3+C4', 12), ('B4+A1', 11)], 'B3': [('B4+A3', 12), ('C1+B2', 12), ('C4+B2', 11), ('C2+C4', 7)], 'B4': [('A1+A4', 7), ('A3+A4', 2), ('C3+A1', 2)], 'C1': [('B1+A3', 4), ('B2+A3', 3), ('C4+B4', 2)], 'C2': [('B1+A4', 2), ('B2+A4', 1), ('B3+A4', 1), ('B4+A4', 1)], 'C3': [('B4+A1', 5)], 'C4': [('B4+A3', 5), ('C3+A3', 4)]}
+   2240 meetings, 356 with more than two things afterwards
+11:01:24
+Tue Dec 29 11:01:24 WEST 2026
+controls find-05019 find-06640 find-03955 find-04796 find-03844 find-26134 find-28358 find-12509 find-15911 find-19452
+
+=== find-12186: 52 species seen
+   A1 4-4 cells p1 (1,0) seen in the world 26
+   A2 7-7 cells p1 (-1,0) seen in the world 15
+   A3 6-6 cells p1 (-1,0) seen in the world 13
+   A4 2-2 cells p1 (0,1) seen in the world 13
+   meetings 300 {'both gone': '38%', 'something else': '36%', 'one gone': '18%', 'large': '4%', 'never settles': '3%', 'both unchanged': '1%'}
+   come out for the first time: 7 | of these also in the world: 4
+   B1 3-3 cells p2 (0,2) seen in the world 12
+   B2 4-4 cells p1 (-1,0) seen in the world 7
+   B3 5-5 cells p1 (-1,0) seen in the world 4
+   B4 12-14 cells p4 (4,0) seen in the world 0
+   meetings 689 {'something else': '35%', 'both gone': '26%', 'one gone': '22%', 'large': '13%', 'never settles': '2%', 'a mother': '2%', 'both unchanged': '0%'}
+   come out for the first time: 26 | of these also in the world: 11
+   made from others: {'A1': [('B1+B4', 6), ('B4+A4', 5), ('B1+B3', 2), ('B3+B4', 1)], 'A2': [('A3+A4', 7), ('B1+A3', 5)], 'A3': [('A1+A2', 18), ('B1+A1', 7), ('B2+A1', 5), ('B4+A2', 5)], 'A4': [('A1+A3', 5), ('B1+A2', 5), ('B2+A1', 5), ('A1+A2', 3)], 'B1': [('A3+A4', 13), ('B2+A4', 11), ('A2+A4', 10), ('B3+A4', 10)], 'B2': [('A1+A2', 8), ('B3+A1', 8), ('A1+A3', 5), ('B3+B4', 3)], 'B3': [('B1+A1', 9), ('B2+A4', 8), ('B1+A3', 7), ('A2+A4', 6)], 'B4': [('A1+A4', 8), ('B1+A1', 3)]}
+   989 meetings, 20 with more than two things afterwards
+11:02:03
+
+=== minuet: 9 species seen
+   A1 1-1 cells p1 (0,0) seen in the world 1504
+   A2 2-7 cells p5 (0,2) seen in the world 55
+   A3 2-3 cells p2 (0,1) seen in the world 29
+   A4 2-2 cells p1 (0,1) seen in the world 12
+   meetings 361 {'something else': '67%', 'a mother': '10%', 'one gone': '10%', 'one becomes the other': '7%', 'never settles': '4%', 'more of the same': '2%'}
+   come out for the first time: 7 | of these also in the world: 3
+   B1 3-3 cells p1 (0,1) seen in the world 5
+   B2 6-8 cells p6 (0,6) seen in the world 0
+   B3 4-4 cells p1 (0,1) seen in the world 0
+   B4 6-10 cells p6 (0,6) seen in the world 4
+   meetings 576 {'something else': '67%', 'never settles': '12%', 'a mother': '10%', 'one gone': '7%', 'one becomes the other': '3%', 'more of the same': '1%', 'both unchanged': '0%'}
+   come out for the first time: 9 | of these also in the world: 2
+   made from others: {'A1': [('B3+A3', 60), ('B1+A3', 54), ('B1+A2', 43), ('A2+A4', 40)], 'A2': [('A1+A3', 16), ('A3+A4', 16), ('B3+A3', 13), ('B1+A3', 12)], 'A3': [('A1+A4', 40), ('B3+A2', 22), ('B1+A2', 17), ('A2+A4', 11)], 'A4': [('B1+A3', 21), ('A1+A2', 8), ('B2+A2', 7), ('B1+A1', 5)], 'B1': [('A2+A3', 12), ('A1+A3', 9), ('B3+A3', 6), ('B3+A1', 5)], 'B2': [('B3+A3', 42), ('A1+A4', 20), ('B3+A1', 18), ('B1+A3', 10)], 'B3': [('A2+A3', 15), ('B1+A2', 1)], 'B4': [('A2+A3', 14), ('B3+A2', 5), ('B2+A1', 3), ('B2+A2', 2)]}
+   937 meetings, 293 with more than two things afterwards
+11:02:31
+
+=== find-05019: 17 species seen
+   A1 1-1 cells p1 (0,0) seen in the world 768
+   A2 2-2 cells p1 (0,1) seen in the world 228
+   A3 3-3 cells p1 (0,1) seen in the world 7
+   A4 5-5 cells p1 (0,1) seen in the world 3
+   meetings 180 {'both unchanged': '27%', 'one becomes the other': '23%', 'something else': '23%', 'one gone': '18%', 'both gone': '10%'}
+   come out for the first time: 2 | of these also in the world: 1
+   B1 4-5 cells p2 (0,2) seen in the world 0
+   B2 4-4 cells p1 (0,1) seen in the world 3
+   meetings 120 {'something else': '70%', 'both unchanged': '19%', 'one gone': '11%'}
+   come out for the first time: 0 | of these also in the world: 0
+   closed: nothing new
+   made from others: {'A2': [('B1+A1', 46), ('B2+A1', 27), ('A1+A4', 16), ('A1+A3', 7)], 'A3': [('B2+A1', 11), ('A1+A4', 6), ('B1+A1', 5)], 'B1': [('A1+A4', 12)], 'B2': [('A1+A4', 6)]}
+   300 meetings, 15 with more than two things afterwards
+11:02:40
+
+=== find-06640: 34 species seen
+   A1 1-1 cells p1 (0,-1) seen in the world 3973
+   A2 3-4 cells p6 (0,-6) seen in the world 46
+   A3 3-4 cells p6 (0,-6) seen in the world 28
+   A4 4-5 cells p6 (0,-6) seen in the world 18
+   meetings 0 {}
+   come out for the first time: 0 | of these also in the world: 0
+   closed: nothing new
+   made from others: {}
+   0 meetings, 0 with more than two things afterwards
+11:02:47
+
+=== find-03955: 19 species seen
+   A1 1-1 cells p1 (0,0) seen in the world 1913
+   A2 2-2 cells p1 (0,-1) seen in the world 320
+   A3 4-4 cells p1 (0,-1) seen in the world 60
+   A4 3-3 cells p1 (0,-1) seen in the world 52
+   meetings 180 {'one gone': '49%', 'something else': '32%', 'both unchanged': '18%'}
+   come out for the first time: 0 | of these also in the world: 0
+   closed: nothing new
+   made from others: {'A2': [('A1+A3', 39), ('A1+A4', 19)], 'A4': [('A1+A3', 22)]}
+   180 meetings, 0 with more than two things afterwards
+11:02:50
+
+=== find-04796: 69 species seen
+   A1 1-2 cells p2 (0,-2) seen in the world 399
+   A2 2-2 cells p1 (0,0) seen in the world 160
+   A3 3-3 cells p1 (0,0) seen in the world 32
+   A4 3-3 cells p1 (0,0) seen in the world 32
+   meetings 133 {'something else': '58%', 'one gone': '36%', 'never settles': '6%'}
+   come out for the first time: 13 | of these also in the world: 13
+   B1 6-10 cells p4 (0,-4) seen in the world 2
+   B2 3-3 cells p1 (0,0) seen in the world 26
+   B3 3-3 cells p1 (0,0) seen in the world 26
+   B4 4-4 cells p1 (0,0) seen in the world 5
+   meetings 499 {'something else': '73%', 'one gone': '13%', 'never settles': '11%', 'more of the same': '2%', 'both unchanged': '1%'}
+   come out for the first time: 32 | of these also in the world: 8
+   made from others: {'A1': [('B1+A2', 50), ('B1+B3', 33), ('B1+B2', 31), ('B1+A3', 29)], 'A2': [('B2+A1', 18), ('B1+B3', 15), ('B1+A3', 14), ('B1+B4', 12)], 'A3': [('B1+B2', 5), ('A1+A2', 4)], 'A4': [('B1+B4', 8), ('B4+A1', 5), ('B3+A1', 3), ('A1+A2', 2)], 'B1': [('A1+A2', 7), ('A1+A4', 5), ('A1+A3', 2)], 'B2': [('A1+A2', 5), ('A1+A3', 3)], 'B3': [('A1+A2', 5), ('A1+A4', 2), ('B4+A1', 1)], 'B4': [('A1+A4', 6), ('B1+A4', 4)]}
+   632 meetings, 170 with more than two things afterwards
+11:03:08
+
+=== find-03844: 2 species seen
+   A1 2-2 cells p2 (0,0) seen in the world 257
+   A2 3-4 cells p3 (1,0) seen in the world 213
+   meetings 63 {'both gone': '65%', 'one gone': '30%', 'something else': '3%', 'both unchanged': '2%'}
+   come out for the first time: 0 | of these also in the world: 0
+   closed: nothing new
+   made from others: {'A1': [('A2+A2', 2)]}
+   63 meetings, 0 with more than two things afterwards
+11:03:11
+
+=== find-26134: 28 species seen
+   A1 3-4 cells p2 (-2,0) seen in the world 71
+   A2 4-4 cells p1 (1,0) seen in the world 49
+   A3 6-6 cells p1 (1,0) seen in the world 34
+   A4 5-5 cells p1 (1,0) seen in the world 30
+   meetings 131 {'both gone': '66%', 'one gone': '15%', 'something else': '8%', 'large': '8%', 'never settles': '3%'}
+   come out for the first time: 2 | of these also in the world: 1
+   B1 5-12 cells p12 (-12,0) seen in the world 4
+   B2 6-6 cells p1 (-1,0) seen in the world 0
+   meetings 434 {'both gone': '38%', 'something else': '24%', 'one gone': '19%', 'large': '9%', 'never settles': '8%', 'both unchanged': '2%', 'a mother': '1%'}
+   come out for the first time: 21 | of these also in the world: 6
+   made from others: {'A1': [('B1+A4', 6), ('B2+A2', 6), ('B1+A2', 5), ('B1+A3', 5)], 'A2': [('B1+A4', 11), ('A1+A4', 6), ('A1+A3', 4), ('B1+A3', 3)], 'A3': [('B2+A2', 2), ('B1+A1', 1), ('B1+A2', 1), ('B2+A4', 1)], 'A4': [('B1+A3', 6), ('B1+A2', 4), ('B2+A3', 3), ('B1+B1', 2)], 'B1': [('B2+A2', 5), ('A1+A3', 3), ('B2+A4', 3), ('B2+A3', 1)], 'B2': [('A1+A3', 1)]}
+   565 meetings, 25 with more than two things afterwards
+11:03:29
+
+=== find-28358: 18 species seen
+   A1 5-6 cells p4 (4,0) seen in the world 71
+   A2 5-6 cells p4 (-4,0) seen in the world 13
+   A3 6-8 cells p4 (-4,0) seen in the world 13
+   A4 7-9 cells p4 (-4,0) seen in the world 12
+   meetings 275 {'one gone': '30%', 'something else': '27%', 'both gone': '14%', 'both unchanged': '12%', 'large': '8%', 'a mother': '5%', 'never settles': '3%', 'one becomes the other': '1%', 'more of the same': '1%'}
+   come out for the first time: 27 | of these also in the world: 8
+   B1 11-13 cells p4 (4,0) seen in the world 0
+   B2 6-7 cells p4 (-4,0) seen in the world 2
+   B3 12-17 cells p4 (-4,0) seen in the world 5
+   B4 6-6 cells p2 (2,0) seen in the world 1
+   meetings 607 {'something else': '49%', 'one gone': '19%', 'large': '11%', 'both unchanged': '10%', 'both gone': '5%', 'never settles': '3%', 'a mother': '1%', 'one becomes the other': '1%', 'more of the same': '0%'}
+   come out for the first time: 33 | of these also in the world: 0
+   made from others: {'A1': [('B1+B2', 19), ('B4+A4', 16), ('B4+A3', 15), ('B1+A4', 14)], 'A2': [('A1+A3', 11), ('A1+A4', 10), ('B3+A1', 10), ('B1+A4', 8)], 'A3': [('A1+A4', 7), ('B3+B4', 7), ('B4+A4', 7), ('B1+B3', 4)], 'A4': [('B3+B4', 7), ('A1+A2', 3), ('B1+B2', 3), ('B3+A1', 3)], 'B1': [('A1+A1', 4), ('B4+A1', 1)], 'B2': [('A1+A2', 2), ('A1+A3', 1), ('A1+A4', 1), ('B1+A2', 1)], 'B3': [('B1+A3', 4), ('A1+A3', 2), ('B1+B2', 2), ('B1+A4', 2)], 'B4': [('A1+A1', 2), ('A1+A4', 1), ('B1+A4', 1)]}
+   882 meetings, 71 with more than two things afterwards
+11:04:02
+
+=== find-12509: 25 species seen
+   A1 4-5 cells p2 (-2,0) seen in the world 57
+   A2 3-4 cells p2 (-2,0) seen in the world 44
+   A3 5-6 cells p2 (-2,0) seen in the world 14
+   A4 3-3 cells p1 (-1,0) seen in the world 10
+   meetings 15 {'one gone': '53%', 'something else': '47%'}
+   come out for the first time: 2 | of these also in the world: 2
+   B1 6-7 cells p2 (-2,0) seen in the world 8
+   B2 7-8 cells p2 (-2,0) seen in the world 9
+   meetings 19 {'one gone': '79%', 'something else': '21%'}
+   come out for the first time: 2 | of these also in the world: 2
+   made from others: {'A3': [('A2+A2', 1)], 'B1': [('A1+A3', 2), ('A1+A2', 1)], 'B2': [('A3+A3', 3)]}
+   34 meetings, 0 with more than two things afterwards
+11:04:35
+
+=== find-15911: 27 species seen
+   A1 3-4 cells p2 (2,0) seen in the world 369
+   A2 2-2 cells p1 (0,1) seen in the world 90
+   A3 3-3 cells p1 (-1,0) seen in the world 81
+   A4 4-4 cells p1 (-1,0) seen in the world 52
+   meetings 300 {'both gone': '42%', 'something else': '26%', 'one gone': '22%', 'a mother': '5%', 'one becomes the other': '3%', 'both unchanged': '1%'}
+   come out for the first time: 7 | of these also in the world: 6
+   B1 3-3 cells p2 (0,2) seen in the world 14
+   B2 5-5 cells p1 (-1,0) seen in the world 5
+   B3 8-8 cells p1 (1,0) seen in the world 0
+   B4 3-3 cells p2 (0,2) seen in the world 10
+   meetings 843 {'something else': '37%', 'one gone': '29%', 'both gone': '21%', 'a mother': '8%', 'large': '4%', 'one becomes the other': '0%'}
+   come out for the first time: 8 | of these also in the world: 2
+   made from others: {'A1': [('A2+A3', 26), ('B3+B4', 26), ('B3+A3', 20), ('B1+A3', 18)], 'A2': [('A1+A4', 19), ('B1+A3', 15), ('B4+A1', 13), ('B1+A1', 11)], 'A3': [('B4+A4', 18), ('B3+A4', 17), ('B1+B2', 14), ('B2+B4', 14)], 'A4': [('B2+A1', 4)], 'B1': [('B4+A3', 9), ('B2+A2', 6), ('A2+A3', 5), ('A2+A4', 3)], 'B2': [('A2+A3', 7), ('B1+A1', 4), ('B4+A1', 4), ('B1+A3', 1)], 'B3': [('A2+A3', 7), ('B4+A4', 7), ('B2+B4', 2)], 'B4': [('A1+A2', 6), ('B1+A1', 4), ('B3+A2', 1)]}
+   1143 meetings, 135 with more than two things afterwards
+11:04:51
+
+=== find-19452: 40 species seen
+   A1 2-5 cells p4 (4,0) seen in the world 1014
+   A2 2-2 cells p1 (0,1) seen in the world 69
+   A3 3-3 cells p1 (1,0) seen in the world 55
+   A4 3-3 cells p1 (0,1) seen in the world 25
+   meetings 277 {'one gone': '57%', 'something else': '23%', 'both gone': '12%', 'one becomes the other': '4%', 'large': '3%', 'both unchanged': '1%'}
+   come out for the first time: 1 | of these also in the world: 1
+   B1 3-3 cells p2 (0,2) seen in the world 8
+   meetings 120 {'one gone': '45%', 'something else': '31%', 'both unchanged': '9%', 'both gone': '8%', 'more of the same': '3%', 'large': '2%', 'one becomes the other': '2%'}
+   come out for the first time: 1 | of these also in the world: 1
+   made from others: {'A1': [('A3+A4', 31), ('B1+A3', 18), ('A2+A3', 17)], 'A2': [('A3+A4', 7), ('B1+A1', 7), ('B1+A3', 7), ('A1+A4', 1)], 'A4': [('A2+A3', 6), ('A1+A2', 4), ('B1+A3', 4)], 'B1': [('A3+A4', 7), ('A1+A2', 3), ('A1+A4', 3)]}
+   397 meetings, 15 with more than two things afterwards
+11:05:16
+Tue Dec 29 11:05:16 WEST 2026
+ALLDONE

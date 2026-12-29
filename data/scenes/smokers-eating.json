@@ -1,0 +1,13 @@
+{
+  "about": "A thin riser, wider since its first crumb, eats the next one at tick 5708 and hits two more at 5738. Without the first crumb it passes the second untouched.",
+  "size": 256,
+  "rule": "020l221g20ew84txpQd86OKL.Ax-zZAxj92CFIcAN20BNq89xEB0KD1gtilVkOmif90wBw0UJ1wJCnLioBat72",
+  "initial": "invbang",
+  "first_tick": 5700,
+  "ticks": 100,
+  "x": 43,
+  "y": 124,
+  "width": 48,
+  "height": 64,
+  "checksum": "2759a2cf"
+}

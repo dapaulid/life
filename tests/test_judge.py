@@ -5,9 +5,9 @@ import pytest
 
 from bigbang import library, scenes
 from bigbang.cycle import Cycle, CycleFinder
-from bigbang.judge import Category, Outcome, describe_life, judge
+from bigbang.judge import Category, Outcome, can_have_creatures, describe_life, judge
 from bigbang.random_rules import random_rule
-from bigbang.rule import Rule
+from bigbang.rule import NEIGHBORS, RULE_SIZE, Rule
 from bigbang.world import Start, World
 
 RAIN = "0a3HRN07sw2E4Nn0yN7r18IX0ETXEyqPY2n0VoO1q08g8PkEMkQyyWy6Ia0hJiKE4z5iG99do426wgjkhg9a-3"
@@ -63,3 +63,42 @@ def test_most_random_rules_are_dull() -> None:
     rng = np.random.default_rng(5)
     outcomes = [judge(random_rule(rng)).outcome for _ in range(20)]
     assert outcomes.count(Outcome.DULL) > 10
+
+
+@pytest.mark.parametrize(
+    ("born", "is_possible"),
+    [
+        ([], True),
+        ([(1, 1)], True),  # a single cell that flies diagonally
+        ([(1, 0), (0, 1)], True),  # not diagonal
+        ([(1, 1), (-1, -1)], False),
+        ([(1, 1), (-1, 1)], False),
+    ],
+)
+def test_lone_cells_with_two_corners_leave_no_creatures(
+    born: list[tuple[int, int]], is_possible: bool
+) -> None:
+    entries = np.zeros(RULE_SIZE, dtype=np.uint8)
+    for place in born:
+        entries[1 << NEIGHBORS.index(place)] = 1
+    assert can_have_creatures(Rule(entries)) is is_possible
+
+
+def test_without_creatures_every_pattern_grows() -> None:
+    rng = np.random.default_rng(4)
+    checked = 0
+    while checked < 20:
+        rule = random_rule(rng)
+        if can_have_creatures(rule) or rule.entries[0]:
+            continue
+        world = World(rule, 64)
+        world.cells[30:35, 30:35] = rng.integers(0, 2, (5, 5))
+        before = _extent(world)
+        world.advance(20)
+        assert _extent(world) >= before + 20
+        checked += 1
+
+
+def _extent(world: World) -> int:
+    rows, columns = np.nonzero(world.cells)
+    return int(np.ptp(rows) + np.ptp(columns))
