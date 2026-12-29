@@ -32,3 +32,43 @@ export function frontSpeed(tilt: number): [right: number, up: number] {
     // from straight above the front hardly moves up, but nobody wants to roll that fast
     return [Math.PI * nearness, Math.PI * nearness * Math.max(0.3, Math.cos(tilt))];
 }
+
+// The part of the skin that faces us: where it is in the world, from 0 to 1, and how
+// high in the picture. Cells are large there, and not seen at an angle. Width: of the
+// whole world in the picture, if all of it was as large as there.
+export function facingSpot(tilt: number): { corner: [x: number, y: number], height: number, width: number } {
+    const nearness = SIZE * DISTANCE / (DISTANCE - (1 - TUBE) * Math.cos(tilt) - TUBE);
+    return {
+        corner: [0, tubeToCorner(tilt)],
+        height: -(1 - TUBE) * Math.sin(tilt) * nearness,
+        width: 2 * Math.PI * (1 - TUBE + TUBE * Math.cos(tilt)) * nearness,
+    };
+}
+
+// The place in the world that is seen at a point of the picture, from 0 to 1; null
+// beside the donut. The way back from the shader.
+export function cornerAt(x: number, y: number, tilt: number): [x: number, y: number] | null {
+    const [c, s] = [Math.cos(tilt), Math.sin(tilt)];
+    // from the eye through the picture
+    const way = [x / (SIZE * DISTANCE), y / (SIZE * DISTANCE), -1];
+    const length = Math.hypot(...way);
+    const [dx, dy, dz] = way.map(part => part / length);
+    let gone = DISTANCE - 2; // the donut is not that close
+    while (gone < DISTANCE + 2) {
+        const [px, tiltedY, tiltedZ] = [dx * gone, dy * gone, DISTANCE + dz * gone];
+        const [py, pz] = [tiltedY * c + tiltedZ * s, tiltedZ * c - tiltedY * s];
+        const fromRing = Math.hypot(px, pz) - (1 - TUBE);
+        const free = Math.hypot(fromRing, py) - TUBE; // nothing is closer than this
+        if (free < 1e-7) {
+            const ring = Math.atan2(px, pz) / (2 * Math.PI);
+            return [ring - Math.floor(ring), tubeToCorner(Math.atan2(py, fromRing))];
+        }
+        gone += free;
+    }
+    return null;
+}
+
+function tubeToCorner(tube: number): number {
+    const corner = Math.atan(Math.tan(tube / 2) / (1 + Math.SQRT2)) / Math.PI;
+    return corner - Math.floor(corner);
+}

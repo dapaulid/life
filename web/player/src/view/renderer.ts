@@ -1,7 +1,9 @@
 import * as glx from "../gl/glx";
 import { DONUT_FRAG, DONUT_VERT } from "../shaders/donut";
 import * as donut from "./donut";
-import { type Rectangle, ViewportControl } from "./viewport";
+import { type Area, ViewportControl } from "./viewport";
+
+type Vector4 = [x: number, y: number, z: number, w: number];
 
 const FRAME_MARGIN = 4; // pixels between a thing and the frame around it
 const FRAME_MIN_SIZE = 16; // pixels, or nobody finds a tiny thing
@@ -14,14 +16,14 @@ export class Renderer {
     private readonly squareProgram: glx.ProgramState;
     private readonly donutProgram: glx.ProgramState;
     private readonly getTexture: () => WebGLTexture;
-    private readonly aim: () => Rectangle | null;
+    private readonly aim: () => Area | null;
     private request: number | null = null; // for the next frame
     private frameCount = 0;
 
     // getTexture: the cells to draw, as they are at this moment
     // aim: may move the view before it is drawn, returns what gets a frame
     constructor(gl: glx.GlxContext, canvas: HTMLCanvasElement, squareProgram: glx.ProgramState,
-        getTexture: () => WebGLTexture, aim: () => Rectangle | null, onDrag: () => void) {
+        getTexture: () => WebGLTexture, aim: () => Area | null, onDrag: () => void) {
         this.gl = gl;
         this.canvas = canvas;
         this.squareProgram = squareProgram;
@@ -58,7 +60,7 @@ export class Renderer {
         //draw to canvas
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         if (this.viewPort.isDonut) {
-            this.drawDonut();
+            this.drawDonut(framed);
         } else {
             this.drawSquare();
             if (framed) {
@@ -87,8 +89,9 @@ export class Renderer {
     }
 
     // One pixel wide, just outside of what it shows. Never over it: a cell is a cell.
-    private drawFrame(framed: Rectangle): void {
+    private drawFrame(area: Area): void {
         const { gl } = this;
+        const framed = this.viewPort.findRectangle(area);
         const [left, width] = widen(framed.left, framed.width);
         const [bottom, height] = widen(framed.bottom, framed.height);
         gl.enable(gl.SCISSOR_TEST);
@@ -103,9 +106,9 @@ export class Renderer {
         gl.disable(gl.SCISSOR_TEST);
     }
 
-    private drawDonut(): void {
+    private drawDonut(framed: Area | null): void {
         const { gl } = this;
-        const { offset, scale, tilt } = this.viewPort;
+        const { offset, scale, tilt, lift } = this.viewPort;
         glx.useProgram(gl, this.donutProgram);
         glx.setUniforms(gl, {
             u_offset  : offset,
@@ -114,6 +117,8 @@ export class Renderer {
             u_tube    : donut.TUBE,
             u_distance: donut.DISTANCE,
             u_size    : donut.SIZE,
+            u_lift    : lift,
+            u_frame   : framed ? this.frameOnDonut(framed) : [0, 0, -1, -1],
             u_world   : this.getTexture(),
         });
         gl.enable(gl.DEPTH_TEST);
@@ -121,6 +126,15 @@ export class Renderer {
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         glx.draw(gl);
         gl.disable(gl.DEPTH_TEST);
+    }
+
+    // It is drawn on the skin, so it only has the usual distance where the donut faces us.
+    private frameOnDonut({ x, y, width, height }: Area): Vector4 {
+        const { scale, tilt } = this.viewPort;
+        const pixel = 2 / (donut.facingSpot(tilt).width * scale[0] * this.canvas.width); // share of the world
+        const halfOf = (length: number) =>
+            Math.max(length / 4 + FRAME_MARGIN * pixel, FRAME_MIN_SIZE / 2 * pixel);
+        return [(x + 1) / 2, (y + 1) / 2, halfOf(width), halfOf(height)];
     }
 }
 

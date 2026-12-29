@@ -128,7 +128,7 @@ export async function checkPursuit(browser: Browser, report: Report): Promise<vo
 export async function checkClicks(browser: Browser, report: Report, world: RecordedWorld): Promise<void> {
     await browser.open(`${linkTo(world)}&tick=300`);
     const seen = await inPage(browser, (page, { size, markSpeed }) => {
-        const { player, element, click, choose, tickTo, cells } = page;
+        const { player, element, click, choose, tickTo } = page;
         const { viewPort, canvas, side, mouse, drag, picture, middleX, middleY } = page.useView();
         const settle = () => {
             player.render();
@@ -248,16 +248,10 @@ export async function checkClicks(browser: Browser, report: Report, world: Recor
         // it learns the speed again, and is a little behind at first
         const isKeptByColors = player.pursuit == pursuit && isClose(2) &&
             place().x == later.x && place().y == later.y;
-        const cellsBefore = cells();
-        click("btnDonut");
-        player.render();
-        clickThing();
-        const isDonutSafe = player.pursuit == pursuit && cells() == cellsBefore && player.gl.getError() == 0;
-        click("btnDonut");
         click("btnResetWorld");
         return {
             isFreeAtFirst, isChosen, isInMiddle, isMiddleKept, isLetGo, isFrame, isDragged, isUntouched,
-            isSame, isCarried, isBack, isKeptByColors, isDonutSafe, isGone: player.pursuit == null && text() == "",
+            isSame, isCarried, isBack, isKeptByColors, isGone: player.pursuit == null && text() == "",
         };
     }, { size: world.size, markSpeed: MARK_SPEED });
     report(seen.isFreeAtFirst && seen.isChosen, "a click on a thing follows it and tells about it");
@@ -267,5 +261,157 @@ export async function checkClicks(browser: Browser, report: Report, world: Recor
     report(seen.isLetGo && seen.isDragged && seen.isGone, "a click beside it, dragging or another world lets it go");
     report(seen.isUntouched && seen.isSame.every(isSame => isSame), "following does not touch cells and colors");
     report(seen.isBack && seen.isKeptByColors, "it is still followed after going back, and in other colors");
-    report(seen.isDonutSafe, "clicks on the donut do nothing yet");
+}
+
+export async function checkDonutClicks(browser: Browser, report: Report, world: RecordedWorld): Promise<void> {
+    await browser.open(`${linkTo(world)}&tick=300`);
+    const seen = await inPage(browser, (page, size) => {
+        const { player, click, choose, check, tickTo, isAlive, cells, useView } = page;
+        const { viewPort, side, mouse, drag, picture, middleX, middleY } = useView();
+        check("cbxFade", false); // only living cells have a color
+        choose("cbxColors", "kinds"); // much faster than to begin following with each click
+        player.step(1);
+        const toCell = (position: number) => (position + 1) / 2 * size;
+        const wrap = (cells: number) => ((cells % size) + 1.5 * size) % size - size / 2; // around 0
+        const settle = () => {
+            player.render();
+            player.pursuit?.moveView(performance.now() + 60000);
+            viewPort.carryTo(...viewPort.focus, performance.now() + 60000);
+            player.render();
+        };
+        // How often it is wrong: near 0 if the picture fits, above 1 with a mistake in the geometry.
+        // Is there a living cell where the picture is bright? x and y from the middle, up
+        const countErrors = () => {
+            const state = player.getCurrentState(), pixels = picture();
+            let errors = 0, living = 0;
+            for (let y = -side / 2 + 5; y < side / 2; y += 3) {
+                for (let x = -side / 2 + 5; x < side / 2; x += 3) {
+                    const i = 4 * (x + side / 2 + (y + side / 2) * side);
+                    const position = viewPort.positionAt(middleX + x + 0.5, middleY - y - 0.5);
+                    if (!position) {
+                        errors += Number(pixels[i + 3] == 255); // space is transparent
+                        continue;
+                    }
+                    // the edges of cells are blurred
+                    if (position.some(p => Math.abs(toCell(p) % 1 - 0.5) > 0.35)) {
+                        continue;
+                    }
+                    const [column, row] = position.map(p => Math.floor(toCell(p)) & (size - 1));
+                    const isLiving = isAlive(state[column + row * size]);
+                    living += Number(isLiving);
+                    errors += Number(isLiving != Math.max(...pixels.subarray(i, i + 3)) > 60);
+                }
+            }
+            return living > 20 ? errors / living : 1;
+        };
+        const chooseThing = () => {
+            for (let y = -100; y > -190; y -= 10) {
+                for (let x = -60; x <= 60; x += 10) {
+                    for (const type of ["mousedown", "mouseup", "click"]) {
+                        mouse(type, x, -y);
+                    }
+                    if (player.pursuit) {
+                        return viewPort.positionAt(middleX + x, middleY - y);
+                    }
+                }
+            }
+            return null;
+        };
+        const frameSpot = () => { // where the frame is in the picture
+            const withFrame = picture();
+            const box = player.pursuit?.box;
+            const spot = { x: 0, y: 0, count: 0, box };
+            const pursuit = player.pursuit;
+            if (!pursuit) {
+                return spot;
+            }
+            Object.defineProperty(pursuit, "box", { value: null, configurable: true });
+            const without = picture();
+            Reflect.deleteProperty(pursuit, "box");
+            for (let i = 0; i < side * side; i++) {
+                if ([0, 1, 2].some(c => withFrame[4 * i + c] - without[4 * i + c] > 40)) {
+                    spot.x += i % side - side / 2;
+                    spot.y += Math.floor(i / side) - side / 2;
+                    spot.count++;
+                }
+            }
+            return { ...spot, x: spot.x / spot.count, y: spot.y / spot.count };
+        };
+
+        click("btnDonut");
+        viewPort.moveTo(1, 1); // the big bang in front
+        viewPort.zoom(4);
+        const errors = [countErrors()];
+        viewPort.moveTo(0.8, 0.9);
+        viewPort.tilt = 0.4;
+        errors.push(countErrors());
+        click("btnResetView");
+        viewPort.moveTo(1, 1);
+        errors.push(viewPort.positionAt(middleX + side / 2 - 2, middleY + side / 2 - 2) ? 1 : 0);
+
+        const untouched = cells();
+        const from = [...viewPort.focus];
+        const clicked = chooseThing();
+        const isChosen = clicked != null && player.pursuit != null;
+        const start = player.pursuit?.moveView(performance.now()) ?? [NaN, NaN];
+        const isGliding = start.every((x, i) => Math.abs(wrap(x - toCell(from[i]))) < size / 8);
+        settle();
+        const isFacing = () => {
+            const box = player.pursuit?.box;
+            return box != null && [box.x, box.y].every((x, i) => Math.abs(wrap(x - toCell(viewPort.focus[i]))) < 2);
+        };
+        const isInFront = isFacing();
+        const spot = frameSpot();
+        viewPort.zoom(3);
+        settle();
+        const zoomed = frameSpot();
+        errors.push(countErrors());
+        // both in pixels; the middle of all lines is only roughly the middle of the thing
+        const isPlaceKept = spot.count > 30 && zoomed.count > 30 && Math.abs(spot.x) < 5 && Math.abs(zoomed.x) < 15 &&
+            Math.abs(zoomed.y - spot.y) < 15 && spot.y < -50;
+
+        // already zoomed in when the click comes: the picture must not jump either
+        click("btnResetView");
+        viewPort.zoom(2);
+        player.render();
+        drag(40, 0);
+        player.render();
+        // the way must begin with the click, not when it last followed something
+        for (const end = performance.now() + 700; performance.now() < end;);
+        chooseThing();
+        player.render();
+        const lifts = [viewPort.lift];
+        settle();
+        lifts.push(viewPort.lift);
+        const isLiftGliding = player.pursuit != null && lifts[1] < -0.1 && lifts[0] > lifts[1] / 2;
+
+        const { tilt } = viewPort, pursuit = player.pursuit;
+        drag(3, 40);
+        settle();
+        const isTilted = viewPort.tilt != tilt && player.pursuit == pursuit && isFacing();
+        tickTo(player.world.tick + 30);
+        const isUntouchedWorld = cells() != untouched;
+        const isLetGo = [() => drag(40, 3), () => drag(0, 40, { button: 2 }), () => {
+            for (const type of ["mousedown", "mouseup", "click"]) {
+                mouse(type, side / 2 - 2, side / 2 - 2); // space
+            }
+        }].map(letGo => {
+            click("btnResetView");
+            player.render();
+            chooseThing();
+            settle();
+            const hadOne = player.pursuit != null;
+            letGo();
+            return hadOne && player.pursuit == null;
+        });
+        return {
+            errors, isChosen, isGliding, isLiftGliding, isInFront, isPlaceKept, isTilted, isLetGo,
+            isRunning: isUntouchedWorld && player.gl.getError() == 0,
+        };
+    }, world.size);
+    report(seen.errors.every(share => share < 0.6), "on the donut, the player knows which cell is under the mouse");
+    report(seen.isChosen && seen.isGliding && seen.isLiftGliding && seen.isInFront, "a thing that was clicked on glides to the front");
+    report(seen.isPlaceKept, "with a frame on the skin, and stays there when zooming");
+    report(seen.isTilted && seen.isRunning, "the donut can be tilted without letting it go");
+    report(seen.isLetGo.every(isLetGo => isLetGo), "turning, rolling or a click into space lets it go");
 }

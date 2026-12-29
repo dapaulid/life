@@ -75,6 +75,14 @@ Since 2026-12-29, designed with Dani: a thin frame around the thing (`pursuit.ts
 | it dies, or vanishes in the full area | the view stops there, the line says when |
 | click beside it, dragging, another world | lets it go |
 
+On the donut it is the same, except for where the thing is (Dani and Claude chose this one, 2026-12-29):
+
+* **The donut rolls until the thing faces us**, and its skin moves on below the thing: like a carousel if the thing goes sideways, like a smoke ring through the hole if it goes up or down. Rejected: a donut that stands still (the thing would be behind it half of the time), and the same middle as on the square (far back in the hole, where cells are tiny).
+* It is kept where the skin faces the eye, not at the outermost ring: cells are a little smaller there, but not seen at an angle, whatever the tilt.
+* The frame is drawn on the skin by the shader. Its distance to the thing is a share of the world, not pixels where it is drawn: otherwise pieces of it appeared at the rim, where the skin is seen from the side.
+* Dragging up or down only tilts the donut and keeps the thing. Turning, or rolling with the right button, lets it go.
+* While following, zooming goes to the thing, otherwise to the middle of the donut as before.
+
 * Provisional, until Dani has tried it: a click may miss by 12 pixels, but at least 2 and at most 32 cells; the wording; how quickly the view follows (`POSITION_GAIN`, `BODY_POSITION_GAIN`, `GLIDE_MS`).
 * The view does not jump to the middle of the thing at each tick, because a thing that changes its shape would shake the whole world. It learns the speed (alpha-beta filter), so it does not stay behind what moves steadily. After a click it needs some ticks to learn it.
 * Smokers still fidgeted (Dani), so the view follows large bodies half as fast: it trembles by 0.13 instead of 0.26 cells per tick, and is 2.6 instead of 1.8 cells away from the middle of the frame on average (only 4 bodies in `smokers`, 100 ticks, 2026-12-29). Rejected: following the center of mass instead of the middle of the frame. Alone it only gives 0.21, together 0.10, too little for more code. The frame shows how large the thing is at this tick, so it goes on fidgeting.
@@ -94,6 +102,6 @@ Wishes by Dani and ideas by Claude, one after the other. What can be seen is pro
 | what a link leaves out | is still 256, big bang and `creatures`, whatever the first world is. Otherwise old links would lead to other worlds |
 | choose the worlds of the hall of fame (Dani) | done, a list in the second row. A world is recognized by rule and start, not by size |
 | the checks in TypeScript, too (Dani) | done, in `tools/player/`. Compared with the old `player.mjs`: the same 80 messages, and the same 19 complaints about players broken on purpose in 16 ways |
-| click on a thing and follow it, the view goes with it | done for the square, see "Following a thing". The one Dani likes most. The click that turned a pattern red was meant for this, but was too primitive and never worked well (Dani), so it is gone |
-| click on a thing on the donut | next step. The player has to calculate which cell is under the mouse. Until then, clicks on the donut do nothing |
+| click on a thing and follow it, the view goes with it | done, see "Following a thing". The one Dani likes most. The click that turned a pattern red was meant for this, but was too primitive and never worked well (Dani), so it is gone |
+| click on a thing on the donut | done, see "Following a thing" |
 | legend for the colors; coordinates under the mouse; tidy up the controls | ideas |

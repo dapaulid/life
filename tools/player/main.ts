@@ -17,7 +17,7 @@ import { checkGroups, checkKinds } from "./checks/kinds.ts";
 import { checkMoment, checkTabs, checkTitle } from "./checks/links.ts";
 import { checkMarks } from "./checks/marks.ts";
 import { checkFamous, checkRuleButtons, checkWrongRules } from "./checks/rules.ts";
-import { checkClicks, checkPursuit } from "./checks/pursuit.ts";
+import { checkClicks, checkDonutClicks, checkPursuit } from "./checks/pursuit.ts";
 import { checkDonut, checkRolling, checkViewButtons } from "./checks/view.ts";
 import { checkFirstVisit, checkSettings } from "./checks/visits.ts";
 import { compare } from "./compare.ts";
@@ -62,6 +62,7 @@ async function check(isRecording: boolean): Promise<void> {
         await checkGroups(browser, report);
         await checkPursuit(browser, report);
         await checkClicks(browser, report, recorded[2]);
+        await checkDonutClicks(browser, report, recorded[2]);
         await checkColoring(browser, report, recorded[1]);
         await checkFade(browser, report, recorded[1]);
         await checkMarks(browser, report, recorded[1]);

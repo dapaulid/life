@@ -12,6 +12,7 @@ uniform float       u_tilt;
 uniform float       u_tube;     // radius
 uniform float       u_distance;
 uniform float       u_size;
+uniform float       u_lift;     // what is at this height is drawn in the middle
 
 const float PI = 3.14159265;
 const float STRETCH = 2.41421356; // 1 + sqrt(2), keeps the cells square
@@ -33,7 +34,7 @@ void main() {
 	vec3 p = tilted(middle + u_tube * normal);
 
 	float w = u_distance - p.z;
-	vec2 picture = p.xy * u_size * u_distance;
+	vec2 picture = p.xy * u_size * u_distance - vec2(0.0, u_lift * w);
 	gl_Position = vec4(picture * u_scale, -p.z / 2.0 * w, w);
 	v_normal = tilted(normal);
 	v_cellCoord = a_corner + u_offset;
@@ -48,6 +49,7 @@ varying vec2        v_cellCoord;
 varying vec3        v_normal;
 
 uniform sampler2D   u_world;
+uniform vec4        u_frame;    // middle, half the width and height; negative for none
 
 const int SAMPLES = 4; // in each direction: in the hole, many cells share a pixel
 
@@ -67,6 +69,15 @@ void main() {
 	float lit = max(0.0, dot(normalize(v_normal), normalize(vec3(-0.3, 0.6, 0.7))));
 	vec3 surface = vec3(0.11 * lit);
 	float alive = max(cells.r, max(cells.g, cells.b));
-	gl_FragColor = vec4(cells * (0.7 + 0.3 * lit) + surface * (1.0 - alive), 1.0);
+	vec3 color = cells * (0.7 + 0.3 * lit) + surface * (1.0 - alive);
+
+	// a line on the skin, about one pixel wide wherever it is
+	if (u_frame.z >= 0.0) {
+		vec2 pixel = vec2(length(vec2(right.x, up.x)), length(vec2(right.y, up.y)));
+		vec2 away = abs(fract(v_cellCoord - u_frame.xy + 0.5) - 0.5);
+		vec2 outside = (away - u_frame.zw) / pixel;
+		color = mix(color, vec3(1.0), clamp(1.25 - abs(max(outside.x, outside.y)), 0.0, 1.0));
+	}
+	gl_FragColor = vec4(color, 1.0);
 }
 `;

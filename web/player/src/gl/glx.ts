@@ -223,6 +223,7 @@ function createSetter(gl: GlxContext, { type, location, unit }: Uniform,
         switch (type) {
             case gl.FLOAT: return value => gl.uniform1f(location, asNumber(value));
             case gl.FLOAT_VEC2: return value => gl.uniform2fv(location, asVector(value));
+            case gl.FLOAT_VEC4: return value => gl.uniform4fv(location, asVector(value));
             case gl.INT:
             case gl.BOOL: return value => gl.uniform1i(location, asNumber(value));
             case gl.FLOAT_MAT3: return value => gl.uniformMatrix3fv(location, false, asVector(value));

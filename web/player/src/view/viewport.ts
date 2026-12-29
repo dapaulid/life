@@ -7,9 +7,17 @@ const START_TILT = 0.9; // radians: the hole looks like a narrow eye, the big ba
 const MAX_TILT = Math.PI / 2; // from straight above to straight below
 const RIGHT_BUTTON = 2;
 const MIN_DRAG_PIXELS = 4; // a hand is never quite still while it clicks
+const GLIDE_MS = 250; // time constant, as for the way to a thing
 
 type Position = [x: number, y: number];
 type Point = Pick<MouseEvent | Touch, "clientX" | "clientY">; // in the window
+
+export interface Area { // in positions
+    x: number; // of its middle
+    y: number;
+    width: number;
+    height: number;
+}
 
 export interface Rectangle { // in pixels, from the lower left corner of the canvas
     left: number;
@@ -36,7 +44,8 @@ export class ViewportControl {
 
     // state variables for observers
     inputHandled = false;
-    // While it goes with a thing, zooming keeps the middle in place. Dragging ends it.
+    // While it goes with a thing, zooming keeps the thing in place. Dragging ends it,
+    // but not when it only tilts the donut.
     isCarried = false;
 
     private readonly canvas: HTMLCanvasElement;
@@ -47,6 +56,9 @@ export class ViewportControl {
     private lastPos: Position | null = null; // of the mouse or finger while dragging
     private dragStart: Point | null = null; // until it is far enough to be no click
     private isRolling = false; // the skin of the donut
+    // Zooming goes to the middle of the donut with 0, to the spot that faces us with 1.
+    private pull = 0;
+    private lastTime = 0; // of carryTo()
     private touchDistance = 0;
 
     constructor(canvas: HTMLCanvasElement, onchange: () => void, onDrag: () => void) {
@@ -81,6 +93,7 @@ export class ViewportControl {
         this.center = [0, 0];
         this.zoomFactor = 1;
         this.tilt = START_TILT;
+        this.pull = 0;
         this.canvas.width = this.canvas.clientWidth;
         this.canvas.height = this.canvas.clientHeight;
         this.changed();
@@ -123,10 +136,28 @@ export class ViewportControl {
     // the position in the world at a point of the window, null outside of the picture
     positionAt(clientX: number, clientY: number): Position | null {
         const [x, y] = this.fromPictureMiddle(clientX, clientY);
+        if (this.isDonut) {
+            const corner = donut.cornerAt(x, y + this.lift, this.tilt);
+            return corner && [
+                wrapPosition(2 * corner[0] - 1 + this.center[0]),
+                wrapPosition(2 * corner[1] - 1 + this.center[1]),
+            ];
+        }
         if (Math.abs(x) > 1 || Math.abs(y) > 1) {
             return null;
         }
         return [wrapPosition(x + this.center[0]), wrapPosition(y + this.center[1])];
+    }
+
+    // how far it is in the world from this point to one so many pixels beside it
+    distanceAt(clientX: number, clientY: number, pixels: number): number {
+        const here = this.positionAt(clientX, clientY);
+        const ways = [-pixels, pixels].map(dx => {
+            const there = this.positionAt(clientX + dx, clientY);
+            return here && there ?
+                Math.hypot(wrapPosition(there[0] - here[0]), wrapPosition(there[1] - here[1])) : Infinity;
+        });
+        return Math.min(...ways);
     }
 
     private fromPictureMiddle(clientX: number, clientY: number): Position {
@@ -143,13 +174,44 @@ export class ViewportControl {
         this.changed();
     }
 
-    // like moveTo(), but not done by the user, and while the picture is drawn
-    carryTo(x: number, y: number): void {
-        this.center = [wrapPosition(x), wrapPosition(y)];
+    // Where a thing is kept that we follow: in the middle of the square, or where the
+    // donut faces us.
+    get focus(): Position {
+        const [x, y] = this.focusOffset;
+        return [wrapPosition(this.center[0] + x), wrapPosition(this.center[1] + y)];
     }
 
-    // Where a part of the world is in the picture. All in positions, x and y are its middle.
-    findRectangle(x: number, y: number, width: number, height: number): Rectangle {
+    // moves the focus; not done by the user, but while the picture is drawn
+    carryTo(x: number, y: number, time: number): void {
+        const [offsetX, offsetY] = this.focusOffset;
+        this.center = [wrapPosition(x - offsetX), wrapPosition(y - offsetY)];
+        if (!this.isCarried) {
+            this.isCarried = true;
+            this.lastTime = time; // it only begins to glide
+        }
+        if (this.isDonut) {
+            this.pull = 1 - (1 - this.pull) * Math.exp(Math.min(0, this.lastTime - time) / GLIDE_MS);
+        }
+        this.lastTime = time;
+    }
+
+    // the picture has to move even if the world stands still
+    get isGliding(): boolean {
+        return this.isDonut && this.isCarried && this.pull < 0.999;
+    }
+
+    // which height of the donut is in the middle of the picture
+    get lift(): number {
+        return this.isDonut ? this.pull * donut.facingSpot(this.tilt).height * Math.max(0, 1 - 1 / this.zoomFactor) : 0;
+    }
+
+    private get focusOffset(): Position {
+        const [x, y] = this.isDonut ? donut.facingSpot(this.tilt).corner : [0.5, 0.5];
+        return [2 * x - 1, 2 * y - 1];
+    }
+
+    // where a part of the world is in the picture of the square
+    findRectangle({ x, y, width, height }: Area): Rectangle {
         const { canvas, scale } = this;
         const [pixelsX, pixelsY] = [scale[0] * canvas.width / 2, scale[1] * canvas.height / 2];
         return {
@@ -172,11 +234,16 @@ export class ViewportControl {
         }
         if (this.dragStart) {
             const { clientX, clientY } = this.dragStart;
-            if (Math.hypot(point.clientX - clientX, point.clientY - clientY) < MIN_DRAG_PIXELS) {
+            const [x, y] = [Math.abs(point.clientX - clientX), Math.abs(point.clientY - clientY)];
+            if (Math.hypot(x, y) < MIN_DRAG_PIXELS) {
                 return;
             }
             this.dragStart = null;
-            this.onDrag();
+            // nobody drags straight up, so what counts is where it goes at first
+            const isTilting = this.isDonut && !this.isRolling && y > x;
+            if (!(isTilting && this.isCarried)) {
+                this.onDrag();
+            }
         }
         const pos = this.fromPictureMiddle(point.clientX, point.clientY);
         let [dx, dy] = [pos[0] - this.lastPos[0], pos[1] - this.lastPos[1]];

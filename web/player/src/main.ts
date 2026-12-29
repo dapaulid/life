@@ -10,7 +10,7 @@ import { ThingFollower } from "./things";
 import { Timer } from "./timer";
 import { Pursuit } from "./pursuit";
 import { Renderer } from "./view/renderer";
-import type { Rectangle } from "./view/viewport";
+import type { Area } from "./view/viewport";
 import { Rule } from "./world/rule";
 import { createCellProgram, setFade } from "./world/simulation";
 import { World } from "./world/world";
@@ -196,9 +196,8 @@ function downloadAsJson(value: object, fileName: string): void {
 
 // follows the thing that was clicked on
 function clickCanvas(clientX: number, clientY: number): void {
-    // after dragging; and which cell of the donut was hit is not calculated yet
-    if (viewPort.inputHandled || viewPort.isDonut) {
-        return;
+    if (viewPort.inputHandled) {
+        return; // after dragging
     }
     const position = viewPort.positionAt(clientX, clientY);
     if (!position) {
@@ -206,29 +205,36 @@ function clickCanvas(clientX: number, clientY: number): void {
         return;
     }
     const { size } = playback.world;
-    const toCells = (x: number) => (x + 1) * 0.5 * size;
-    const cellPixels = viewPort.scale[0] * controls.canvas.clientWidth / size;
-    const reach = Math.max(MIN_CLICK_REACH, Math.min(MAX_CLICK_REACH, Math.round(CLICK_REACH_PIXELS / cellPixels)));
     const [column, row] = position.map(x => Math.floor(toCells(x)));
-    playback.pursue(column, row, reach, [toCells(viewPort.center[0]), toCells(viewPort.center[1])]);
+    const reach = Math.round(viewPort.distanceAt(clientX, clientY, CLICK_REACH_PIXELS) * size / 2);
+    playback.pursue(column, row, Math.max(MIN_CLICK_REACH, Math.min(MAX_CLICK_REACH, reach)),
+        [toCells(viewPort.focus[0]), toCells(viewPort.focus[1])]);
 }
 
-// Keeps the thing that we follow in the middle, and returns where it is.
-function aim(): Rectangle | null {
+// Keeps the thing that we follow in sight, and returns where it is.
+function aim(): Area | null {
     const { pursuit, world } = playback;
-    viewPort.isCarried = pursuit != null && !viewPort.isDonut;
-    if (!pursuit || viewPort.isDonut) {
+    if (!pursuit) {
+        viewPort.isCarried = false;
         return null;
     }
     const toPosition = (cells: number) => cells / world.size * 2 - 1;
-    const [x, y] = pursuit.moveView(performance.now());
-    viewPort.carryTo(toPosition(x), toPosition(y));
-    if (pursuit.isGliding) {
+    const now = performance.now();
+    const [x, y] = pursuit.moveView(now);
+    viewPort.carryTo(toPosition(x), toPosition(y), now);
+    if (pursuit.isGliding || viewPort.isGliding) {
         renderer.requestRender();
     }
     const { box } = pursuit;
-    return box && viewPort.findRectangle(toPosition(box.x), toPosition(box.y),
-        2 * box.width / world.size, 2 * box.height / world.size);
+    return box && {
+        x: toPosition(box.x), y: toPosition(box.y),
+        width: 2 * box.width / world.size, height: 2 * box.height / world.size,
+    };
+}
+
+// from a position in the view, -1 to 1
+function toCells(position: number): number {
+    return (position + 1) / 2 * playback.world.size;
 }
 
 function moveTickSlider(): void {
