@@ -7,7 +7,7 @@ import type { ThingFollower } from "./things";
 // The view follows smoothly, although a thing that changes its shape jerks around.
 // It learns how fast the thing is, otherwise it would stay behind it.
 const POSITION_GAIN = 0.12; // share of the distance it catches up with each tick
-const SPEED_GAIN = POSITION_GAIN ** 2 / (2 - POSITION_GAIN); // the usual choice for this filter
+const BODY_POSITION_GAIN = 0.06; // a large body jerks the most, and hardly gets out of sight
 const GLIDE_MS = 250; // time constant of the way to a new place
 const GLIDE_END_CELLS = 0.05;
 
@@ -52,11 +52,14 @@ export class Pursuit {
         if (!box) {
             return; // the view stays where it ended
         }
+        const isBody = this.follower.lookAt(this.id)?.track?.isBody;
+        const gain = isBody ? BODY_POSITION_GAIN : POSITION_GAIN;
+        const speedGain = gain ** 2 / (2 - gain); // the usual choice for this filter
         this.place = this.place.map((place, i) => {
             const expected = place + this.speed[i];
             const error = this.distance(expected, [box.x, box.y][i]);
-            this.speed[i] += SPEED_GAIN * error;
-            return this.wrap(expected + POSITION_GAIN * error);
+            this.speed[i] += speedGain * error;
+            return this.wrap(expected + gain * error);
         }) as Point;
     }
 

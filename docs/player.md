@@ -75,8 +75,9 @@ Since 2026-12-29, designed with Dani: a thin frame around the thing (`pursuit.ts
 | it dies, or vanishes in the full area | the view stops there, the line says when |
 | click beside it, dragging, another world | lets it go |
 
-* Provisional, until Dani has tried it: a click may miss by 12 pixels, but at least 2 and at most 32 cells; the wording; how quickly the view follows (`POSITION_GAIN`, `GLIDE_MS`).
+* Provisional, until Dani has tried it: a click may miss by 12 pixels, but at least 2 and at most 32 cells; the wording; how quickly the view follows (`POSITION_GAIN`, `BODY_POSITION_GAIN`, `GLIDE_MS`).
 * The view does not jump to the middle of the thing at each tick, because a thing that changes its shape would shake the whole world. It learns the speed (alpha-beta filter), so it does not stay behind what moves steadily. After a click it needs some ticks to learn it.
+* Smokers still fidgeted (Dani), so the view follows large bodies half as fast: it trembles by 0.13 instead of 0.26 cells per tick, and is 2.6 instead of 1.8 cells away from the middle of the frame on average (only 4 bodies in `smokers`, 100 ticks, 2026-12-29). Rejected: following the center of mass instead of the middle of the frame. Alone it only gives 0.21, together 0.10, too little for more code. The frame shows how large the thing is at this tick, so it goes on fidgeting.
 * It costs nothing with the colors "Things", "Kinds" and "Story", which follow all things anyway: `smokers` at size 512 still runs at 50 ticks per second. With the colors of ancestry the player follows things only as long as one is chosen.
 * With the colors of ancestry, going back to a mark from before the click lets the thing go: nobody knows any more which one it was.
 

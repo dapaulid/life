@@ -100,7 +100,7 @@ export async function checkPursuit(browser: Browser, report: Report): Promise<vo
         const [left, right] = [near.findNear(60, 60, 0), near.findNear(70, 60, 0)];
         return {
             startsHere: apart(start[0], 100) < 1 && apart(start[1], 100) < 1,
-            farthest, sway: Math.max(...xs) - Math.min(...xs), moverText: mover.text(),
+            farthest, tremble: Math.max(...xs.slice(1).map((x, i) => Math.abs(x - xs[i]))), moverText: mover.text(),
             earlyText, joinedText, joinedBox, textInPast, isJoinedAgain, larger, dead, before, isAliveAgain,
             swallowedText: swallowed.text(),
             isNearest: left != null && right != null && left != right &&
@@ -110,7 +110,7 @@ export async function checkPursuit(browser: Browser, report: Report): Promise<vo
     });
     report(seen.isNearest, "a click finds the closest thing, but nothing far away and not the full area");
     report(seen.startsHere && seen.farthest < 0.5, "the view stays with what moves, also across the edge");
-    report(seen.sway < 1, "and is calm when it changes its shape");
+    report(seen.tremble < 0.13, "and is calm when a large body changes its shape");
     report(seen.moverText == "moving up right, 2 cells, 100 ticks old", "it says what a thing does");
     report(seen.earlyText == "moving left, 4 cells, 10 ticks old" && seen.joinedBox?.width == 8 &&
         /^resting, 40 cells, 30 ticks old, became part of this one at tick \d+$/.test(seen.joinedText),
