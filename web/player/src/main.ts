@@ -23,10 +23,10 @@ const DEFAULT_CONFIG: WorldConfig = {
     rule: examples.creatures,
 };
 const STATUS_INTERVAL_MS = 100;
-// A click may miss a thing by so much. In a large world, a cell is hardly a pixel.
-const CLICK_REACH_PIXELS = 12;
+// A click may miss a thing by so much, because most of them move.
+const CLICK_REACH_PIXELS = 60;
 const MIN_CLICK_REACH = 2; // cells
-const MAX_CLICK_REACH = 32;
+const MAX_CLICK_REACH = 64;
 
 // --- Start --------------------------------------------------------------------
 
@@ -36,6 +36,7 @@ if (link.tab) {
 }
 
 const controls = new Controls({
+    pressCanvas,
     clickCanvas,
     togglePause: () => playback.togglePause(),
     tick: () => playback.step(1),
@@ -75,6 +76,8 @@ if (link.view == "donut") {
 // of the world we see; the name comes from the link, until it becomes another world
 let config: WorldConfig = link;
 let name = link.name ?? null;
+
+let pressed: { things: ThingFollower, id: number | null } | null = null; // see pressCanvas()
 
 const linkedRule = controls.readRule();
 const playback = new Playback(linkedRule ? createWorld(linkedRule) : createDefaultWorld(),
@@ -194,21 +197,36 @@ function downloadAsJson(value: object, fileName: string): void {
 
 // --- What the user does with this world ---------------------------------------
 
+// What counts is where things were when the button went down: until it is up again,
+// the fast ones are gone. Not known if nobody follows things yet.
+function pressCanvas(clientX: number, clientY: number): void {
+    const { things } = playback.coloring;
+    pressed = things && { things, id: findThing(things, clientX, clientY) };
+}
+
 // follows the thing that was clicked on
 function clickCanvas(clientX: number, clientY: number): void {
     if (viewPort.inputHandled) {
         return; // after dragging
     }
+    const things = playback.coloring.watchThings();
+    const id = pressed?.things == things ? pressed.id : findThing(things, clientX, clientY);
+    if (id == null) {
+        playback.stopPursuit();
+    } else {
+        playback.pursue(id, [toCells(viewPort.focus[0]), toCells(viewPort.focus[1])]);
+    }
+}
+
+// the id of the thing closest to this point of the window, null if there is none
+function findThing(things: ThingFollower, clientX: number, clientY: number): number | null {
     const position = viewPort.positionAt(clientX, clientY);
     if (!position) {
-        playback.stopPursuit(); // outside
-        return;
+        return null;
     }
-    const { size } = playback.world;
     const [column, row] = position.map(x => Math.floor(toCells(x)));
-    const reach = Math.round(viewPort.distanceAt(clientX, clientY, CLICK_REACH_PIXELS) * size / 2);
-    playback.pursue(column, row, Math.max(MIN_CLICK_REACH, Math.min(MAX_CLICK_REACH, reach)),
-        [toCells(viewPort.focus[0]), toCells(viewPort.focus[1])]);
+    const reach = Math.round(viewPort.distanceAt(clientX, clientY, CLICK_REACH_PIXELS) * playback.world.size / 2);
+    return things.findNear(column, row, Math.max(MIN_CLICK_REACH, Math.min(MAX_CLICK_REACH, reach)));
 }
 
 // Keeps the thing that we follow in sight, and returns where it is.

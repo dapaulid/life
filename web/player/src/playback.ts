@@ -43,17 +43,10 @@ export class Playback {
         return this.currentPursuit;
     }
 
-    // Follows the thing closest to this cell. Without one within this distance, it
-    // stops to follow anything. From: the middle of the view, in cells.
-    pursue(column: number, row: number, reach: number, from: [x: number, y: number]): void {
+    // Id: of a thing in coloring.things. From: the middle of the view, in cells.
+    pursue(id: number, from: [x: number, y: number]): void {
         const { world, coloring } = this;
-        const things = coloring.watchThings();
-        const id = things.findNear(column, row, reach);
-        if (id == null) {
-            this.stopPursuit();
-            return;
-        }
-        this.currentPursuit = new Pursuit(things, world.size, id, from);
+        this.currentPursuit = new Pursuit(coloring.watchThings(), world.size, id, from);
         this.onChange();
     }
 

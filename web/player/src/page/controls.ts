@@ -12,6 +12,7 @@ const MAX_HARMLESS_SIZE = 4096; // larger ones may be too much for the computer
 
 // what the user wants
 interface Actions {
+    pressCanvas(clientX: number, clientY: number): void;
     clickCanvas(clientX: number, clientY: number): void;
     togglePause(): void;
     tick(): void;
@@ -64,6 +65,7 @@ export class Controls {
     private readonly btnLabel: HTMLButtonElement;
 
     constructor(actions: Actions) {
+        this.canvas.addEventListener("mousedown", e => actions.pressCanvas(e.clientX, e.clientY));
         this.canvas.addEventListener("click", e => actions.clickCanvas(e.clientX, e.clientY));
         this.canvas.addEventListener("dblclick", actions.togglePause);
 

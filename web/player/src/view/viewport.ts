@@ -7,6 +7,9 @@ const START_TILT = 0.9; // radians: the hole looks like a narrow eye, the big ba
 const MAX_TILT = Math.PI / 2; // from straight above to straight below
 const RIGHT_BUTTON = 2;
 const MIN_DRAG_PIXELS = 4; // a hand is never quite still while it clicks
+// and even less when it chases something that moves
+const CLICK_MS = 250;
+const MIN_QUICK_DRAG_PIXELS = 20;
 const GLIDE_MS = 250; // time constant, as for the way to a thing
 
 type Position = [x: number, y: number];
@@ -55,6 +58,7 @@ export class ViewportControl {
     // state variables used during user operations
     private lastPos: Position | null = null; // of the mouse or finger while dragging
     private dragStart: Point | null = null; // until it is far enough to be no click
+    private dragStartTime = 0;
     private isRolling = false; // the skin of the donut
     // Zooming goes to the middle of the donut with 0, to the spot that faces us with 1.
     private pull = 0;
@@ -225,6 +229,7 @@ export class ViewportControl {
     private startDragging(point: Point, isRolling = false): void {
         this.isRolling = isRolling;
         this.dragStart = point;
+        this.dragStartTime = performance.now();
         this.lastPos = this.fromPictureMiddle(point.clientX, point.clientY);
     }
 
@@ -235,7 +240,8 @@ export class ViewportControl {
         if (this.dragStart) {
             const { clientX, clientY } = this.dragStart;
             const [x, y] = [Math.abs(point.clientX - clientX), Math.abs(point.clientY - clientY)];
-            if (Math.hypot(x, y) < MIN_DRAG_PIXELS) {
+            const isQuick = performance.now() - this.dragStartTime < CLICK_MS;
+            if (Math.hypot(x, y) < (isQuick ? MIN_QUICK_DRAG_PIXELS : MIN_DRAG_PIXELS)) {
                 return;
             }
             this.dragStart = null;

@@ -208,12 +208,38 @@ export async function checkClicks(browser: Browser, report: Report, world: Recor
         click("btnResetView");
         clickThing();
         mouse("mousedown", 0, 0);
-        mouse("mousemove", 2, 1); // the hand trembles
-        mouse("mouseup", 2, 1);
+        mouse("mousemove", 12, 9); // the hand is in a hurry
+        mouse("mouseup", 12, 9);
         const isStillChosen = player.pursuit != null;
         drag(30, 20);
         const isDragged = isStillChosen && player.pursuit == null;
+        clickThing();
+        mouse("mousedown", 0, 0);
+        for (const end = performance.now() + 300; performance.now() < end;);
+        mouse("mousemove", 5, 3); // slowly, so it is meant
+        mouse("mouseup", 5, 3);
+        const isSlowDrag = player.pursuit == null;
         const isUntouched = state() == untouched;
+
+        // the thing goes on while the button is down
+        const chase = (ticksBefore: number, ticksWhile: number, x = 0) => {
+            click("btnResetWorld");
+            click("btnResetView");
+            choose("cbxColors", "kinds");
+            viewPort.zoom(8);
+            viewPort.moveTo((chosen % size + 0.5) / size * 2 - 1, (Math.floor(chosen / size) + 0.5) / size * 2 - 1);
+            tickTo(300 + ticksBefore);
+            mouse("mousedown", x, 0);
+            tickTo(player.world.tick + ticksWhile);
+            mouse("mouseup", x, 0);
+            mouse("click", x, 0);
+            tickTo(330);
+            return JSON.stringify(player.pursuit?.box ?? null);
+        };
+        const atOnce = chase(0, 0);
+        const isPressed = atOnce != "null" && chase(0, 30) == atOnce && chase(30, 0) != atOnce;
+        const isNearEnough = chase(0, 0, 50) == atOnce; // pixels beside it, 4 cells
+        choose("cbxColors", "ancestry");
 
         // going on with and without following gives the same, also the colors of ancestry
         const isSame = ["ancestry", "kinds"].map(mode => {
@@ -250,15 +276,17 @@ export async function checkClicks(browser: Browser, report: Report, world: Recor
             place().x == later.x && place().y == later.y;
         click("btnResetWorld");
         return {
-            isFreeAtFirst, isChosen, isInMiddle, isMiddleKept, isLetGo, isFrame, isDragged, isUntouched,
+            isFreeAtFirst, isChosen, isInMiddle, isMiddleKept, isLetGo, isFrame, isDragged, isSlowDrag, isPressed, isNearEnough, isUntouched,
             isSame, isCarried, isBack, isKeptByColors, isGone: player.pursuit == null && text() == "",
         };
     }, { size: world.size, markSpeed: MARK_SPEED });
     report(seen.isFreeAtFirst && seen.isChosen, "a click on a thing follows it and tells about it");
+    report(seen.isNearEnough, "also a click some cells beside it");
+    report(seen.isPressed, "what counts is where it was when the button went down");
     report(seen.isInMiddle && seen.isMiddleKept, "it is in the middle, also when zooming");
     report(seen.isCarried, "and stays there while the world goes on");
     report(seen.isFrame, "with a thin frame around it, and nothing else");
-    report(seen.isLetGo && seen.isDragged && seen.isGone, "a click beside it, dragging or another world lets it go");
+    report(seen.isLetGo && seen.isDragged && seen.isSlowDrag && seen.isGone, "a click beside it, dragging or another world lets it go");
     report(seen.isUntouched && seen.isSame.every(isSame => isSame), "following does not touch cells and colors");
     report(seen.isBack && seen.isKeptByColors, "it is still followed after going back, and in other colors");
 }
