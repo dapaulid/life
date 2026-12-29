@@ -169,5 +169,6 @@ Wishes by Dani and ideas by Claude, one after the other. What can be seen is pro
 | click on a thing and follow it, the view goes with it | done, see "Following a thing". The one Dani likes most. The click that turned a pattern red was meant for this, but was too primitive and never worked well (Dani), so it is gone |
 | click on a thing on the donut | done, see "Following a thing" |
 | tidy up the controls, a legend for the colors | done, see "The controls" |
+| what a picture looks like (colors, fade, speed) in the address, too, so that a link shows everybody the same (Dani, 2026-12-29) | idea, to be discussed. Today the browser remembers it (`settings.ts`). Claude: yes for these three; whether the legend and the row of the rule are open stays a matter of the browser. Old links do not say it, so they need fixed defaults |
 | coordinates under the mouse | idea |
 | following a thing with the finger on a phone | not checked on purpose yet; `pls phone` shows the player there |
