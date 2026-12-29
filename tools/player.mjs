@@ -398,7 +398,16 @@ async function checkRemembered(browser, problems, { start, rule }) {
             click("btnPreviousMark");
             const isBack = player.world.tick === 400 && colors() === atMark;
             tickTo(430);
-            return isBack && colors() === later;
+            const isRepeated = colors() === later;
+            // What it remembers must not change when the world goes on. With the slider,
+            // because the button also remembers where we are.
+            const slideBack = () => {
+                choose("rngTick", player.world.history.tickToIndex(400));
+                return player.world.tick === 400 && colors() === atMark;
+            };
+            const isBackAgain = slideBack();
+            tickTo(430);
+            return isBack && isRepeated && isBackAgain && slideBack();
         });
     `);
     report(problems, seen.every(isSame => isSame), "also from a late mark, where the player has to remember the things");

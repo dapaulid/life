@@ -15,6 +15,7 @@ export class Coloring {
     private readonly world: World;
     private mode: ColorMode;
     private follower: ThingFollower | null = null; // only while the colors of things are shown
+    private buffer: Cells | undefined; // for the cells of each tick, saves a lot of garbage
     // state in the history -> where the things were; forgets what the history forgets
     private readonly followed = new WeakMap<Cells, Snapshot>();
 
@@ -58,7 +59,7 @@ export class Coloring {
             return;
         }
         const { simulation, tick } = this.world;
-        const cells = simulation.read();
+        const cells = this.buffer = simulation.read(this.buffer);
         this.follower.advance(tick, cells);
         this.follower.paint(cells, this.mode);
         simulation.write(cells);

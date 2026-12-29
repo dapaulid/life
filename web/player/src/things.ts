@@ -34,6 +34,21 @@ interface Pattern {
     origin: number; // id of the thing it has the most contacts with, 0 for none
 }
 
+// Pieces of rows whose living cells are close enough to belong together, all rows
+// one after the other. While a world is full there is one per row instead of
+// hundreds of cells.
+interface Runs {
+    count: number;
+    from: number[]; // first living cell
+    to: number[]; // last living cell
+    y: number[];
+    rowStart: Int32Array; // number of the first run in each row, and the count at the end
+    isFound: Uint8Array;
+    // to where the thing reaches across an edge, see xs and ys
+    shiftX: Int32Array;
+    shiftY: Int32Array;
+}
+
 export interface Snapshot {
     tick: number;
     ids: Uint32Array;
@@ -46,14 +61,17 @@ const CALM_COLOR = [60, 90, 150]; // only shapes it already had
 const NEW_COLOR = [255, 170, 30]; // only new ones
 
 export class ThingFollower {
-    ids: Uint32Array; // of the thing at each cell, 0 for none
+    ids: Uint32Array; // of the thing at each cell, 0 for none; only right until the next tick
+    // From the tick before, to be used again: a new one each time is a lot of garbage,
+    // and cleaning up interrupts the player. Missing if a snapshot needs it.
+    private spareIds: Uint32Array | null = null;
+    private isInSnapshot = false; // ids
     private readonly size: number;
     private readonly things = new Map<number, Thing>(); // by id
     private tracks = new Map<number, Track>(); // by id, only living things
     private nextId = 1;
     private tick = 0;
     private readonly patternOf: Int32Array; // number of the pattern, from 1
-    private readonly hasSearched: Uint8Array; // whether we have looked around this cell
     private readonly queue: Int32Array; // cells, one pattern after the other
     private readonly xs: Int32Array; // of the cells in the queue, not wrapped at the edge
     private readonly ys: Int32Array;
@@ -63,7 +81,6 @@ export class ThingFollower {
         this.size = size;
         this.ids = new Uint32Array(size * size);
         this.patternOf = new Int32Array(size * size);
-        this.hasSearched = new Uint8Array(size * size);
         this.queue = new Int32Array(size * size);
         this.xs = new Int32Array(size * size);
         this.ys = new Int32Array(size * size);
@@ -75,7 +92,7 @@ export class ThingFollower {
         this.tick = tick;
         const patterns = this.findPatterns(cells);
         const heirs = this.findHeirs(patterns);
-        const ids = new Uint32Array(this.ids.length);
+        const ids = this.spareIds?.fill(0) ?? new Uint32Array(this.ids.length);
         const tracks = new Map<number, Track>();
         for (const pattern of patterns) {
             const id = heirs.get(pattern) || this.nextId++;
@@ -96,6 +113,8 @@ export class ThingFollower {
                 ids[this.queue[i]] = id;
             }
         }
+        this.spareIds = this.isInSnapshot ? null : this.ids;
+        this.isInSnapshot = false;
         this.ids = ids;
         this.tracks = tracks;
         if (this.things.size > MAX_THINGS) {
@@ -123,11 +142,13 @@ export class ThingFollower {
 
     // where everything is now, for going back to it later
     snapshot(): Snapshot {
+        this.isInSnapshot = true;
         return { tick: this.tick, ids: this.ids, tracks: this.tracks, nextId: this.nextId };
     }
 
     goTo({ tick, ids, tracks, nextId }: Snapshot): void {
         [this.tick, this.ids, this.tracks, this.nextId] = [tick, ids, tracks, nextId];
+        this.isInSnapshot = true;
     }
 
     private colorOf(id: number, mode: ThingMode): Color {
@@ -153,45 +174,34 @@ export class ThingFollower {
     }
 
     private findPatterns(cells: Cells): Pattern[] {
-        const { size, patternOf, hasSearched, queue, xs, ys } = this;
-        const last = size - 1; // also the mask to wrap around the edge, size is a power of 2
+        const { size, queue, xs, ys } = this;
+        const runs = findRuns(cells, size);
         const patterns: Pattern[] = [];
-        patternOf.fill(0);
-        hasSearched.fill(0);
+        this.patternOf.fill(0);
+        const members: number[] = []; // runs of a pattern
         let end = 0;
-        for (let first = 0; first < cells.length; first++) {
-            if (!isAlive(cells[first]) || patternOf[first] != 0) {
+        for (let first = 0; first < runs.count; first++) {
+            if (runs.isFound[first]) {
                 continue;
             }
             const start = end;
             const number = patterns.length + 1;
-            let [left, bottom] = [first % size, Math.floor(first / size)];
-            patternOf[first] = number;
-            queue[end] = first;
-            xs[end] = left;
-            ys[end++] = bottom;
-            for (let i = start; i < end; i++) {
-                const x = xs[i], y = ys[i];
-                left = Math.min(left, x);
+            let left = Infinity, bottom = Infinity;
+            members.length = 0;
+            members.push(first);
+            runs.isFound[first] = 1;
+            for (const run of members) { // grows while we go through it
+                this.findNeighbors(runs, run, members);
+                const row = runs.y[run] * size;
+                const shiftX = runs.shiftX[run], y = runs.y[run] + runs.shiftY[run];
+                left = Math.min(left, runs.from[run] + shiftX);
                 bottom = Math.min(bottom, y);
-                // Where a direct neighbor has searched, only the row or column that it
-                // did not reach is left. 5 times faster while a world is still full.
-                const column = x & last, row = (y & last) * size;
-                const fromX = hasSearched[row + ((x - 1) & last)] ? REACH : -REACH;
-                const toX = hasSearched[row + ((x + 1) & last)] ? -REACH : REACH;
-                const fromY = hasSearched[((y - 1) & last) * size + column] ? REACH : -REACH;
-                const toY = hasSearched[((y + 1) & last) * size + column] ? -REACH : REACH;
-                hasSearched[row + column] = 1;
-                for (let dy = fromY; dy <= toY; dy++) {
-                    const row = ((y + dy) & last) * size;
-                    for (let dx = fromX; dx <= toX; dx++) {
-                        const spot = row + ((x + dx) & last);
-                        if (patternOf[spot] == 0 && isAlive(cells[spot])) {
-                            patternOf[spot] = number;
-                            queue[end] = spot;
-                            xs[end] = x + dx;
-                            ys[end++] = y + dy;
-                        }
+                for (let x = runs.from[run]; x <= runs.to[run]; x++) {
+                    if (isAlive(cells[row + x])) {
+                        this.patternOf[row + x] = number;
+                        queue[end] = row + x;
+                        xs[end] = x + shiftX;
+                        ys[end++] = y;
                     }
                 }
             }
@@ -199,6 +209,33 @@ export class ThingFollower {
             patterns.push({ start, end, shape, x: left & (size - 1), y: bottom & (size - 1), origin: 0 });
         }
         return patterns;
+    }
+
+    // Adds the runs that belong to this one and are not found yet. The gaps in a run
+    // are so small that only its ends matter: if two runs overlap, some of their cells
+    // are close enough, too.
+    private findNeighbors(runs: Runs, run: number, found: number[]): void {
+        const { size } = this;
+        for (let dy = -REACH; dy <= REACH; dy++) {
+            const y = runs.y[run] + dy;
+            const row = y & (size - 1);
+            // also what is close across the left and the right edge
+            for (let shift = -size; shift <= size; shift += size) {
+                const from = runs.from[run] - REACH - shift, to = runs.to[run] + REACH - shift;
+                if (to < 0 || from >= size) {
+                    continue;
+                }
+                const end = runs.rowStart[row + 1];
+                for (let other = findFirstRun(runs, row, from); other < end && runs.from[other] <= to; other++) {
+                    if (!runs.isFound[other]) {
+                        runs.isFound[other] = 1;
+                        runs.shiftX[other] = runs.shiftX[run] + shift;
+                        runs.shiftY[other] = runs.shiftY[run] + y - row;
+                        found.push(other);
+                    }
+                }
+            }
+        }
     }
 
     // the same wherever the shape is, and in whatever order its cells were found
@@ -311,6 +348,52 @@ export class ThingFollower {
             }
         }
     }
+}
+
+function findRuns(cells: Cells, size: number): Runs {
+    const from: number[] = [], to: number[] = [], ys: number[] = [];
+    const rowStart = new Int32Array(size + 1);
+    for (let y = 0; y < size; y++) {
+        const row = y * size;
+        rowStart[y] = from.length;
+        let last = -Infinity; // living cell in this row
+        for (let x = 0; x < size; x++) {
+            if (!isAlive(cells[row + x])) {
+                continue;
+            }
+            if (x - last > REACH) {
+                if (last >= 0) {
+                    to.push(last);
+                }
+                from.push(x);
+                ys.push(y);
+            }
+            last = x;
+        }
+        if (last >= 0) {
+            to.push(last);
+        }
+    }
+    const count = from.length;
+    rowStart[size] = count;
+    return {
+        count, from, to, y: ys, rowStart,
+        isFound: new Uint8Array(count), shiftX: new Int32Array(count), shiftY: new Int32Array(count),
+    };
+}
+
+// the first run of a row that does not end before x
+function findFirstRun(runs: Runs, row: number, x: number): number {
+    let low = runs.rowStart[row], high = runs.rowStart[row + 1];
+    while (low < high) {
+        const middle = (low + high) >> 1;
+        if (runs.to[middle] < x) {
+            low = middle + 1;
+        } else {
+            high = middle;
+        }
+    }
+    return low;
 }
 
 // Steps of the golden ratio around the color wheel: things born one after the

@@ -74,14 +74,14 @@ export class Simulation {
         [this.currentState, this.lastState] = [this.lastState, this.currentState];
     }
 
-    // slow, the GPU has to finish its work first
-    read(): Cells {
+    // Slow, the GPU has to finish its work first. Into target, if there is one.
+    read(target?: Cells): Cells {
         const { gl, size } = this;
-        const data = new Uint8Array(size * size * 4);
+        const cells = target ?? new Uint32Array(size * size);
         gl.bindFramebuffer(gl.FRAMEBUFFER, this.frameBuffer);
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.currentState, 0);
-        gl.readPixels(0, 0, size, size, gl.RGBA, gl.UNSIGNED_BYTE, data);
-        return new Uint32Array(data.buffer);
+        gl.readPixels(0, 0, size, size, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(cells.buffer));
+        return cells;
     }
 
     write(cells: Cells): void {
