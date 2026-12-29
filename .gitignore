@@ -6,3 +6,5 @@ scratchpad/
 finds/
 .venv/
 .claude/worktrees/
+node_modules/
+web/player/player.js

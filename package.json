@@ -1,0 +1,10 @@
+{
+  "name": "life-player",
+  "description": "Only the tools that check and bundle web/player/src/, see docs/player-typescript.md.",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

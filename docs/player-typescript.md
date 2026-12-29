@@ -1,6 +1,6 @@
 # Plan: the player in TypeScript
 
-Agreed by Dani on 2026-12-28. **Step 1 is done, step 2 is next.** Written so that another session can do it without knowing the history. Delete this file when it is done; what stays true moves to `CLAUDE.md`.
+Agreed by Dani on 2026-12-28. **Steps 1 and 2 are done, step 3 is next.** Written so that another session can do it without knowing the history. Delete this file when it is done; what stays true moves to `CLAUDE.md`.
 
 ## Why
 
@@ -54,7 +54,7 @@ The input fields are read in one place only (`controls.ts`), and turned into num
 One commit each, after `pls check` and `pls player`.
 
 1. **Safety net first. Done on 2026-12-28:** `pls player` has 64 checks instead of 37, all through `window.player`, and each new one was seen to fail when the player was broken on purpose. What it was: add checks for what `pls player` does not cover yet: previous and next mark, slider, fade, mutate, invert, random, clicking a pattern red, saved settings. Let the checks go through `window.player`. All of this still with the old JavaScript.
-2. **Tools.** `package.json`, `tsconfig.json`, `pls build`, type check as part of `pls check`, Node in `.github/workflows/check.yml`.
+2. **Tools. Done on 2026-12-29:** `package.json`, `tsconfig.json`, `pls build`, type check as part of `pls check`, Node in `.github/workflows/check.yml`.
 3. **Move, change nothing.** Files become modules in TypeScript, still with a large `main.ts`. Compare with the version before: same pictures (pixels) of the recorded worlds, as square and as donut, in all three colors, on the same computer.
    **Before Dani pushes this step:** the workflow for the public page must be in it, and Dani switches Settings, Pages, Source to "GitHub Actions". Otherwise the public player has no `player.js`.
 4. **Take `main.ts` apart**, one topic after the other.
@@ -67,6 +67,13 @@ Measure ticks per second before step 1 and at the end (`Story` at the big bang: 
 * `labelPatterns()` assigns `numPatterns` without declaring it. In a module this throws, so step 3 has to add a `let`.
 * `checkTitle` presses mutate only once, so because of the rounding in `mutate()` it can fail by chance, about once in 1024 runs.
 * A script that breaks the player on purpose, once for each new check, is in `scratchpad/player-breaks/` (not in Git). Useful again in steps 3 and 4.
+
+## Learned in step 2
+
+* `src/cycle.ts` is a copy of `cycle.js`, only with types, so that build and type check have something real to work on. In step 3, compare the two once more before `cycle.js` goes.
+* `main.ts` puts its classes on `window`, under the names of `cycle.js`. That way files can move one by one, with `player.js` loaded before `main.js`. Goes away once `main.js` itself has moved.
+* `pls build` and `pls typecheck-player` run `pls packages` (`npm ci`) first, which skips itself. That is why `check.yml` has no `npm ci` of its own; the workflow for the public page does not need one either.
+* `npx` instead of `node node_modules/esbuild/bin/esbuild`: outside of Windows, esbuild may replace that file by a native program, which `node` cannot run.
 
 ## Who does it
 

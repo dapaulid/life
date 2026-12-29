@@ -24,6 +24,20 @@ tasks:
     run: node tools/player.mjs
     output: stream
 
+  packages:
+    desc: install the packages from package-lock.json (runs by itself before build and typecheck-player)
+    run: npm ci
+    sources: [package.json, package-lock.json]
+    outputs: [node_modules/.package-lock.json]  # npm writes it last
+
+  build:
+    desc: bundle the TypeScript of the player to web/player/player.js
+    deps: [packages]
+    # one plain script: browsers load no modules from file://
+    run: npx --no -- esbuild web/player/src/main.ts --bundle --format=iife --target=es2022 --outfile=web/player/player.js
+    sources: [web/player/src/**, package-lock.json]
+    outputs: [web/player/player.js]
+
   format:
     desc: format the code and apply safe lint fixes
     # formatting first breaks most lines that are too long; once more after the fixes
@@ -47,6 +61,12 @@ tasks:
       uv run ty check --python-platform linux
     sources: [src/bigbang/**, tests/**, tools/**, pyproject.toml, uv.lock]
 
+  typecheck-player:
+    desc: types of the TypeScript of the player
+    deps: [packages]
+    run: npx --no -- tsc
+    sources: [web/player/src/**, tsconfig.json, package-lock.json]
+
   test:
     desc: all tests, in parallel
     run: uv run pytest -n 4
@@ -62,4 +82,4 @@ tasks:
 
   check:
     desc: everything that must pass before a commit
-    deps: [lint, typecheck, test]
+    deps: [lint, typecheck, typecheck-player, test]

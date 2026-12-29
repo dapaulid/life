@@ -40,7 +40,8 @@ pls view creatures --tick 900 --at 12 -24     # magnifier: an area as text, tick
 pls search                                    # search for new worlds until Ctrl+C; each search has an album, finds/index.md lists them
 pls breed                                     # children of worlds we like, families in an album; pls breed dandelion find-03778 for other founders
 pls view find-12 --film 600                   # a find, like any other world; --save NAME keeps it as scene in Git
-pls check                                     # lint, types and tests, before every commit
+pls check                                     # lint, types (Python and TypeScript) and tests, before every commit
+pls build                                     # bundles web/player/src/ to web/player/player.js, only if something changed; the page does not load it yet. Needs Node, installs the packages by itself
 pls coverage                                  # tests with coverage, minimum 90 %
 pls player                                    # the real player in an invisible Chrome: same simulation as recorded? Before and after every change to it, not part of pls check
 pls format                                    # format and apply safe lint fixes
@@ -64,6 +65,8 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `web/player/rule.js` | rules in JavaScript: encode, decode, mutate, invert, random |
 | `web/player/cycle.js` | notices when a world repeats; the player then pauses once and shows period and start |
 | `web/player/shader/` | the simulation itself runs in the fragment shader (`ca2d-frag.glsl.js`) |
+| `web/player/src/` | the player in TypeScript, just begun (`docs/player-typescript.md`). The page does not use it yet: until it does, `cycle.js` and `src/cycle.ts` exist twice, change both |
+| `package.json`, `package-lock.json`, `tsconfig.json` | only for `pls build` and the type check: esbuild and TypeScript |
 | `web/player_old/` | first JavaScript version, kept as a memory |
 | `src/bigbang/rule.py`, `world.py` | rule and simulation, same orientation as the player |
 | `src/bigbang/library.py` | finds stored worlds by name: `data/`, and the examples in the player's `main.js` |

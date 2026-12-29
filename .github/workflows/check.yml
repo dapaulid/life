@@ -29,6 +29,11 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.14.0"
+      # For the player: pls check installs its packages with npm ci.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
       # pls from the branch release, so always the last released version.
       - run: pipx install git+https://github.com/dapaulid/pls-run@release
       - run: pls -v check
