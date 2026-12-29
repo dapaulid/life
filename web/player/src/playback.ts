@@ -1,4 +1,5 @@
 import { type ColorMode, Coloring } from "./coloring";
+import { Pursuit } from "./pursuit";
 import { Timer } from "./timer";
 import type { Mark, NoMark } from "./world/history";
 import type { World } from "./world/world";
@@ -11,6 +12,7 @@ const MIN_STEP_INTERVAL_MS = 1000 / 60;
 export class Playback {
     private currentWorld: World;
     private currentColoring: Coloring;
+    private currentPursuit: Pursuit | null = null;
     private readonly onChange: () => void;
     private readonly timer = new Timer(() => this.step(this.ticksPerSec / 1000 * this.timer.interval));
     private ticksPerSec = 0;
@@ -36,6 +38,31 @@ export class Playback {
         return this.currentColoring;
     }
 
+    // of a single thing
+    get pursuit(): Pursuit | null {
+        return this.currentPursuit;
+    }
+
+    // Follows the thing closest to this cell. Without one within this distance, it
+    // stops to follow anything. From: the middle of the view, in cells.
+    pursue(column: number, row: number, reach: number, from: [x: number, y: number]): void {
+        const { world, coloring } = this;
+        const things = coloring.watchThings();
+        const id = things.findNear(column, row, reach);
+        if (id == null) {
+            this.stopPursuit();
+            return;
+        }
+        this.currentPursuit = new Pursuit(things, world.size, id, from);
+        this.onChange();
+    }
+
+    stopPursuit(): void {
+        this.currentPursuit = null;
+        this.coloring.stopWatching();
+        this.onChange();
+    }
+
     get paused(): boolean {
         return this.isPaused;
     }
@@ -52,6 +79,7 @@ export class Playback {
     changeWorld(world: World, colorMode: ColorMode): void {
         this.currentWorld = world;
         this.currentColoring = new Coloring(world, colorMode);
+        this.currentPursuit = null;
         if (this.isPausedByCycle) {
             this.togglePause(); // only the world before has come to its end
         }
@@ -86,6 +114,7 @@ export class Playback {
         for (let i = 0; i < wholeTicks; i++) {
             world.advance();
             coloring.followTick();
+            this.currentPursuit?.advance();
             // set a navigation mark every second
             if (world.tick % this.ticksPerSec == 0) {
                 this.setMark();
@@ -148,8 +177,14 @@ export class Playback {
 
     private goTo([tick, state]: Mark | NoMark): void {
         if (tick != null) {
+            const { things } = this.coloring;
             this.world.goTo(tick, state);
             this.coloring.comeBackTo(state);
+            if (this.coloring.things == things) {
+                this.currentPursuit?.jump();
+            } else if (this.currentPursuit) {
+                this.stopPursuit(); // nobody knows any more which thing it was
+            }
         }
         this.onChange();
     }

@@ -41,6 +41,7 @@ export class Controls {
 
     private readonly outTPS = findElement("outTPS", HTMLOutputElement);
     private readonly outFPS = findElement("outFPS", HTMLOutputElement);
+    private readonly outThing = findElement("outThing", HTMLOutputElement);
     private readonly outTicksPerSec = findElement("outTicksPerSec", HTMLOutputElement);
     private readonly outTick = findElement("outTick", HTMLOutputElement);
     private readonly outCycle = findElement("outCycle", HTMLOutputElement);
@@ -223,6 +224,11 @@ export class Controls {
     showTick({ tick, cycle }: World): void {
         this.outTick.value = String(tick);
         this.outCycle.value = cycle ? `↻ ${cycle.period} since ${cycle.start}` : "";
+    }
+
+    // what we know about the thing we follow
+    showThing(text: string): void {
+        this.outThing.value = text;
     }
 
     // per second

@@ -6,9 +6,17 @@ const MAX_ZOOM = 100;
 const START_TILT = 0.9; // radians: the hole looks like a narrow eye, the big bang is right behind it
 const MAX_TILT = Math.PI / 2; // from straight above to straight below
 const RIGHT_BUTTON = 2;
+const MIN_DRAG_PIXELS = 4; // a hand is never quite still while it clicks
 
 type Position = [x: number, y: number];
 type Point = Pick<MouseEvent | Touch, "clientX" | "clientY">; // in the window
+
+export interface Rectangle { // in pixels, from the lower left corner of the canvas
+    left: number;
+    bottom: number;
+    width: number;
+    height: number;
+}
 
 /**
  * Which part of the world we look at, by mouse or touch.
@@ -28,17 +36,22 @@ export class ViewportControl {
 
     // state variables for observers
     inputHandled = false;
+    // While it goes with a thing, zooming keeps the middle in place. Dragging ends it.
+    isCarried = false;
 
     private readonly canvas: HTMLCanvasElement;
     private readonly onchange: (() => void) | null = null;
+    private readonly onDrag: () => void;
 
     // state variables used during user operations
     private lastPos: Position | null = null; // of the mouse or finger while dragging
+    private dragStart: Point | null = null; // until it is far enough to be no click
     private isRolling = false; // the skin of the donut
     private touchDistance = 0;
 
-    constructor(canvas: HTMLCanvasElement, onchange: () => void) {
+    constructor(canvas: HTMLCanvasElement, onchange: () => void, onDrag: () => void) {
         this.canvas = canvas;
+        this.onDrag = onDrag;
 
         // setup event listeners
         this.canvas.addEventListener('mousedown', this.handleMouseDown.bind(this));
@@ -130,14 +143,40 @@ export class ViewportControl {
         this.changed();
     }
 
+    // like moveTo(), but not done by the user, and while the picture is drawn
+    carryTo(x: number, y: number): void {
+        this.center = [wrapPosition(x), wrapPosition(y)];
+    }
+
+    // Where a part of the world is in the picture. All in positions, x and y are its middle.
+    findRectangle(x: number, y: number, width: number, height: number): Rectangle {
+        const { canvas, scale } = this;
+        const [pixelsX, pixelsY] = [scale[0] * canvas.width / 2, scale[1] * canvas.height / 2];
+        return {
+            left: canvas.width / 2 + (wrapPosition(x - this.center[0]) - width / 2) * pixelsX,
+            bottom: canvas.height / 2 + (wrapPosition(y - this.center[1]) - height / 2) * pixelsY,
+            width: width * pixelsX,
+            height: height * pixelsY,
+        };
+    }
+
     private startDragging(point: Point, isRolling = false): void {
         this.isRolling = isRolling;
+        this.dragStart = point;
         this.lastPos = this.fromPictureMiddle(point.clientX, point.clientY);
     }
 
     private drag(point: Point): void {
         if (!this.lastPos) {
             return;
+        }
+        if (this.dragStart) {
+            const { clientX, clientY } = this.dragStart;
+            if (Math.hypot(point.clientX - clientX, point.clientY - clientY) < MIN_DRAG_PIXELS) {
+                return;
+            }
+            this.dragStart = null;
+            this.onDrag();
         }
         const pos = this.fromPictureMiddle(point.clientX, point.clientY);
         let [dx, dy] = [pos[0] - this.lastPos[0], pos[1] - this.lastPos[1]];
@@ -173,7 +212,7 @@ export class ViewportControl {
     private handleZoomEvent(clientX: number, clientY: number, factor: number): void {
         const before = this.fromPictureMiddle(clientX, clientY);
         this.zoom(factor);
-        if (!this.isDonut) {
+        if (!this.isDonut && !this.isCarried) {
             // what is under the mouse stays there
             const after = this.fromPictureMiddle(clientX, clientY);
             this.moveTo(this.center[0] + before[0] - after[0], this.center[1] + before[1] - after[1]);

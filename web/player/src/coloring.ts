@@ -14,7 +14,8 @@ const FOLLOW_BACK_TICKS = 300;
 export class Coloring {
     private readonly world: World;
     private mode: ColorMode;
-    private follower: ThingFollower | null = null; // only while the colors of things are shown
+    private follower: ThingFollower | null = null; // only while somebody needs it
+    private isWatched = false; // by somebody else than the colors
     private buffer: Cells | undefined; // for the cells of each tick, saves a lot of garbage
     // state in the history -> where the things were; forgets what the history forgets
     private readonly followed = new WeakMap<Cells, Snapshot>();
@@ -29,6 +30,24 @@ export class Coloring {
         return this.follower != null;
     }
 
+    // for somebody who wants to know about things, whatever the colors are
+    watchThings(): ThingFollower {
+        this.isWatched = true;
+        return this.follower ??= this.startFollowing();
+    }
+
+    stopWatching(): void {
+        this.isWatched = false;
+        if (this.mode == "ancestry") {
+            this.follower = null;
+        }
+    }
+
+    // changes when it had to start again; what was known of the things is lost then
+    get things(): ThingFollower | null {
+        return this.follower;
+    }
+
     setMode(mode: ColorMode): void {
         this.mode = mode;
         this.repaint();
@@ -41,28 +60,32 @@ export class Coloring {
 
     repaint(): void {
         const { simulation } = this.world;
-        if (this.mode == "ancestry") {
-            this.follower = null;
-            simulation.write(paintLabels(simulation.read()));
-        } else if (this.follower) {
-            const cells = simulation.read();
-            this.follower.paint(cells, this.mode);
-            simulation.write(cells);
+        if (this.mode != "ancestry" || this.isWatched) {
+            this.follower ??= this.startFollowing();
         } else {
-            this.follower = this.startFollowing(this.mode);
+            this.follower = null;
         }
+        let cells = simulation.read();
+        if (this.mode == "ancestry") {
+            cells = paintLabels(cells);
+        } else {
+            this.follower?.paint(cells, this.mode);
+        }
+        simulation.write(cells);
     }
 
     // to be called after every tick
     followTick(): void {
-        if (!this.follower || this.mode == "ancestry") {
+        if (!this.follower) {
             return;
         }
         const { simulation, tick } = this.world;
         const cells = this.buffer = simulation.read(this.buffer);
         this.follower.advance(tick, cells);
-        this.follower.paint(cells, this.mode);
-        simulation.write(cells);
+        if (this.mode != "ancestry") {
+            this.follower.paint(cells, this.mode);
+            simulation.write(cells);
+        }
     }
 
     // where the things are now, for coming back to this state
@@ -84,7 +107,8 @@ export class Coloring {
     }
 
     // begins to follow things as if we had done so for a while; the world stays where it is
-    private startFollowing(mode: ThingMode): ThingFollower {
+    private startFollowing(): ThingFollower {
+        const { mode } = this;
         const { simulation, size, tick: now } = this.world;
         const here = simulation.read();
         const start = Math.max(0, now - FOLLOW_BACK_TICKS);
@@ -95,8 +119,14 @@ export class Coloring {
             simulation.tick();
             cells = simulation.read();
             follower.advance(tick, cells);
-            follower.paint(cells, mode);
-            simulation.write(cells); // the shader makes the fading trails from it
+            if (mode != "ancestry") {
+                follower.paint(cells, mode);
+                simulation.write(cells); // the shader makes the fading trails from it
+            }
+        }
+        if (mode == "ancestry") {
+            simulation.write(here);
+            return follower;
         }
         // the labels were not calculated again
         simulation.write(cells.map((cell, i) => withColor(here[i], cell & COLOR_MASK)));

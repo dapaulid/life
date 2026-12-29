@@ -8,8 +8,9 @@ import { loadSettings, saveSettings } from "./page/settings";
 import { Playback } from "./playback";
 import { ThingFollower } from "./things";
 import { Timer } from "./timer";
+import { Pursuit } from "./pursuit";
 import { Renderer } from "./view/renderer";
-import { RED } from "./world/labels";
+import type { Rectangle } from "./view/viewport";
 import { Rule } from "./world/rule";
 import { createCellProgram, setFade } from "./world/simulation";
 import { World } from "./world/world";
@@ -22,6 +23,10 @@ const DEFAULT_CONFIG: WorldConfig = {
     rule: examples.creatures,
 };
 const STATUS_INTERVAL_MS = 100;
+// A click may miss a thing by so much. In a large world, a cell is hardly a pixel.
+const CLICK_REACH_PIXELS = 12;
+const MIN_CLICK_REACH = 2; // cells
+const MAX_CLICK_REACH = 32;
 
 // --- Start --------------------------------------------------------------------
 
@@ -55,7 +60,8 @@ const controls = new Controls({
 });
 const gl = glx.createContext(controls.canvas, { antialias: true });
 const cellProgram = createCellProgram(gl);
-const renderer = new Renderer(gl, controls.canvas, cellProgram, () => playback.world.simulation.texture);
+const renderer = new Renderer(gl, controls.canvas, cellProgram, () => playback.world.simulation.texture,
+    aim, () => playback.stopPursuit());
 const { viewPort } = renderer;
 
 controls.offerChoices(gl.getParameter(gl.MAX_TEXTURE_SIZE), HALL_OF_FAME);
@@ -188,20 +194,41 @@ function downloadAsJson(value: object, fileName: string): void {
 
 // --- What the user does with this world ---------------------------------------
 
+// follows the thing that was clicked on
 function clickCanvas(clientX: number, clientY: number): void {
-    // after dragging, and things have their own colors
-    if (viewPort.inputHandled || playback.coloring.isFollowing) {
+    // after dragging; and which cell of the donut was hit is not calculated yet
+    if (viewPort.inputHandled || viewPort.isDonut) {
         return;
     }
-    // which cell of the donut was hit is not calculated yet
-    const position = viewPort.isDonut ? null : viewPort.positionAt(clientX, clientY);
+    const position = viewPort.positionAt(clientX, clientY);
     if (!position) {
-        return; // outside
+        playback.stopPursuit(); // outside
+        return;
     }
-    const { world } = playback;
-    const [column, row] = position.map(x => Math.floor((x + 1) * 0.5 * world.size));
-    world.labelPatternAt(column, row, RED);
-    renderer.requestRender();
+    const { size } = playback.world;
+    const toCells = (x: number) => (x + 1) * 0.5 * size;
+    const cellPixels = viewPort.scale[0] * controls.canvas.clientWidth / size;
+    const reach = Math.max(MIN_CLICK_REACH, Math.min(MAX_CLICK_REACH, Math.round(CLICK_REACH_PIXELS / cellPixels)));
+    const [column, row] = position.map(x => Math.floor(toCells(x)));
+    playback.pursue(column, row, reach, [toCells(viewPort.center[0]), toCells(viewPort.center[1])]);
+}
+
+// Keeps the thing that we follow in the middle, and returns where it is.
+function aim(): Rectangle | null {
+    const { pursuit, world } = playback;
+    viewPort.isCarried = pursuit != null && !viewPort.isDonut;
+    if (!pursuit || viewPort.isDonut) {
+        return null;
+    }
+    const toPosition = (cells: number) => cells / world.size * 2 - 1;
+    const [x, y] = pursuit.moveView(performance.now());
+    viewPort.carryTo(toPosition(x), toPosition(y));
+    if (pursuit.isGliding) {
+        renderer.requestRender();
+    }
+    const { box } = pursuit;
+    return box && viewPort.findRectangle(toPosition(box.x), toPosition(box.y),
+        2 * box.width / world.size, 2 * box.height / world.size);
 }
 
 function moveTickSlider(): void {
@@ -246,6 +273,7 @@ function refresh(): void {
 
 function updateStatus(): void {
     controls.showTick(playback.world);
+    controls.showThing(playback.pursuit?.describe(playback.world.tick) ?? "");
 }
 
 function updateRates(): void {
@@ -262,6 +290,7 @@ const playerForChecks = {
         const { tick, size, rule, history } = playback.world;
         return { tick, width: size, height: size, rule, history, config };
     },
+    get pursuit() { return playback.pursuit; },
     viewPort,
     gl,
     step: (ticks?: number) => playback.step(ticks),
@@ -269,6 +298,7 @@ const playerForChecks = {
     getCurrentState: () => playback.world.simulation.read(),
     updateStatus,
     ThingFollower,
+    Pursuit,
     Timer,
 };
 export type PlayerForChecks = typeof playerForChecks;

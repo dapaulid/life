@@ -63,6 +63,23 @@ The choice "Kinds" tells the creatures of a world apart, also when zoomed out. I
 * What is known about a thing (`Track`) is never changed, only replaced. So a mark can keep it for free, and the colors are the same again after going back.
 * **Dani's first impression** (2026-12-29, in `smokers`): he likes very much how the resting background stands out, and that the small things are all green. The bodies feel like too many colors, because each smoker has its own. Stays as it is for now, to gather more experience.
 
+## Following a thing
+
+Since 2026-12-29, designed with Dani: a thin frame around the thing (`pursuit.ts`), the colors stay as they are. What a thing is, is the same as for "Things".
+
+| What happens | What the player does |
+|---|---|
+| click on a thing, or close to it | keeps it in the middle, and tells above the world what it does, how many cells it has and how old it is |
+| it touches a larger one | goes on with that one, and says so. The age is that of the larger one |
+| it falls apart | goes on with the part that "Things" takes for the same thing, mostly the largest |
+| it dies, or vanishes in the full area | the view stops there, the line says when |
+| click beside it, dragging, another world | lets it go |
+
+* Provisional, until Dani has tried it: a click may miss by 12 pixels, but at least 2 and at most 32 cells; the wording; how quickly the view follows (`POSITION_GAIN`, `GLIDE_MS`).
+* The view does not jump to the middle of the thing at each tick, because a thing that changes its shape would shake the whole world. It learns the speed (alpha-beta filter), so it does not stay behind what moves steadily. After a click it needs some ticks to learn it.
+* It costs nothing with the colors "Things", "Kinds" and "Story", which follow all things anyway: `smokers` at size 512 still runs at 50 ticks per second. With the colors of ancestry the player follows things only as long as one is chosen.
+* With the colors of ancestry, going back to a mark from before the click lets the thing go: nobody knows any more which one it was.
+
 ## More love for the player (since 2026-12-29)
 
 Wishes by Dani and ideas by Claude, one after the other. What can be seen is provisional until Dani has tried it.
@@ -75,5 +92,6 @@ Wishes by Dani and ideas by Claude, one after the other. What can be seen is pro
 | what a link leaves out | is still 256, big bang and `creatures`, whatever the first world is. Otherwise old links would lead to other worlds |
 | choose the worlds of the hall of fame (Dani) | done, a list in the second row. A world is recognized by rule and start, not by size |
 | the checks in TypeScript, too (Dani) | done, in `tools/player/`. Compared with the old `player.mjs`: the same 80 messages, and the same 19 complaints about players broken on purpose in 16 ways |
-| click on a thing and follow it, the view goes with it | the one Dani likes most. The click that turns a pattern red was meant for this, but is too primitive and never worked well (Dani). Needs a design first |
+| click on a thing and follow it, the view goes with it | done for the square, see "Following a thing". The one Dani likes most. The click that turned a pattern red was meant for this, but was too primitive and never worked well (Dani), so it is gone |
+| click on a thing on the donut | next step. The player has to calculate which cell is under the mouse. Until then, clicks on the donut do nothing |
 | legend for the colors; coordinates under the mouse; tidy up the controls | ideas |

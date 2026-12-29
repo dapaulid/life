@@ -121,6 +121,18 @@ code {
     min-width: 32px;
 }
 
+/* always as wide, or TPS and FPS would jump; in one line, or the world would */
+#outThing {
+    flex: 0 1 60%;
+    min-width: 0;
+    height: 18px; /* whole pixels, or the canvas below would be blurred */
+    text-align: center;
+    font-weight: normal;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 #outCycle {
     color: red;
 }

@@ -22,6 +22,20 @@ interface Thing {
     born: number; // tick
     shapes: Map<number, number>; // hash -> first tick with it
     news: number[]; // ticks with a new shape
+    end: End | null; // may be in the future, if the user has gone back in time
+}
+
+interface End {
+    tick: number; // the first one without it
+    heir: number | null; // id of the thing it became a part of
+}
+
+// what there is to know about a thing at the present tick
+interface ThingState {
+    born: number; // tick
+    isOlder: boolean; // it was already there when we began to follow
+    track: Track | null; // while it is alive
+    end: End | null; // once it is not alive any more
 }
 
 // a group of cells, as a part of the queue
@@ -31,6 +45,9 @@ interface Pattern {
     shape: number; // hash
     x: number; // of its lower left corner
     y: number;
+    width: number;
+    height: number;
+    id: number; // of the thing that goes on in it, 0 as long as unknown
     origin: number; // id of the thing it has the most contacts with, 0 for none
 }
 
@@ -66,10 +83,12 @@ export class ThingFollower {
     // and cleaning up interrupts the player. Missing if a snapshot needs it.
     private spareIds: Uint32Array | null = null;
     private isInSnapshot = false; // ids
+    keptId = 0; // of a thing we never forget, because somebody follows it
     private readonly size: number;
     private readonly things = new Map<number, Thing>(); // by id
     private tracks = new Map<number, Track>(); // by id, only living things
     private nextId = 1;
+    private readonly firstTick: number;
     private tick = 0;
     private readonly patternOf: Int32Array; // number of the pattern, from 1
     private readonly queue: Int32Array; // cells, one pattern after the other
@@ -79,6 +98,7 @@ export class ThingFollower {
     // starts with the things in these cells, as if they had just been born
     constructor(size: number, tick: number, cells: Cells) {
         this.size = size;
+        this.firstTick = tick;
         this.ids = new Uint32Array(size * size);
         this.patternOf = new Int32Array(size * size);
         this.queue = new Int32Array(size * size);
@@ -91,14 +111,14 @@ export class ThingFollower {
     advance(tick: number, cells: Cells): void {
         this.tick = tick;
         const patterns = this.findPatterns(cells);
-        const heirs = this.findHeirs(patterns);
+        const successors = this.findHeirs(patterns);
         const ids = this.spareIds?.fill(0) ?? new Uint32Array(this.ids.length);
         const tracks = new Map<number, Track>();
         for (const pattern of patterns) {
-            const id = heirs.get(pattern) || this.nextId++;
+            const id = pattern.id = pattern.id || this.nextId++;
             let thing = this.things.get(id);
             if (!thing) {
-                thing = { born: tick, shapes: new Map(), news: [] };
+                thing = { born: tick, shapes: new Map(), news: [], end: null };
                 this.things.set(id, thing);
             }
             // when the user has gone back in time, the thing already knows this shape
@@ -106,11 +126,17 @@ export class ThingFollower {
                 thing.shapes.set(pattern.shape, tick);
                 thing.news.push(tick);
             }
-            const { start, end, shape, x, y, origin } = pattern;
+            const { start, end, shape, x, y, width, height, origin } = pattern;
             tracks.set(id, follow(id, this.tracks.get(id), this.tracks.get(origin),
-                { tick, shape, x, y }, end - start, this.size));
+                { tick, shape, x, y }, { cells: end - start, width, height }, this.size));
             for (let i = start; i < end; i++) {
                 ids[this.queue[i]] = id;
+            }
+        }
+        for (const id of this.tracks.keys()) {
+            const thing = this.things.get(id);
+            if (thing && !tracks.has(id)) {
+                thing.end = { tick, heir: successors.get(id)?.id ?? null };
             }
         }
         this.spareIds = this.isInSnapshot ? null : this.ids;
@@ -138,6 +164,39 @@ export class ThingFollower {
             }
             cells[i] = withColor(cells[i], rgb);
         }
+    }
+
+    // The id of the thing closest to this cell, null if there is none within this
+    // distance. The full area is no thing in this sense, but what everything comes from.
+    findNear(column: number, row: number, reach: number): number | null {
+        const last = this.size - 1;
+        let nearest: number | null = null;
+        let shortest = reach;
+        for (let dy = -reach; dy <= reach; dy++) {
+            for (let dx = -reach; dx <= reach; dx++) {
+                const id = this.ids[((row + dy) & last) * this.size + ((column + dx) & last)];
+                const distance = Math.hypot(dx, dy);
+                if (id != 0 && distance <= shortest && !this.tracks.get(id)?.isFull) {
+                    [nearest, shortest] = [id, distance];
+                }
+            }
+        }
+        return nearest;
+    }
+
+    // null if we never knew it, or have forgotten it
+    lookAt(id: number): ThingState | null {
+        const thing = this.things.get(id);
+        if (!thing) {
+            return null;
+        }
+        const { born, end } = thing;
+        return {
+            born,
+            isOlder: born == this.firstTick && born > 0,
+            track: this.tracks.get(id) ?? null,
+            end: end && end.tick <= this.tick ? end : null,
+        };
     }
 
     // where everything is now, for going back to it later
@@ -186,7 +245,7 @@ export class ThingFollower {
             }
             const start = end;
             const number = patterns.length + 1;
-            let left = Infinity, bottom = Infinity;
+            let left = Infinity, bottom = Infinity, right = -Infinity, top = -Infinity;
             members.length = 0;
             members.push(first);
             runs.isFound[first] = 1;
@@ -195,7 +254,9 @@ export class ThingFollower {
                 const row = runs.y[run] * size;
                 const shiftX = runs.shiftX[run], y = runs.y[run] + runs.shiftY[run];
                 left = Math.min(left, runs.from[run] + shiftX);
+                right = Math.max(right, runs.to[run] + shiftX);
                 bottom = Math.min(bottom, y);
+                top = Math.max(top, y);
                 for (let x = runs.from[run]; x <= runs.to[run]; x++) {
                     if (isAlive(cells[row + x])) {
                         this.patternOf[row + x] = number;
@@ -206,7 +267,10 @@ export class ThingFollower {
                 }
             }
             const shape = this.hashShape(start, end, left, bottom);
-            patterns.push({ start, end, shape, x: left & (size - 1), y: bottom & (size - 1), origin: 0 });
+            patterns.push({
+                start, end, shape, x: left & (size - 1), y: bottom & (size - 1),
+                width: right - left + 1, height: top - bottom + 1, id: 0, origin: 0,
+            });
         }
         return patterns;
     }
@@ -251,9 +315,10 @@ export class ThingFollower {
         return (a >>> 0) * 2 ** 21 + (b >>> 11);
     }
 
-    // For each pattern the id of the thing that goes on in it. If a thing falls
-    // apart, it goes on where it has the most contacts; if things meet, the largest goes on.
-    private findHeirs(patterns: Pattern[]): Map<Pattern, number> {
+    // Gives each pattern the id of the thing that goes on in it. If a thing falls
+    // apart, it goes on where it has the most contacts; if things meet, the largest goes
+    // on. Returns for each thing the pattern where its cells are now.
+    private findHeirs(patterns: Pattern[]): Map<number, Pattern> {
         const { tracks } = this;
         const contacts = this.countContacts(patterns.length);
         const best = new Map<number, { pattern: Pattern, count: number }>(); // id -> the pattern with the most contacts
@@ -270,16 +335,17 @@ export class ThingFollower {
                 }
             }
         });
-        const heirs = new Map<Pattern, number>(); // pattern -> id
+        const successors = new Map<number, Pattern>();
         for (const [id, { pattern }] of best) {
-            const rival = heirs.get(pattern);
+            successors.set(id, pattern);
+            const rival = pattern.id;
             // of the same size, the older one: only then is it the same after going back in time
-            const [cells, rivalCells] = [id, rival ?? 0].map(id => tracks.get(id)?.cells ?? 0);
-            if (!rival || cells > rivalCells || (cells == rivalCells && id < rival)) {
-                heirs.set(pattern, id);
+            const [cells, rivalCells] = [id, rival].map(id => tracks.get(id)?.cells ?? 0);
+            if (rival == 0 || cells > rivalCells || (cells == rivalCells && id < rival)) {
+                pattern.id = id;
             }
         }
-        return heirs;
+        return successors;
     }
 
     // For each pattern: id of a thing -> how often a cell of the pattern has a cell of
@@ -343,7 +409,7 @@ export class ThingFollower {
             if (this.things.size <= MAX_THINGS / 2) {
                 break;
             }
-            if (!alive.has(id)) {
+            if (!alive.has(id) && id != this.keptId) {
                 this.things.delete(id);
             }
         }

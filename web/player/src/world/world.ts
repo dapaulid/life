@@ -2,7 +2,7 @@ import type { GlxContext, ProgramState } from "../gl/glx";
 import { type Cells, createCells } from "./cells";
 import { CycleDetector, hashCells } from "./cycle";
 import { History } from "./history";
-import { labelPattern, labelPatterns } from "./labels";
+import { labelPatterns } from "./labels";
 import type { Rule } from "./rule";
 import { Simulation } from "./simulation";
 
@@ -94,14 +94,6 @@ export class World {
         const startTime = performance.now();
         const count = labelPatterns(cells, this.size);
         console.debug("Labeled " + count + " patterns in " + (performance.now() - startTime) + " ms");
-        this.simulation.write(cells);
-    }
-
-    // gives a color to the pattern at this cell, if there is one without
-    labelPatternAt(column: number, row: number, label: number): void {
-        const cells = this.simulation.read();
-        const count = labelPattern(cells, this.size, [column, row], label);
-        console.debug("Filled pixels:", count);
         this.simulation.write(cells);
     }
 

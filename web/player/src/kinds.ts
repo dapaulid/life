@@ -27,10 +27,19 @@ export interface Visit {
     y: number;
 }
 
+// how large a thing is
+export interface Extent {
+    cells: number;
+    width: number;
+    height: number;
+}
+
 // What we know about a living thing. Never changed, only replaced, so that the
 // player can keep it for going back in time.
 export interface Track {
     readonly cells: number; // how many
+    readonly width: number;
+    readonly height: number;
     readonly born: number; // tick
     readonly isBody: boolean;
     readonly isFull: boolean; // too large for a creature
@@ -57,7 +66,7 @@ const HUE_RANGE = 0.21;
 // What we know about a thing after one more tick. Before is missing if it is new;
 // then origin is the thing it came from, if there is one.
 export function follow(id: number, before: Track | undefined, origin: Track | undefined,
-    now: Visit, cells: number, size: number): Track {
+    now: Visit, { cells, width, height }: Extent, size: number): Track {
     const born = before?.born ?? now.tick;
     const isApart = now.tick - born >= APART_TICKS;
     const inherited = before?.colorId ?? (origin?.isBody ? origin.colorId : id);
@@ -66,6 +75,8 @@ export function follow(id: number, before: Track | undefined, origin: Track | un
     const last = visits.find(({ shape }) => shape == now.shape);
     return {
         cells,
+        width,
+        height,
         born,
         isBody: cells >= SHRUNK_BODY_CELLS && now.tick - lastLarge < SHRUNK_BODY_TICKS,
         isFull: cells >= BODY_CELLS && cells >= FULL_SHARE * size * size,

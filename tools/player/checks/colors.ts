@@ -92,11 +92,9 @@ export async function checkRemembered(browser: Browser, report: Report, world: R
 export async function checkColoring(browser: Browser, report: Report, world: RecordedWorld): Promise<void> {
     const early = world.size / 2 - 10;
     await browser.open(`${linkTo(world)}&tick=${early}`);
-    const seen = await inPage(browser, (page, { size, early }) => {
-        const { player, element, click, choose, isAlive, colorOf, cells } = page;
-        const { viewPort, side, mouse } = page.useView();
-        const RED = 0x0000FF, WHITE = 0xFFFFFF; // the cells store blue, green, red
-        const isRed = (cell: number) => isAlive(cell) && colorOf(cell) == RED;
+    const seen = await inPage(browser, (page, { size }) => {
+        const { player, element, click, choose, isAlive, colorOf } = page;
+        const WHITE = 0xFFFFFF;
         const isWhite = (cell: number) => isAlive(cell) && colorOf(cell) == WHITE;
         const neighbors = (i: number) => [-1, 0, 1].flatMap(dy => [-1, 0, 1].map(dx =>
             ((i + dx) & (size - 1)) + ((Math.floor(i / size) + dy) & (size - 1)) * size));
@@ -106,32 +104,6 @@ export async function checkColoring(browser: Browser, report: Report, world: Rec
 
         const before = player.getCurrentState();
         const isSameLife = (state: Uint32Array) => state.every((cell, i) => isAlive(cell) == isAlive(before[i]));
-        // inside of a pattern, not a single cell
-        const target = before.findIndex((cell, i) =>
-            isAlive(cell) && neighbors(i).filter(j => isAlive(before[j])).length > 3);
-        const toPixels = (cell: number) => ((cell + 0.5) / size - 0.5) * side;
-        const x = toPixels(target % size), y = -toPixels(Math.floor(target / size));
-        const untouched = cells();
-        // the world follows the mouse, so the pattern is still under it at the end
-        mouse("mousedown", x, y);
-        mouse("mousemove", x + 40, y);
-        mouse("mouseup", x + 40, y);
-        mouse("click", x + 40, y);
-        // the click must not have colored it, which would only show in the color
-        const isDragOnly = viewPort.center[0] != 0 && cells() == untouched && !player.getCurrentState().some(isRed);
-        click("btnResetView");
-
-        mouse("mousedown", x, y);
-        mouse("mouseup", x, y);
-        mouse("click", x, y);
-        const after = player.getCurrentState();
-        const isPatternRed = before.every(cell => !isAlive(cell) || isWhite(cell)) && isRed(after[target]) &&
-            isWhole(after) && after.some(isWhite) && isSameLife(after);
-        player.step(5);
-        const isInherited = player.getCurrentState().some(isRed);
-
-        click("btnResetWorld");
-        player.step(early);
         click("btnLabel");
         const colored = player.getCurrentState();
         const colors = new Set(colored.filter(isAlive).map(colorOf));
@@ -139,11 +111,8 @@ export async function checkColoring(browser: Browser, report: Report, world: Rec
         choose("cbxColors", "things");
         const isOff = element("btnLabel").disabled;
         choose("cbxColors", "ancestry");
-        return { isDragOnly, isPatternRed, isInherited, isColored, isOnlyForAncestry: isOff && !element("btnLabel").disabled };
-    }, { size: world.size, early });
-    report(seen.isPatternRed, "a click turns a pattern red, and only this one");
-    report(seen.isInherited, "what becomes of it is red, too");
-    report(seen.isDragOnly, "dragging a pattern does not color it");
+        return { isColored, isOnlyForAncestry: isOff && !element("btnLabel").disabled };
+    }, { size: world.size });
     report(seen.isColored, "the button gives all patterns a color");
     report(seen.isOnlyForAncestry, "but only with the colors of ancestry");
 }
