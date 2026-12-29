@@ -1,4 +1,5 @@
 import coloring from "./coloring.json";
+import { type Cells, isAlive, withColor } from "./world/cells";
 
 // Follows single things from tick to tick, to color them. A thing is a group of
 // cells close together and whatever becomes of it: a living cell can only come from
@@ -12,6 +13,7 @@ const STORY_TICKS = 32; // how long a new shape makes a thing glow
 // Dead things are kept, because the user may go back in time. Not forever, to save memory.
 const MAX_THINGS = 100000;
 
+export type ThingMode = "things" | "story";
 type Color = readonly number[]; // red, green, blue
 
 interface Thing {
@@ -49,7 +51,7 @@ export class ThingFollower {
     private readonly ys: Int32Array;
 
     // starts with the things in these cells, as if they had just been born
-    constructor(size: number, tick: number, cells: Uint32Array) {
+    constructor(size: number, tick: number, cells: Cells) {
         this.size = size;
         this.ids = new Uint32Array(size * size);
         this.patternOf = new Int32Array(size * size);
@@ -60,7 +62,7 @@ export class ThingFollower {
     }
 
     // to be called for every tick, with the cells as numbers of 32 bits
-    advance(tick: number, cells: Uint32Array): void {
+    advance(tick: number, cells: Cells): void {
         this.tick = tick;
         const patterns = this.findPatterns(cells);
         const heirs = this.findHeirs(patterns);
@@ -88,7 +90,7 @@ export class ThingFollower {
     }
 
     // gives the living cells their colors; the rest of each cell stays
-    paint(cells: Uint32Array, mode: string): void {
+    paint(cells: Cells, mode: ThingMode): void {
         const colors = new Map<number, number>();
         for (let i = 0; i < cells.length; i++) {
             const id = this.ids[i];
@@ -101,7 +103,7 @@ export class ThingFollower {
                 rgb = r | (g << 8) | (b << 16);
                 colors.set(id, rgb);
             }
-            cells[i] = (cells[i] & 0xFF000000) | rgb;
+            cells[i] = withColor(cells[i], rgb);
         }
     }
 
@@ -114,7 +116,7 @@ export class ThingFollower {
         [this.tick, this.ids, this.nextId] = [tick, ids, nextId];
     }
 
-    private colorOf(id: number, mode: string): Color {
+    private colorOf(id: number, mode: ThingMode): Color {
         const { born, news } = this.things.get(id) || { born: this.tick, news: [] };
         const age = this.tick - born;
         if (age < MIN_AGE) {
@@ -132,7 +134,7 @@ export class ThingFollower {
         return CALM_COLOR.map((calm, i) => Math.round(calm + (NEW_COLOR[i] - calm) * newness));
     }
 
-    private findPatterns(cells: Uint32Array): Pattern[] {
+    private findPatterns(cells: Cells): Pattern[] {
         const { size, patternOf, queue, xs, ys } = this;
         const patterns: Pattern[] = [];
         patternOf.fill(0);
@@ -247,10 +249,6 @@ export class ThingFollower {
             }
         }
     }
-}
-
-export function isAlive(cell: number): boolean {
-    return (cell & 0x1F000000) != 0;
 }
 
 // Steps of the golden ratio around the color wheel: things born one after the

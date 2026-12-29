@@ -1,0 +1,230 @@
+import type { ColorMode } from "../coloring";
+import type { Playback } from "../playback";
+import { Rule } from "../world/rule";
+import type { World } from "../world/world";
+import { findButton, findElement, findInput, findSlider } from "./elements";
+import type { WorldConfig } from "./link";
+import type { Settings } from "./settings";
+
+const SPEEDS = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000]; // ticks per second
+const MIN_WORLD_SIZE = 16;
+const MAX_HARMLESS_SIZE = 4096; // larger ones may be too much for the computer
+
+// what the user wants
+interface Actions {
+    clickCanvas(clientX: number, clientY: number): void;
+    togglePause(): void;
+    tick(): void;
+    goToPreviousMark(): void;
+    goToNextMark(): void;
+    moveTickSlider(): void;
+    reset(): void;
+    zoomIn(): void;
+    zoomOut(): void;
+    resetView(): void;
+    toggleDonut(): void;
+    changeSpeed(): void;
+    changeFade(): void;
+    changeColors(): void;
+    mutate(): void;
+    invert(): void;
+    random(): void;
+    labelPatterns(): void;
+    saveWorld(): void;
+    saveSettings(): void;
+}
+
+// The elements of the page. Only here they are read, and shown what is new.
+export class Controls {
+    readonly canvas = findElement("canvas", HTMLCanvasElement);
+
+    private readonly outTPS = findElement("outTPS", HTMLOutputElement);
+    private readonly outFPS = findElement("outFPS", HTMLOutputElement);
+    private readonly outTicksPerSec = findElement("outTicksPerSec", HTMLOutputElement);
+    private readonly outTick = findElement("outTick", HTMLOutputElement);
+    private readonly outCycle = findElement("outCycle", HTMLOutputElement);
+
+    private readonly edtRule = findInput("edtRule");
+    private readonly cbxSize = findElement("cbxSize", HTMLSelectElement);
+    private readonly cbxInitial = findElement("cbxInitial", HTMLSelectElement);
+    private readonly cbxColors = findElement("cbxColors", HTMLSelectElement);
+    private readonly nbrDensity = findInput("nbrDensity");
+    private readonly cbxFade: HTMLInputElement;
+    private readonly rngTick: HTMLInputElement;
+    private readonly rngSpeed: HTMLInputElement;
+
+    private readonly btnPause: HTMLButtonElement;
+    private readonly btnTick: HTMLButtonElement;
+    private readonly btnPreviousMark: HTMLButtonElement;
+    private readonly btnNextMark: HTMLButtonElement;
+    private readonly btnLabel: HTMLButtonElement;
+
+    constructor(actions: Actions) {
+        this.canvas.addEventListener("click", e => actions.clickCanvas(e.clientX, e.clientY));
+        this.canvas.addEventListener("dblclick", actions.togglePause);
+
+        this.btnPause = findButton("btnPause", actions.togglePause);
+        this.btnTick = findButton("btnTick", actions.tick);
+        this.btnPreviousMark = findButton("btnPreviousMark", actions.goToPreviousMark);
+        this.btnNextMark = findButton("btnNextMark", actions.goToNextMark);
+        findButton("btnResetWorld", actions.reset);
+        findButton("btnZoomIn", actions.zoomIn);
+        findButton("btnZoomOut", actions.zoomOut);
+        findButton("btnResetView", actions.resetView);
+        findButton("btnDonut", actions.toggleDonut);
+        findButton("btnSaveWorld", actions.saveWorld);
+        findButton("btnMutate", actions.mutate);
+        findButton("btnInvert", actions.invert);
+        findButton("btnRandom", actions.random);
+        this.btnLabel = findButton("btnLabel", actions.labelPatterns);
+
+        this.rngTick = findSlider("rngTick", actions.moveTickSlider);
+        this.rngSpeed = findSlider("rngSpeed", actions.changeSpeed);
+        this.cbxFade = findInput("cbxFade", actions.changeFade);
+        this.cbxColors.addEventListener("change", actions.changeColors);
+        // at once and not when the tab closes: the next one may already be open
+        for (const input of [this.rngSpeed, this.cbxFade, this.cbxColors]) {
+            input.addEventListener("input", actions.saveSettings);
+        }
+
+        window.addEventListener("keydown", e => handleKey(e, actions));
+    }
+
+    // --- What the user has entered ---
+
+    // The rule, or null after telling the user what is wrong with it.
+    readRule(): Rule | null {
+        let rule: Rule | null = null;
+        let problem = "";
+        try {
+            rule = Rule.decode(this.edtRule.value.trim());
+        } catch (e) {
+            problem = e instanceof Error ? e.message : String(e);
+        }
+        this.edtRule.setCustomValidity(problem);
+        this.edtRule.reportValidity();
+        return rule;
+    }
+
+    get config(): WorldConfig {
+        return {
+            size: this.cbxSize.value,
+            rule: this.edtRule.value.trim(),
+            initial: this.cbxInitial.value,
+        };
+    }
+
+    get worldSize(): number {
+        return Number(this.cbxSize.value);
+    }
+
+    // of living entries in a random rule, in percent; null if it does not matter
+    get density(): number | null {
+        return this.nbrDensity.value ? Number(this.nbrDensity.value) : null;
+    }
+
+    get markIndex(): number {
+        return Number(this.rngTick.value);
+    }
+
+    get ticksPerSec(): number {
+        return SPEEDS[Number(this.rngSpeed.value)];
+    }
+
+    get isFading(): boolean {
+        return this.cbxFade.checked;
+    }
+
+    get colorMode(): ColorMode {
+        const { value } = this.cbxColors;
+        return value == "ancestry" || value == "things" ? value : "story";
+    }
+
+    get settings(): Settings {
+        return { speed: this.rngSpeed.value, fade: this.cbxFade.checked, colors: this.cbxColors.value };
+    }
+
+    // --- What the program enters ---
+
+    enterSettings({ speed, fade, colors }: Settings): void {
+        // without settings this is no number, and the browser puts the slider in the middle
+        this.rngSpeed.value = String(speed);
+        this.cbxFade.checked = Boolean(fade);
+        this.cbxColors.value = String(colors);
+    }
+
+    enterConfig({ size, rule, initial }: WorldConfig, maxSize: number): void {
+        for (let choice = MIN_WORLD_SIZE; choice <= maxSize; choice <<= 1) {
+            const label = (choice > MAX_HARMLESS_SIZE ? "⚠️" : "") + choice;
+            this.cbxSize.add(new Option(label, String(choice)));
+        }
+        this.cbxSize.value = String(Math.min(Number(size), maxSize));
+        this.cbxInitial.value = initial;
+        this.enterRule(rule);
+    }
+
+    enterRule(rule: string): void {
+        this.edtRule.value = rule;
+    }
+
+    // from big bang to inv bang and back, a random start stays
+    invertInitial(): void {
+        if (this.cbxInitial.selectedIndex == 0) {
+            this.cbxInitial.selectedIndex = 1;
+        } else if (this.cbxInitial.selectedIndex == 1) {
+            this.cbxInitial.selectedIndex = 0;
+        }
+    }
+
+    // --- What the user sees ---
+
+    // which buttons can be used, and where the sliders are
+    showState({ paused, world: { tick, history } }: Playback): void {
+        this.outTicksPerSec.value = this.ticksPerSec + " tick/s";
+        this.btnLabel.disabled = this.colorMode != "ancestry";
+        this.btnPause.className = paused ? "button icon-play" : "button icon-pause";
+        this.btnTick.disabled = !paused;
+        this.btnPreviousMark.disabled = history.empty() || (history.first >= tick);
+        this.btnNextMark.disabled = history.empty() || (history.last <= tick);
+        if (history.count > 1) {
+            this.rngTick.max = String(history.count-1);
+            this.rngTick.value = String(history.tickToIndex(tick));
+            this.rngTick.disabled = false;
+        } else {
+            // initial position: make slider appear on the right
+            this.rngTick.max = "1";
+            this.rngTick.value = "1";
+            this.rngTick.disabled = true;
+        }
+    }
+
+    showTick({ tick, cycle }: World): void {
+        this.outTick.value = String(tick);
+        this.outCycle.value = cycle ? `↻ ${cycle.period} since ${cycle.start}` : "";
+    }
+
+    // per second
+    showRates(ticks: number, frames: number, isTooSlow: boolean): void {
+        this.outTPS.value = "TPS: " + ticks;
+        this.outTPS.classList.toggle("bad", isTooSlow);
+        this.outFPS.value = "FPS: " + frames;
+    }
+}
+
+function handleKey(e: KeyboardEvent, actions: Actions): void {
+    if (e.code != "Space") {
+        return;
+    }
+    if (e.ctrlKey) {
+        actions.tick();
+    } else {
+        actions.togglePause();
+    }
+    e.preventDefault();
+    // is an input element focused?
+    if (e.target instanceof HTMLInputElement) {
+        // yes -> emit a warning, as we might "steal" its input,
+        // which may not be what we want in all cases
+        console.debug("global keydown handled while input element was active");
+    }
+}

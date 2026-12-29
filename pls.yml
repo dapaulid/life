@@ -23,7 +23,7 @@ tasks:
     output: stream
 
   player:
-    desc: check the real player in an invisible Chrome or Edge (--record after changing its simulation)
+    desc: check the real player in an invisible Chrome or Edge (--compare COMMIT for the pictures, --record after changing its simulation)
     deps: [build]
     run: node tools/player.mjs
     output: stream

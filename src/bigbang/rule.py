@@ -8,7 +8,7 @@ import numpy as np
 
 # (dx, dy) of each neighbor, y pointing up. The position in this list is the bit
 # of the neighbor in the index into the rule. Same order as `neighCoord` in
-# web/player/src/main.ts: another one would rotate or mirror the worlds.
+# web/player/src/world/simulation.ts: another one would rotate or mirror the worlds.
 NEIGHBORS = (
     (0, 0),
     (1, 0),

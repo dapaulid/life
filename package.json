@@ -1,6 +1,6 @@
 {
   "name": "life-player",
-  "description": "Only the tools that check and bundle web/player/src/, see docs/player-typescript.md.",
+  "description": "Only the tools that check and bundle web/player/src/, see docs/player.md.",
   "private": true,
   "type": "module",
   "devDependencies": {

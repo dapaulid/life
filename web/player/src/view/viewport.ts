@@ -1,5 +1,5 @@
 import * as donut from "./donut";
-import * as m3 from "./gl/m3";
+import * as m3 from "../gl/m3";
 
 const MIN_ZOOM = 0.02;
 const MAX_ZOOM = 100;

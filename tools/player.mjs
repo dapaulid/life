@@ -6,11 +6,13 @@
 //                        go back in time, change rules, remember settings, notice when a world repeats,
 //                        and behave in several tabs?
 // pls player --record    record again, only after changing the simulation on purpose
+// pls player --compare HEAD    does it still look as in this commit? Pictures of the whole
+//                        page, pixel by pixel. Needs window.player, so not before 98f29e6
 //
 // In JavaScript and not in Python, because Node speaks to the browser (DevTools
 // protocol over a WebSocket) without any package.
 
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,6 +22,8 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const RECORDING = path.join(ROOT, "tests", "data", "player.json");
 const PLAYER = pathToFileURL(path.join(ROOT, "web", "player", "index.html")).href;
 const PROFILE = path.join(ROOT, "build", "player-profile");
+// not the same: the browser remembers the size of its window there
+const COMPARE_PROFILE = path.join(ROOT, "build", "player-compare-profile");
 const BROWSERS = [
     "C:/Program Files/Google/Chrome/Application/chrome.exe",
     "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
@@ -62,6 +66,7 @@ async function main() {
         await checkViewButtons(browser, problems, recorded[2]);
         await checkDonut(browser, problems, recorded[2]);
         await checkColors(browser, problems, recorded[2]);
+        await checkRemembered(browser, problems, recorded[2]);
         await checkColoring(browser, problems, recorded[1]);
         await checkFade(browser, problems, recorded[1]);
         await checkMarks(browser, problems, recorded[1]);
@@ -366,6 +371,29 @@ async function checkColors(browser, problems, { size, start, rule }) {
     report(problems, seen.things.isRepeated && seen.story.isRepeated, "after going back, the colors are the same again");
 }
 
+// Up to tick 300, the player finds the same colors again by looking back to the
+// beginning. Only later they depend on what it remembers with a mark.
+async function checkRemembered(browser, problems, { start, rule }) {
+    await browser.open(`${PLAYER}?size=128&initial=${start}&rule=${rule}&tick=1`);
+    const seen = await inPage(browser, `
+        const colors = () => player.getCurrentState().join();
+        choose("rngSpeed", ${MARK_SPEED});
+        return ["things", "story"].map(mode => {
+            choose("cbxColors", mode);
+            click("btnResetWorld");
+            tickTo(400); // leaves a mark there
+            const atMark = colors();
+            tickTo(430);
+            const later = colors();
+            click("btnPreviousMark");
+            const isBack = player.world.tick === 400 && colors() === atMark;
+            tickTo(430);
+            return isBack && colors() === later;
+        });
+    `);
+    report(problems, seen.every(isSame => isSame), "also from a late mark, where the player has to remember the things");
+}
+
 // Only patterns without a color can be colored, so all of this has to happen
 // before tick size / 2, when the player colors them by itself.
 async function checkColoring(browser, problems, { size, start, rule }) {
@@ -631,18 +659,79 @@ async function checkTabs(browser, problems) {
     report(problems, left.includes(second) && left.length === 2, "links with the same tab share one, others stay");
 }
 
+// --- Pictures -----------------------------------------------------------------
+
+async function compare(commit) {
+    const folder = path.join(ROOT, "build", "player-compare");
+    fs.rmSync(folder, { recursive: true, force: true });
+    fs.mkdirSync(folder, { recursive: true });
+    execFileSync("git", ["archive", `--output=${folder}/old.tar`, commit, "web/player"], { cwd: ROOT });
+    execFileSync("tar", ["-xf", "old.tar"], { cwd: folder }); // relative, some take C: for a computer
+    const old = path.join(folder, "web", "player");
+    const source = path.join(old, "src", "main.ts");
+    if (fs.existsSync(source)) { // it was plain JavaScript before
+        const { build } = await import("esbuild"); // options as in pls.yml
+        await build({ entryPoints: [source], outfile: path.join(old, "player.js"),
+            bundle: true, format: "iife", target: "es2022" });
+    }
+
+    // drawn by the GPU, the sliders differ by one shade from run to run
+    const browser = await openBrowser(COMPARE_PROFILE, ["--window-size=1100,900", "--disable-gpu-rasterization"]);
+    try {
+        const before = await takePictures(browser, pathToFileURL(path.join(old, "index.html")).href);
+        const now = await takePictures(browser, PLAYER);
+        const different = [...now.keys()].filter(name => !now.get(name).equals(before.get(name)));
+        for (const name of different) {
+            fs.writeFileSync(path.join(folder, `${name}-old.png`), before.get(name));
+            fs.writeFileSync(path.join(folder, `${name}-new.png`), now.get(name));
+        }
+        console.log(`${now.size} pictures, ${different.length} differ from ${commit}`);
+        if (different.length > 0 || browser.exceptions.length > 0) {
+            console.error([...browser.exceptions, ...different, `see ${folder}`].join("\n"));
+            process.exitCode = 1;
+        }
+    } finally {
+        await browser.close();
+    }
+}
+
+async function takePictures(browser, page) {
+    const pictures = new Map();
+    const take = async (name, action) => {
+        // TPS and FPS are different every time
+        await inPage(browser, `${action};
+            element("outTPS").style.visibility = element("outFPS").style.visibility = "hidden";
+            player.updateStatus(); player.render();`);
+        pictures.set(name, await browser.picture());
+    };
+    for (const { name, size, start, rule, tick } of JSON.parse(fs.readFileSync(RECORDING, "utf-8"))) {
+        const link = `${page}?size=${size}&initial=${start}&rule=${rule}&tick=${tick}`;
+        await browser.open(link);
+        for (const shape of ["square", "donut"]) {
+            for (const mode of ["ancestry", "things", "story"]) {
+                await take(`${name}-${size}-${tick}-${shape}-${mode}`, `choose("cbxColors", "${mode}")`);
+            }
+            await inPage(browser, `click("btnDonut")`);
+        }
+        await take(`${name}-${size}-${tick}-fade`, `click("cbxFade"); tickTo(${tick + 50})`);
+        await browser.open(`${link}&x=20&y=-10&width=40&height=30`);
+        await take(`${name}-${size}-${tick}-area`, "");
+    }
+    return pictures;
+}
+
 // --- The browser --------------------------------------------------------------
 
-async function openBrowser() {
+async function openBrowser(profile = PROFILE, options = []) {
     const program = BROWSERS.find(file => fs.existsSync(file));
     if (!program) {
         throw Error(`no Chrome or Edge found in any of:\n${BROWSERS.join("\n")}`);
     }
-    const portFile = path.join(PROFILE, "DevToolsActivePort"); // written by the browser
+    const portFile = path.join(profile, "DevToolsActivePort"); // written by the browser
     fs.rmSync(portFile, { force: true });
     const child = spawn(program, [
         "--headless=new", "--no-first-run", "--remote-debugging-port=0",
-        `--user-data-dir=${PROFILE}`, "--enable-unsafe-swiftshader", "about:blank",
+        `--user-data-dir=${profile}`, "--enable-unsafe-swiftshader", ...options, "about:blank",
     ], { stdio: "ignore" });
     try {
         const port = await waitFor(() =>
@@ -704,6 +793,9 @@ async function connect(child, url, port) {
                 page.id === id && page.url.includes("rule="))); // the player has started
             return id;
         },
+        async picture() {
+            return Buffer.from((await send("Page.captureScreenshot")).result.data, "base64");
+        },
         // like on the first visit, unless it keeps the settings of the check before
         async open(address, { keepsSettings = false } = {}) {
             if (!keepsSettings) {
@@ -711,7 +803,7 @@ async function connect(child, url, port) {
             }
             await send("Page.navigate", { url: address });
             // the browser writes the drive as C:, a terminal may say c:
-            const isReady = `location.href.toLowerCase().startsWith("${PLAYER.toLowerCase()}") && document.readyState === "complete"`;
+            const isReady = `location.href.toLowerCase().startsWith("${address.split(/[?#]/)[0].toLowerCase()}") && document.readyState === "complete"`;
             await waitFor(() => evaluate(isReady), async () =>
                 `${address} ${await evaluate("location.href + ' ' + document.readyState")} ${JSON.stringify(await ask("list"))}`);
         },
@@ -736,4 +828,5 @@ async function waitFor(condition, look = () => "") {
     throw Error(`the browser does not answer: ${condition} ${await look()}`);
 }
 
-await main();
+const compareAt = process.argv.indexOf("--compare");
+await (compareAt < 0 ? main() : compare(process.argv[compareAt + 1] ?? "HEAD"));

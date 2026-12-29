@@ -47,13 +47,11 @@ interface TextureOptions {
 
 // --- Public API ---------------------------------------------------------------
 
-export function createContext(canvas: HTMLCanvasElement, vertSrc: string, fragSrc: string,
-    contextAttributes: WebGLContextAttributes): GlxContext {
-    const gl: GlxContext | null = canvas.getContext('webgl', contextAttributes);
+export function createContext(canvas: HTMLCanvasElement, attributes: WebGLContextAttributes): GlxContext {
+    const gl: GlxContext | null = canvas.getContext('webgl', attributes);
     if (!gl) {
         throw Error("this browser offers no WebGL");
     }
-    createProgram(gl, vertSrc, fragSrc);
     return gl;
 }
 
@@ -85,19 +83,14 @@ export function createProgram(gl: GlxContext, vertSrc: string, fragSrc: string):
 }
 
 export function useProgram(gl: GlxContext, state: ProgramState): void {
+    if (gl[GLX_STATE] === state) {
+        return;
+    }
     gl.useProgram(state.program);
     gl[GLX_STATE] = state;
     for (const attribute of state.attributes.values()) {
         bindAttribute(gl, attribute);
     }
-}
-
-export function getState(gl: GlxContext): ProgramState {
-    const state = gl[GLX_STATE];
-    if (!state) {
-        throw Error("gl object has no GLX_STATE");
-    }
-    return state;
 }
 
 export function setUniforms(gl: GlxContext, uniforms: Record<string, UniformValue>): void {
@@ -162,6 +155,14 @@ export function colorToVec4(colors: number[][]): Float32Array {
 }
 
 // --- Internals ----------------------------------------------------------------
+
+function getState(gl: GlxContext): ProgramState {
+    const state = gl[GLX_STATE];
+    if (!state) {
+        throw Error("gl object has no GLX_STATE");
+    }
+    return state;
+}
 
 function compile(gl: GlxContext, type: GLenum, source: string): WebGLShader {
     const shader = gl.createShader(type);

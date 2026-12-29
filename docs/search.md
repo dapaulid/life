@@ -540,7 +540,7 @@ Our bottleneck is not finding but Dani's time for looking. So the next nights st
 | repeated, today | 1 1 1 3 1 | 1.4 |
 
 * **Children look better, but it is not proven:** a difference this large comes up by chance in one of four draws.
-* **Dani against himself:** the same points for 2 of 5 worlds, one point apart for 2, two points for 1 (`find-04576`: 1, then 3). On average 0.8 apart, more than the 0.7 between children and random finds. One repetition he recognized. So the points of a single world say little, only means over many do. That also limits what `bustle` and the stories could have reached.
+* **Dani against himself:** the same points for 2 of 5 worlds, one point apart for 2, two points for 1 (`find-04576`: 1, then 3; shown the result, he looked again and would give 1). On average 0.8 apart, more than the 0.7 between children and random finds. One repetition he recognized. So the points of a single world say little, only means over many do. That also limits what `bustle` and the stories could have reached.
 * **Best of the new ones:** `find-25475`, child of `mirage`, 3 points.
 * **What he writes** about worlds with few points: "nothing interacts", "no subjects", "nothing more happens". About those with more: different things side by side, something gets built.
 * **Symmetry is no longer a clear plus:** nearly mirrored worlds (at most 10 pairs differ, without the repeated ones) got 0.8, the others 1.2. In the second test it was 1.6 against 1.2. The trace in the first test may have been chance.

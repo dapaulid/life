@@ -20,7 +20,7 @@ Agreed on 2026-12-27, also as an experiment with long sessions. The session **"p
 | the goal; what a world, a rule or a rule string is; what we know about certain worlds | `docs/concept.md` |
 | anything about the search: what was tried, the plan, open questions | `docs/search.md` |
 | the hall of fame: finds Dani or Claude like, with name, picture and link. Claude may add its own; also store them in `data/worlds/`, `finds/` is not in Git | `docs/hall-of-fame.md` |
-| rebuilding the player in TypeScript: the plan, and how far it is | `docs/player-typescript.md` |
+| before changing the player: what must not change, how it is built, why so and what was rejected | `docs/player.md` |
 | thoughts beyond the project, Dani likes to philosophize; add to it when a good one comes up | `docs/philosophy.md` |
 
 ## Commands
@@ -44,6 +44,7 @@ pls check                                     # lint, types (Python and TypeScri
 pls build                                     # bundles web/player/src/ to web/player/player.js, only if something changed. Runs by itself before pls view, search, breed and player. Needs Node, installs the packages by itself
 pls coverage                                  # tests with coverage, minimum 90 %
 pls player                                    # the real player in an invisible Chrome: same simulation as recorded? Before and after every change to it, not part of pls check
+pls player --compare HEAD                     # does it still look as in this commit? Pictures of the page, pixel by pixel; differing ones in build/player-compare/
 pls format                                    # format and apply safe lint fixes
 ```
 
@@ -59,15 +60,13 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 |---|---|
 | `web/player/` | the player: TypeScript and WebGL, opens directly from disk after `pls build`. Public at https://dapaulid.github.io/life/web/player, published by `.github/workflows/pages.yml` |
 | `web/player/index.html`, `main.css` | the page, written by hand. Loads only `player.js`, which is built from `src/` and not in Git |
-| `web/player/src/main.ts` | user interface, simulation loop, history, coloring of patterns. To be taken apart, see `docs/player-typescript.md` |
+| `web/player/src/main.ts` | starts the player and connects the others: what happens when the user does something. Its first import has to stay `console-redirect.ts`, which logs the errors of all others |
+| `web/player/src/playback.ts`, `coloring.ts`, `things.ts` | runs a world, pauses, goes back in time; the three kinds of colors; follows single things on the CPU for "Things" and "Story" (2026-12-28). The simulation stays on the GPU, only the colors are painted over after each tick |
+| `web/player/src/world/` | one world, without page and picture: rule, simulation on the GPU, history, labels, and noticing when it repeats |
+| `web/player/src/view/` | the picture: `viewport.ts` rolls the world, which has no edge, and zooms, only the view, never the cells; `donut.ts` shows it as a torus in 3D, an experiment (2026-12-28), with square cells that are small in the hole |
+| `web/player/src/page/` | the page: `controls.ts` is the only place that reads and writes its elements; address, saved settings, errors shown on the page |
+| `web/player/src/shaders/`, `gl/` | the simulation itself runs in the fragment shader (`ca2d-frag.ts`); small helpers for WebGL |
 | `web/player/src/examples.json`, `coloring.json` | example rules; colors of the labels and how far apart the cells of a thing may be. Python reads them, too |
-| `web/player/src/viewport.ts` | dragging rolls the world, which has no edge; zoom. Only the view, never the cells |
-| `web/player/src/donut.ts`, `shaders/donut.ts` | the world as a torus in 3D, an experiment (2026-12-28). All cells stay square, but they are small in the hole |
-| `web/player/src/things.ts` | follows single things on the CPU, for the colors "Things" and "Story" (2026-12-28). The simulation stays on the GPU, only the colors are painted over after each tick |
-| `web/player/src/rule.ts` | rules in TypeScript: encode, decode, mutate, invert, random |
-| `web/player/src/cycle.ts` | notices when a world repeats; the player then pauses once and shows period and start |
-| `web/player/src/shaders/` | the simulation itself runs in the fragment shader (`ca2d-frag.ts`) |
-| `web/player/src/gl/`, `gui-utils.ts`, `sorted-array.ts`, `console-redirect.ts` | small helpers: WebGL, elements and timers, the marks in order, errors shown on the page |
 | `package.json`, `package-lock.json`, `tsconfig.json` | only for `pls build` and the type check: esbuild and TypeScript |
 | `web/player_old/` | first JavaScript version, kept as a memory |
 | `src/bigbang/rule.py`, `world.py` | rule and simulation, same orientation as the player |
@@ -86,7 +85,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `src/bigbang/workers.py` | what the processes of a whole night have in common |
 | `finds/` | not in Git: one folder per search with its album, `all.jsonl` with every find of all searches. Good ones become scenes |
 | `tools/view.py` | `pls view` |
-| `tools/player.mjs` | `pls player`, plain Node without packages |
+| `tools/player.mjs` | `pls player`, plain Node; only `--compare` needs a package, esbuild |
 | `tests/data/player.json` | cells and labels recorded from the real player in Chrome. Must only change when the player's simulation changes on purpose |
 | `src/life.py` | the search of 2020: random rules until one passes a filter, then a live plot. Overwrites `data/rules/last_random.json` |
 | `src/rule.py`, `src/world.py` | rule and world of 2020 |
@@ -105,9 +104,9 @@ Found on 2026-12-26.
 | `src/world.py` | `hash()` uses `tostring()`, which numpy removed; breaks the metric `Cyclic` and so `life.py` | running it |
 | `src/plot.py` | `set_window_title` no longer exists on the matplotlib canvas | looking it up in matplotlib 3.11 |
 | `src/play.py` | playing a file fails: `isdir` instead of `isfile`, and `args.filename` does not exist | reading |
-| `web/player/src/main.ts` | `default_settings` is never used, so "Fade" is off on the first visit | running it |
+| `web/player/src/page/settings.ts` | `DEFAULT_SETTINGS` is only used for the colors, so "Fade" is off on the first visit | running it |
 | `web/player/src/main.ts` | the tick slider goes to the wrong place while the world is running: pausing puts the slider back before its position is read. Works when paused (found on 2026-12-28) | reading and measuring |
-| `web/player/src/rule.ts` | `mutate()` rounds instead of cutting off: one time in 1024 nothing changes, and entry 0 changes half as often as the others | running it |
+| `web/player/src/world/rule.ts` | `mutate()` rounds instead of cutting off: one time in 1024 nothing changes, and entry 0 changes half as often as the others | running it |
 | `web/player/src/shaders/ca2d-frag.ts` | `labelCount` is never initialized, which GLSL does not guarantee to be zero | reading |
-| `web/player/src/main.ts` | from size 8192 on, one state is larger than the whole history (100 MB): no marks, and the colors "Things" and "Story" fail with an error (found on 2026-12-29) | running it |
-| `web/player/src/main.ts` | `indexToPos` does not round the row, so `floodFill` does not get from the lowest row across the edge to the highest one: a pattern there may get two colors, unlike in `labels.py` (found on 2026-12-29) | calculating it, not seen in a world |
+| `web/player/src/world/world.ts` | from size 8192 on, one state is larger than the whole history (100 MB): no marks, and the colors "Things" and "Story" fail with an error (found on 2026-12-29) | running it |
+| `web/player/src/world/labels.ts` | `indexToPosition` does not round the row, so `labelPattern` does not get from the lowest row across the edge to the highest one: a pattern there may get two colors, unlike in `labels.py` (found on 2026-12-29) | calculating it, not seen in a world |
