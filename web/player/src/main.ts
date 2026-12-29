@@ -325,6 +325,7 @@ const playerForChecks = {
     step: (ticks?: number) => playback.step(ticks),
     render: () => renderer.render(),
     getCurrentState: () => playback.world.simulation.read(),
+    findAlive: () => playback.world.simulation.findAlive(),
     updateStatus,
     ThingFollower,
     Pursuit,

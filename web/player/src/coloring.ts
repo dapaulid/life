@@ -2,7 +2,6 @@ import { stopwatch } from "./stopwatch";
 import { type Snapshot, ThingFollower, type ThingMode } from "./things";
 import { type Cells, COLOR_MASK, withColor } from "./world/cells";
 import { paintLabels } from "./world/labels";
-import type { AliveBits } from "./world/segments";
 import type { World } from "./world/world";
 
 // ancestry: the labels, which the simulation passes on by itself
@@ -22,7 +21,6 @@ export class Coloring {
     private mode: ColorMode;
     private follower: ThingFollower | null = null; // only while somebody needs it
     private isWatched = false; // by somebody else than the colors
-    private buffer: AliveBits | undefined; // for the living cells of each tick, saves garbage
     // state in the history -> where the things were; forgets what the history forgets
     private readonly followed = new WeakMap<Cells, Snapshot>();
 
@@ -85,7 +83,7 @@ export class Coloring {
             return;
         }
         const { simulation, tick } = this.world;
-        const alive = this.buffer = stopwatch.time("read", () => simulation.readAlive(this.buffer));
+        const alive = stopwatch.time("alive", () => simulation.findAlive());
         if (experiment.leftOut == "following") {
             return;
         }
@@ -120,10 +118,10 @@ export class Coloring {
         const here = simulation.read();
         const start = Math.max(0, now - FOLLOW_BACK_TICKS);
         this.world.rewindCells(start);
-        const follower = new ThingFollower(size, start, simulation.readAlive());
+        const follower = new ThingFollower(size, start, simulation.findAlive());
         for (let tick = start + 1; tick <= now; tick++) {
             simulation.tick();
-            follower.advance(tick, simulation.readAlive());
+            follower.advance(tick, simulation.findAlive());
             if (mode != "ancestry") {
                 simulation.paint(follower.paint(mode)); // the shader makes the fading trails from it
             }

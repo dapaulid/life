@@ -80,7 +80,7 @@ The same code differs by up to 10 % from run to run, more at size 512. Measured 
 
 | Step | Before | Now |
 |---|---|---|
-| read the cells | 4 bytes per cell | the GPU packs 32 cells into one pixel (`alive-frag.ts`), 128 KB instead of 4 MB |
+| read the cells | 4 bytes per cell | the GPU packs 32 cells into one pixel (`alive-frag.ts`), 128 KB instead of 4 MB. Only at the start and after a jump in time, see "Slow on the iPhone" |
 | find and follow things | through all cells, several times | through the segments. How often two of them touch is calculated, not counted |
 | paint | on the CPU, then all cells back to the GPU | the GPU draws a rectangle in the new color over each segment (`stroke.ts`). State and label are never touched |
 | marks | 4 MB per mark for the things, not counted in the limit of the history | about 0.3 MB |
@@ -95,9 +95,9 @@ The same code differs by up to 10 % from run to run, more at size 512. Measured 
 
 `pls bench` measures the real player and always the same moments of `smokers`. It waits for the GPU by reading one pixel, because `gl.finish()` returns at once in Chrome. The big bang at size 1024 is measured up to tick 600, as the ticks from 300 on take the longest.
 
-## Slow on the iPhone (open, since 2026-12-29)
+## Slow on the iPhone (solved, 2026-12-29)
 
-On Dani's iPhone 16, `smokers` falls from 50 to about 20 ticks per second after 20 to 45 seconds, also at size 256. Reading the living cells back from the GPU is to blame; why it gets so slow is not known.
+On Dani's iPhone 16, `smokers` fell from 50 to about 20 ticks per second after 20 to 45 seconds, also at size 256. Reading the living cells back from the GPU was to blame; why it gets so slow is not known.
 
 | Tried | Result |
 |---|---|
@@ -108,7 +108,9 @@ On Dani's iPhone 16, `smokers` falls from 50 to about 20 ticks per second after 
 | `measure=5` at size 512 | reading takes 11 ms at first and 57 ms from second 30 on, painting and drawing below 1 ms. Without following and painting still about 40 ms |
 | on the PC in Chrome, 36,000 ticks at size 256, 20,000 at size 512 | no slower with time, memory stays below 200 MB |
 
-Next step: the CPU calculates the living cells itself, then nothing has to be read. `pls phone` shows the player on the phone without publishing it, and `measure=5` in the address tells every 5 seconds how long each step takes. The GPU works later than it is asked to, so its time shows up in the step that waits for it, mostly in reading. That is why painting and following can be left out there.
+**So the CPU calculates the living cells itself** (`alive-ticker.ts`), and the GPU is only asked where they are not known: at the start, after a jump in time, and after coloring patterns. It takes 0.2 ms per tick at size 512 and 0.8 ms at 1024. On the PC the player is as fast as before: what it no longer waits for, it calculates (`pls bench`, 1024 after the big bang 10.6 instead of 10.1 ms, within the usual differences). The iPhone now stays at 50 ticks per second, even at size 1024 (Dani). `pls player` compares CPU and GPU, because if they ever differed, the colors would be wrong. Rejected: reading in the background (WebGL 2), the colors would come too late, or each tick would have to wait anyway.
+
+`pls phone` shows the player on the phone without publishing it, and `measure=5` in the address tells every 5 seconds how long each step takes. The GPU works later than it is asked to, so its time shows up in the step that waits for it, formerly in reading. That is why painting and following can be left out there.
 
 ## Following a thing
 
@@ -168,4 +170,4 @@ Wishes by Dani and ideas by Claude, one after the other. What can be seen is pro
 | click on a thing on the donut | done, see "Following a thing" |
 | tidy up the controls, a legend for the colors | done, see "The controls" |
 | coordinates under the mouse | idea |
-| following a thing with the finger on a phone | never tried, works only with the published player |
+| following a thing with the finger on a phone | not checked on purpose yet; `pls phone` shows the player there |

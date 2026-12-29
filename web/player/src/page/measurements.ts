@@ -6,7 +6,7 @@ import { findElement } from "./elements";
 // seconds a line that tells how long everything took. For phones, which have no tools
 // to look inside.
 
-const COLUMNS: Task[] = ["tick", "read", "follow", "paint", "draw"];
+const COLUMNS: Task[] = ["tick", "alive", "follow", "paint", "draw"];
 const HEADER = ["sec", "TPS", "FPS", ...COLUMNS, "busy"];
 const FIRST_LINES = 2; // stay, to compare with
 const LAST_LINES = 14;

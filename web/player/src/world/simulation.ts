@@ -4,12 +4,15 @@ import { ALIVE_FRAG, ALIVE_VERT } from "../shaders/alive-frag";
 import { CA2D_FRAG } from "../shaders/ca2d-frag";
 import { CA2D_VERT } from "../shaders/ca2d-vert";
 import { STROKE_FRAG, STROKE_VERT } from "../shaders/stroke";
+import { AliveTicker } from "./alive-ticker";
 import { ALIVE, type Cells, DEAD } from "./cells";
 import { LABEL_COLORS } from "./labels";
 import type { Rule } from "./rule";
 import { type AliveBits, wordsPerRow } from "./segments";
 
 export const NUMBERS_PER_STROKE = 4;
+// Beyond so many ticks, the GPU is asked again: nobody wanted to know for a while.
+const MAX_TICKS_BEHIND = 50;
 
 // the same for all worlds
 export interface CellPrograms {
@@ -44,6 +47,10 @@ export class Simulation {
     private readonly size: number;
     private readonly frameBuffer: WebGLFramebuffer;
     private readonly aliveBits: WebGLTexture;
+    private readonly rule: Rule;
+    private aliveTicker: AliveTicker | null = null; // once it is needed
+    private alive: AliveBits | null = null; // which cells lived so many ticks ago, if we know it
+    private ticksBehind = 0;
     private currentState: WebGLTexture;
     private lastState: WebGLTexture;
 
@@ -51,6 +58,7 @@ export class Simulation {
         this.gl = gl;
         this.programs = programs;
         this.size = size;
+        this.rule = rule;
         this.frameBuffer = gl.createFramebuffer();
         this.lastState = this.createState(null);
         this.currentState = this.createState(cells);
@@ -95,6 +103,7 @@ export class Simulation {
 
         // lastState is now our new currentState
         [this.currentState, this.lastState] = [this.lastState, this.currentState];
+        this.ticksBehind++;
     }
 
     // Slow, the GPU has to finish its work first. Into target, if there is one.
@@ -107,8 +116,23 @@ export class Simulation {
         return cells;
     }
 
-    // Which cells are alive, much faster than read(). Into target, if there is one.
-    readAlive(target?: AliveBits): AliveBits {
+    // Which cells are alive now, only right until the next call. Calculated on the CPU if we
+    // know them from before, because waiting for the GPU is very slow on phones.
+    findAlive(): AliveBits {
+        if (!this.alive || this.ticksBehind > MAX_TICKS_BEHIND || this.rule.states != 2) {
+            this.alive = this.readAlive(this.alive);
+        } else if (this.ticksBehind > 0) {
+            this.aliveTicker ??= new AliveTicker(this.rule.array, this.size);
+            for (let i = 0; i < this.ticksBehind; i++) {
+                this.aliveTicker.tick(this.alive);
+            }
+        }
+        this.ticksBehind = 0;
+        return this.alive;
+    }
+
+    // From the GPU, into target if there is one.
+    private readAlive(target: AliveBits | null): AliveBits {
         const { gl, size } = this;
         const width = wordsPerRow(size);
         const alive = target ?? new Uint32Array(width * size);
@@ -141,6 +165,7 @@ export class Simulation {
 
     write(cells: Cells): void {
         const { gl, size } = this;
+        this.alive = null;
         // also selects its texture unit, otherwise we might replace the rule in another one
         glx.useProgram(gl, this.programs.tick);
         glx.setUniforms(gl, { u_world: this.currentState });
