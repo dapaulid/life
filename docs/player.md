@@ -37,7 +37,8 @@ How the player is built, and why so. Rebuilt in TypeScript on 2026-12-28 and 29,
 * Pictures of the page are only the same from run to run with `--disable-gpu-rasterization`. Otherwise the sliders differ by one shade in a few pixels.
 * `pls build` and `pls typecheck-player` run `pls packages` (`npm ci`) first. That is why the workflows have no `npm ci` of their own.
 * `npx` instead of `node node_modules/esbuild/bin/esbuild`: outside of Windows, esbuild may replace that file by a native program, which `node` cannot run.
-* The title check of `pls player` presses mutate only once. Because `mutate()` rounds (known problems in `CLAUDE.md`), it can fail by chance, about once in 1024 runs.
+* The checks of the view give the canvas a fixed size with an even height. With an odd one, the middle is between two pixels, and pictures differ although nothing is wrong. It depended on how the buttons below wrap (2026-12-29).
+* First run a new check with a player that is not broken: one that always fails also "finds" every mistake (2026-12-29).
 * A new check is only worth something if it fails when the player is broken on purpose. Try it.
 
 ## Colors by kind (2026-12-29, provisional)
@@ -57,3 +58,18 @@ The choice "Kinds" tells the creatures of a world apart, also when zoomed out. I
 * **Speed:** the same as "Things", about 140 ticks per second for `smokers` at size 512.
 * **Compared with the preview**, which put each small thing alone into an empty world: 264 things move up (preview 283), 176 rest (181), 105 bodies (91). Not the same tick, so only roughly comparable.
 * What is known about a thing (`Track`) is never changed, only replaced. So a mark can keep it for free, and the colors are the same again after going back.
+* **Dani's first impression** (2026-12-29, in `smokers`): he likes very much how the resting background stands out, and that the small things are all green. The bodies feel like too many colors, because each smoker has its own. Stays as it is for now, to gather more experience.
+
+## More love for the player (since 2026-12-29)
+
+Wishes by Dani and ideas by Claude, one after the other. What can be seen is provisional until Dani has tried it.
+
+| What | State |
+|---|---|
+| known mistakes: tick slider while running, "Fade" off on the first visit, mutate, `labelCount` | done |
+| space also around the square (Dani) | done, only outside of the world: the world itself shows the truth |
+| without parameters in the link, start with the donut (Dani) | done. The address remembers `view=donut`, because the player completes it at once, and a reload would show the square |
+| choose the worlds of the hall of fame (Dani) | done, a list in the second row. A world is recognized by rule and start, not by size |
+| `tools/player.mjs` in TypeScript (Dani) | agreed. It is from before the change to TypeScript. Node 24 runs it as it is with the ending `.mts`, without a build; the type check needs `@types/node`. Better in several files, and the code for the page as functions instead of text, so that it is checked, too |
+| click on a thing and follow it, the view goes with it | the one Dani likes most. The click that turns a pattern red was meant for this, but is too primitive and never worked well (Dani). Needs a design first |
+| legend for the colors; coordinates under the mouse; tidy up the controls | ideas |

@@ -28,7 +28,7 @@ html, body {
     margin: 0;
     padding: 0;
 }
-/* around the donut: brighter in the middle, so that a black donut stands out */
+/* around the world: brighter in the middle, so that a black donut stands out */
 .space {
     background:
         radial-gradient(circle at 32% 40%, rgba(255, 255, 255, 0.35) 0, transparent 1.5px),

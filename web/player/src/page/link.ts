@@ -10,6 +10,7 @@ export interface WorldConfig {
 export interface LinkParams extends WorldConfig {
     name?: string;
     tab?: string;
+    view?: string; // "donut", otherwise it is a square
     tick?: string;
     x?: string;
     y?: string;
@@ -30,7 +31,11 @@ interface Moment {
 }
 
 export function readLink(defaults: WorldConfig): LinkParams {
-    return { ...defaults, ...Object.fromEntries(readSearchParams()) };
+    const params = Object.fromEntries(readSearchParams());
+    if (Object.keys(params).length == 0) {
+        return { ...defaults, view: "donut" }; // for a nice first impression
+    }
+    return { ...defaults, ...params };
 }
 
 // changes only these parameters, those without a value are removed

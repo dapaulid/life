@@ -1,6 +1,7 @@
 import "./page/console-redirect"; // must be first to log all errors
 import examples from "./examples.json";
 import * as glx from "./gl/glx";
+import { famousName, findFamous, HALL_OF_FAME } from "./hall-of-fame";
 import { Controls } from "./page/controls";
 import { closeOlderTabs, type LinkParams, readLink, readMoment, updateLink, type WorldConfig } from "./page/link";
 import { loadSettings, saveSettings } from "./page/settings";
@@ -39,10 +40,11 @@ const controls = new Controls({
     zoomIn: () => viewPort.zoom(2.0),
     zoomOut: () => viewPort.zoom(0.5),
     resetView: () => viewPort.reset(),
-    toggleDonut: () => viewPort.toggleDonut(),
+    toggleDonut,
     changeSpeed,
     changeFade,
     changeColors,
+    chooseFamous,
     mutate,
     invert,
     random,
@@ -55,9 +57,13 @@ const cellProgram = createCellProgram(gl);
 const renderer = new Renderer(gl, controls.canvas, cellProgram, () => playback.world.simulation.texture);
 const { viewPort } = renderer;
 
+controls.offerChoices(gl.getParameter(gl.MAX_TEXTURE_SIZE), HALL_OF_FAME);
 controls.enterSettings(loadSettings());
-controls.enterConfig(link, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+controls.enterConfig(link);
 changeFade();
+if (link.view == "donut") {
+    toggleDonut();
+}
 
 // of the world we see; the name comes from the link, until it becomes another world
 let config: WorldConfig = link;
@@ -94,7 +100,9 @@ function createWorld(rule: Rule): World {
     }
     // a moment of the world before means nothing in this one
     updateLink({ ...config, tick: null, x: null, y: null, width: null, height: null, name });
-    document.title = name || exampleName(config.rule) || DEFAULT_TITLE;
+    const famous = famousName(config);
+    controls.showFamous(famous);
+    document.title = name || famous || exampleName(config.rule) || DEFAULT_TITLE;
     return new World(gl, cellProgram, rule, controls.worldSize, config.initial);
 }
 
@@ -105,6 +113,14 @@ function createDefaultWorld(): World {
     controls.enterRule(link.rule);
     controls.readRule();
     return world;
+}
+
+function chooseFamous(famous: string): void {
+    const world = findFamous(famous);
+    if (world) {
+        controls.enterConfig(world);
+        reset();
+    }
 }
 
 function mutate(): void {
@@ -188,15 +204,22 @@ function clickCanvas(clientX: number, clientY: number): void {
 }
 
 function moveTickSlider(): void {
+    const index = controls.markIndex; // pausing puts the slider back to where we are
     if (!playback.paused) {
         playback.togglePause();
     }
-    playback.goToMark(controls.markIndex);
+    playback.goToMark(index);
 }
 
 function changeSpeed(): void {
     playback.setSpeed(controls.ticksPerSec);
     refresh();
+}
+
+// the address remembers it, for reloading the page and for links
+function toggleDonut(): void {
+    viewPort.toggleDonut();
+    updateLink({ view: viewPort.isDonut ? "donut" : null });
 }
 
 function changeFade(): void {

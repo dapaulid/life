@@ -73,6 +73,8 @@ async function main() {
         await checkMarks(browser, problems, recorded[1]);
         await checkRuleButtons(browser, problems, recorded[1]);
         await checkSettings(browser, problems);
+        await checkFirstVisit(browser, problems, recorded[2]);
+        await checkFamous(browser, problems);
         await checkCycle(browser, problems);
         await checkTitle(browser, problems, recorded[3].rule);
         await checkTabs(browser, problems);
@@ -105,6 +107,7 @@ const PAGE_TOOLS = `
         element(id).value = value;
         for (const type of ["input", "change"]) element(id).dispatchEvent(new Event(type, { bubbles: true }));
     };
+    const check = (id, isOn) => { if (element(id).checked !== isOn) click(id); };
     const tickTo = tick => { while (player.world.tick < tick) player.step(1); }; // a long step may end early
     const isAlive = cell => ((cell >>> 24) & 31) !== 0;
     const labelOf = cell => cell >>> 29;
@@ -210,6 +213,9 @@ async function checkMoment(browser, problems, { size, start, rule, tick, sha256 
 const VIEW_TOOLS = `
     const { viewPort, gl } = player;
     const canvas = element("canvas");
+    // Not as large as the page leaves room for: with an odd height, the middle is
+    // between two pixels, and the browser rounds the position of the mouse.
+    Object.assign(canvas.style, { flex: "none", width: "600px", height: "400px" });
     const box = canvas.getBoundingClientRect();
     const [middleX, middleY] = [box.left + box.width / 2, box.top + box.height / 2];
     const mouse = (type, x, y, options = {}) => canvas.dispatchEvent(new MouseEvent(type,
@@ -515,10 +521,11 @@ async function checkFade(browser, problems, { size, start, rule }) {
         const trails = () => player.getCurrentState().filter(cell => !isAlive(cell) && (cell & 0xFFFFFF) !== 0).length;
         const look = () => ({ cells: cells(), picture: picture(), trails: trails() });
         const again = () => { click("btnResetWorld"); player.step(100); return look(); };
-        const without = look();
-        click("cbxFade");
+        check("cbxFade", false);
+        const without = again();
+        check("cbxFade", true);
         const faded = again();
-        click("cbxFade");
+        check("cbxFade", false);
         player.step(1);
         const trailsAfter = trails();
         const last = again();
@@ -569,9 +576,9 @@ async function checkMarks(browser, problems, { size, start, rule }) {
         const position = element("rngTick").value;
         click("btnPause");
         const wasRunning = !player.paused;
-        slide(1); // does not check where it goes: while running, to the wrong mark (2026-12-28)
+        const slidRunning = slide(1);
         return { isStartOff, back, isFirst, forth, isLast, passed, isRepeated, slid, position,
-            isPaused: wasRunning && player.paused };
+            isPaused: wasRunning && player.paused && slidRunning === 50 };
     `);
     report(problems, seen.back === "100,50,0", "the button goes back from mark to mark");
     report(problems, seen.forth === "50,100,120", "and forward again, to where we came from");
@@ -579,7 +586,7 @@ async function checkMarks(browser, problems, { size, start, rule }) {
     report(problems, seen.isRepeated, "from a mark, the world goes on as before");
     report(problems, seen.isStartOff && seen.isFirst && seen.isLast, "without a mark to go to, the buttons are off");
     report(problems, seen.slid === "0,50,100,130" && seen.position === "2", "the slider goes to the marks, and shows where we are");
-    report(problems, seen.isPaused, "moving it pauses the world");
+    report(problems, seen.isPaused, "also while the world is running, which pauses it");
 }
 
 async function checkRuleButtons(browser, problems, { size, start, rule }) {
@@ -604,13 +611,12 @@ async function checkRuleButtons(browser, problems, { size, start, rule }) {
         click("btnInvert");
         const isBack = entered() === before.entered;
 
-        // a single mutation may change nothing, see the known problems in CLAUDE.md
         const changes = Array.from({ length: 10 }, () => {
             const old = player.world.rule.array;
             const { rule, isNew } = press("btnMutate");
             return isNew ? rule.filter((state, i) => state !== old[i]).length : NaN;
         });
-        const isMutated = changes.every(count => count <= 1) && changes.includes(1);
+        const isMutated = changes.every(count => count === 1);
 
         const pressRandom = density => {
             element("nbrDensity").value = density;
@@ -642,16 +648,57 @@ async function checkSettings(browser, problems) {
         return { speed: element("outTicksPerSec").value, fade: element("cbxFade").checked, hasTrails,
             colors: element("cbxColors").value, isColored };
     `;
-    await inPage(browser, `choose("rngSpeed", 7); click("cbxFade"); choose("cbxColors", "things");`);
+    await inPage(browser, `choose("rngSpeed", 7); check("cbxFade", true); choose("cbxColors", "things");`);
     await browser.open(PLAYER, { keepsSettings: true });
     const first = await inPage(browser, look);
-    await inPage(browser, `choose("rngSpeed", 2); click("cbxFade"); choose("cbxColors", "ancestry");`);
+    await inPage(browser, `choose("rngSpeed", 2); check("cbxFade", false); choose("cbxColors", "ancestry");`);
     await browser.open(PLAYER, { keepsSettings: true });
     const second = await inPage(browser, look);
     report(problems, first.speed === "250 tick/s" && second.speed === "5 tick/s", "the speed is still the same after a reload");
     report(problems, first.fade && first.hasTrails && !second.fade && !second.hasTrails, "also fade");
     report(problems, first.colors === "things" && first.isColored && second.colors === "ancestry" && !second.isColored,
         "and the colors");
+}
+
+async function checkFirstVisit(browser, problems, { size, start, rule }) {
+    const look = `return { isDonut: player.viewPort.isDonut, fade: element("cbxFade").checked, url: location.href };`;
+    await browser.open(PLAYER);
+    const first = await inPage(browser, look);
+    await browser.open(first.url); // the player has completed the address, this is like reloading
+    const reloaded = await inPage(browser, look);
+    const square = await inPage(browser, `click("btnDonut"); ${look}`);
+    await browser.open(square.url);
+    const reloadedSquare = await inPage(browser, look);
+    await browser.open(`${PLAYER}?size=${size}&initial=${start}&rule=${rule}`);
+    const linked = await inPage(browser, look);
+    report(problems, first.isDonut && first.fade, "who comes for the first time sees a donut, with fade");
+    report(problems, reloaded.isDonut && !square.isDonut && !reloadedSquare.isDonut, "a reload shows the same as before");
+    report(problems, !linked.isDonut, "a link to a world still shows the square");
+}
+
+async function checkFamous(browser, problems) {
+    await browser.open(PLAYER);
+    const seen = await inPage(browser, `
+        const list = element("cbxFamous");
+        const look = () => ({ chosen: list.value, title: document.title, tick: player.world.tick,
+            initial: player.world.config.initial, size: player.world.size ?? player.world.width });
+        const before = look();
+        const names = [...list.options].map(option => option.value).filter(name => name);
+        const worlds = names.map(name => { player.step(1); choose("cbxFamous", name); return look(); });
+        choose("cbxFamous", "smokers");
+        const smokers = look();
+        choose("cbxSize", 128);
+        click("btnResetWorld");
+        const smaller = look();
+        click("btnMutate");
+        return { before, names, worlds, smokers, smaller, mutated: look() };
+    `);
+    report(problems, seen.names.length > 0 && seen.worlds.every(({ chosen, title, tick, initial }, i) =>
+        chosen === seen.names[i] && title === seen.names[i] && tick === 0 && initial === "invbang"),
+        "each world of the hall of fame can be chosen");
+    report(problems, seen.smokers.size === 512 && seen.smaller.size === 128 && seen.smaller.chosen === "smokers",
+        "in its own size, but it is still the same in another one");
+    report(problems, seen.before.chosen === "" && seen.mutated.chosen === "", "other worlds are not in there");
 }
 
 async function checkCycle(browser, problems) {
@@ -775,7 +822,7 @@ async function takePictures(browser, page) {
             }
             await inPage(browser, `click("btnDonut")`);
         }
-        await take(`${name}-${size}-${tick}-fade`, `click("cbxFade"); tickTo(${tick + 50})`);
+        await take(`${name}-${size}-${tick}-fade`, `check("cbxFade", true); tickTo(${tick + 50})`);
         await browser.open(`${link}&x=20&y=-10&width=40&height=30`);
         await take(`${name}-${size}-${tick}-area`, "");
     }

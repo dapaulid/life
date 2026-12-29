@@ -67,6 +67,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `web/player/src/view/` | the picture: `viewport.ts` rolls the world, which has no edge, and zooms, only the view, never the cells; `donut.ts` shows it as a torus in 3D, an experiment (2026-12-28), with square cells that are small in the hole |
 | `web/player/src/page/` | the page: `controls.ts` is the only place that reads and writes its elements; address, saved settings, errors shown on the page |
 | `web/player/src/shaders/`, `gl/` | the simulation itself runs in the fragment shader (`ca2d-frag.ts`); small helpers for WebGL |
+| `web/player/src/hall-of-fame.ts` | the worlds that can be chosen in the player, taken from `data/worlds/`. A new one in `docs/hall-of-fame.md` has to be added here, too; a test compares them |
 | `web/player/src/examples.json`, `coloring.json` | example rules; colors of the labels and how far apart the cells of a thing may be. Python reads them, too |
 | `package.json`, `package-lock.json`, `tsconfig.json` | only for `pls build` and the type check: esbuild and TypeScript |
 | `web/player_old/` | first JavaScript version, kept as a memory |
@@ -105,9 +106,5 @@ Found on 2026-12-26.
 | `src/world.py` | `hash()` uses `tostring()`, which numpy removed; breaks the metric `Cyclic` and so `life.py` | running it |
 | `src/plot.py` | `set_window_title` no longer exists on the matplotlib canvas | looking it up in matplotlib 3.11 |
 | `src/play.py` | playing a file fails: `isdir` instead of `isfile`, and `args.filename` does not exist | reading |
-| `web/player/src/page/settings.ts` | `DEFAULT_SETTINGS` is only used for the colors, so "Fade" is off on the first visit | running it |
-| `web/player/src/main.ts` | the tick slider goes to the wrong place while the world is running: pausing puts the slider back before its position is read. Works when paused (found on 2026-12-28) | reading and measuring |
-| `web/player/src/world/rule.ts` | `mutate()` rounds instead of cutting off: one time in 1024 nothing changes, and entry 0 changes half as often as the others | running it |
-| `web/player/src/shaders/ca2d-frag.ts` | `labelCount` is never initialized, which GLSL does not guarantee to be zero | reading |
 | `web/player/src/world/world.ts` | from size 8192 on, one state is larger than the whole history (100 MB): no marks, and the colors "Things", "Kinds" and "Story" fail with an error (found on 2026-12-29) | running it |
 | `web/player/src/world/labels.ts` | `indexToPosition` does not round the row, so `labelPattern` does not get from the lowest row across the edge to the highest one: a pattern there may get two colors, unlike in `labels.py` (found on 2026-12-29) | calculating it, not seen in a world |

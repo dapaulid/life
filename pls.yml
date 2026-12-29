@@ -39,7 +39,7 @@ tasks:
     deps: [packages]
     # one plain script: browsers load no modules from file://
     run: npx --no -- esbuild web/player/src/main.ts --bundle --format=iife --target=es2022 --outfile=web/player/player.js
-    sources: [web/player/src/**, package-lock.json]
+    sources: [web/player/src/**, data/worlds/**, package-lock.json]
     outputs: [web/player/player.js]
 
   format:
@@ -69,7 +69,7 @@ tasks:
     desc: types of the TypeScript of the player
     deps: [packages]
     run: npx --no -- tsc
-    sources: [web/player/src/**, tsconfig.json, package-lock.json]
+    sources: [web/player/src/**, data/worlds/**, tsconfig.json, package-lock.json]
 
   test:
     desc: all tests, in parallel

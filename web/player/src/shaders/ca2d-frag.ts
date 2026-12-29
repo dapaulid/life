@@ -81,6 +81,9 @@ void main() {
 	highp int idx = 0;
 	// array for determining the most frequent label
 	lowp int labelCount [MAX_LABELS];
+	for (int l = 0; l < MAX_LABELS; l++) {
+		labelCount[l] = 0; // GLSL does not do this by itself
+	}
 
 	// iterate over cells in neighborhood (including center)
 	for (int i = NEIGH_SIZE - 1; i >= 0; i--) {

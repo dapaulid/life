@@ -80,7 +80,7 @@ export class Rule {
     }
 
     mutate(): void {
-        const i = Math.round(Math.random() * this.array.length);
+        const i = Math.floor(Math.random() * this.array.length);
         this.array[i] = (this.array[i] + 1) % this.states;
     }
 

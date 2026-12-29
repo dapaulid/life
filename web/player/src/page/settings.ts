@@ -8,13 +8,13 @@ export interface Settings {
 
 const DEFAULT_SETTINGS = {
     fade: true,
-    speed: 5,
+    speed: "5",
     colors: "ancestry",
 };
 
 export function loadSettings(): Settings {
     const saved = (JSON.parse(localStorage.getItem(getStorageKey()) ?? "null") ?? {}) as Settings;
-    return { ...saved, colors: saved.colors || DEFAULT_SETTINGS.colors };
+    return { ...DEFAULT_SETTINGS, ...saved };
 }
 
 export function saveSettings(settings: Settings): void {

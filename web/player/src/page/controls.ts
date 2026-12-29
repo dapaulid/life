@@ -26,6 +26,7 @@ interface Actions {
     changeSpeed(): void;
     changeFade(): void;
     changeColors(): void;
+    chooseFamous(name: string): void;
     mutate(): void;
     invert(): void;
     random(): void;
@@ -45,6 +46,7 @@ export class Controls {
     private readonly outCycle = findElement("outCycle", HTMLOutputElement);
 
     private readonly edtRule = findInput("edtRule");
+    private readonly cbxFamous = findElement("cbxFamous", HTMLSelectElement);
     private readonly cbxSize = findElement("cbxSize", HTMLSelectElement);
     private readonly cbxInitial = findElement("cbxInitial", HTMLSelectElement);
     private readonly cbxColors = findElement("cbxColors", HTMLSelectElement);
@@ -82,6 +84,11 @@ export class Controls {
         this.rngSpeed = findSlider("rngSpeed", actions.changeSpeed);
         this.cbxFade = findInput("cbxFade", actions.changeFade);
         this.cbxColors.addEventListener("change", actions.changeColors);
+        this.cbxFamous.addEventListener("change", () => {
+            if (this.cbxFamous.value) { // not the title of the list
+                actions.chooseFamous(this.cbxFamous.value);
+            }
+        });
         // at once and not when the tab closes: the next one may already be open
         for (const input of [this.rngSpeed, this.cbxFade, this.cbxColors]) {
             input.addEventListener("input", actions.saveSettings);
@@ -146,18 +153,28 @@ export class Controls {
 
     // --- What the program enters ---
 
+    // what can be chosen; famous: group -> worlds by name
+    offerChoices(maxSize: number, famous: Record<string, Record<string, WorldConfig>>): void {
+        for (let choice = MIN_WORLD_SIZE; choice <= maxSize; choice <<= 1) {
+            const label = (choice > MAX_HARMLESS_SIZE ? "⚠️" : "") + choice;
+            this.cbxSize.add(new Option(label, String(choice)));
+        }
+        for (const [title, worlds] of Object.entries(famous)) {
+            const group = document.createElement("optgroup");
+            group.label = title;
+            group.append(...Object.keys(worlds).map(name => new Option(name)));
+            this.cbxFamous.add(group);
+        }
+    }
+
     enterSettings({ speed, fade, colors }: Settings): void {
-        // without settings this is no number, and the browser puts the slider in the middle
         this.rngSpeed.value = String(speed);
         this.cbxFade.checked = Boolean(fade);
         this.cbxColors.value = String(colors);
     }
 
-    enterConfig({ size, rule, initial }: WorldConfig, maxSize: number): void {
-        for (let choice = MIN_WORLD_SIZE; choice <= maxSize; choice <<= 1) {
-            const label = (choice > MAX_HARMLESS_SIZE ? "⚠️" : "") + choice;
-            this.cbxSize.add(new Option(label, String(choice)));
-        }
+    enterConfig({ size, rule, initial }: WorldConfig): void {
+        const maxSize = Number(this.cbxSize.options[this.cbxSize.length - 1].value);
         this.cbxSize.value = String(Math.min(Number(size), maxSize));
         this.cbxInitial.value = initial;
         this.enterRule(rule);
@@ -196,6 +213,11 @@ export class Controls {
             this.rngTick.value = "1";
             this.rngTick.disabled = true;
         }
+    }
+
+    // the name in the hall of fame, if this world is in there
+    showFamous(name: string | undefined): void {
+        this.cbxFamous.value = name ?? "";
     }
 
     showTick({ tick, cycle }: World): void {
