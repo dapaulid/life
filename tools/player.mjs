@@ -2,7 +2,7 @@
 //
 // pls player             does it still simulate as recorded in tests/data/player.json,
 //                        does it explain rules that are wrong, open links to a moment,
-//                        roll and zoom the world, show it as a donut, follow and color things, leave trails,
+//                        roll and zoom the world, show it as a donut, follow and color things, tell their kinds, leave trails,
 //                        go back in time, change rules, remember settings, notice when a world repeats,
 //                        and behave in several tabs?
 // pls player --record    record again, only after changing the simulation on purpose
@@ -67,6 +67,7 @@ async function main() {
         await checkDonut(browser, problems, recorded[2]);
         await checkColors(browser, problems, recorded[2]);
         await checkRemembered(browser, problems, recorded[2]);
+        await checkKinds(browser, problems);
         await checkColoring(browser, problems, recorded[1]);
         await checkFade(browser, problems, recorded[1]);
         await checkMarks(browser, problems, recorded[1]);
@@ -350,7 +351,7 @@ async function checkColors(browser, problems, { size, start, rule }) {
         const expected = cells();
         const isAncestry = living();
         const results = {};
-        for (const mode of ["things", "story"]) {
+        for (const mode of ["things", "kinds", "story"]) {
             choose("cbxColors", mode);
             click("btnResetWorld");
             tickTo(400); // leaves a mark at 300
@@ -363,12 +364,12 @@ async function checkColors(browser, problems, { size, start, rule }) {
         }
         choose("cbxColors", "ancestry");
         const isAncestryAgain = living() === isAncestry;
-        return { mixedBefore, mixedAfter, isDrawn, isBack, isAncestryAgain, ...results };
+        return { mixedBefore, mixedAfter, isDrawn, isBack, isAncestryAgain, results: Object.values(results) };
     `);
     report(problems, seen.isDrawn && seen.mixedBefore > 0 && seen.mixedAfter === 0, "each thing has one color");
     report(problems, seen.isBack && seen.isAncestryAgain, "the colors of ancestry come back unchanged");
-    report(problems, seen.things.isSame && seen.story.isSame, "coloring things does not touch the cells");
-    report(problems, seen.things.isRepeated && seen.story.isRepeated, "after going back, the colors are the same again");
+    report(problems, seen.results.every(({ isSame }) => isSame), "coloring things does not touch the cells");
+    report(problems, seen.results.every(({ isRepeated }) => isRepeated), "after going back, the colors are the same again");
 }
 
 // Up to tick 300, the player finds the same colors again by looking back to the
@@ -378,7 +379,7 @@ async function checkRemembered(browser, problems, { start, rule }) {
     const seen = await inPage(browser, `
         const colors = () => player.getCurrentState().join();
         choose("rngSpeed", ${MARK_SPEED});
-        return ["things", "story"].map(mode => {
+        return ["things", "kinds", "story"].map(mode => {
             choose("cbxColors", mode);
             click("btnResetWorld");
             tickTo(400); // leaves a mark there
@@ -392,6 +393,67 @@ async function checkRemembered(browser, problems, { start, rule }) {
         });
     `);
     report(problems, seen.every(isSame => isSame), "also from a late mark, where the player has to remember the things");
+}
+
+// Things made by hand, so that we know what they do. No rule is needed: the player
+// only follows what it is shown.
+async function checkKinds(browser, problems) {
+    await browser.open(PLAYER);
+    const seen = await inPage(browser, `
+        const SIZE = 128, ALIVE = 0x01FFFFFF;
+        const rectangle = (left, bottom, width, height) => Array.from({ length: width * height },
+            (_, i) => [left + i % width, bottom + Math.floor(i / width)]);
+        // what is alive at a tick -> the color of the first cell of each thing, at each tick
+        const watch = (thingsAt, ticks) => {
+            let follower;
+            return Array.from({ length: ticks }, (_, tick) => {
+                const things = thingsAt(tick);
+                const spots = things.map(thing => thing.map(([x, y]) => (x & (SIZE - 1)) + (y & (SIZE - 1)) * SIZE));
+                const state = new Uint32Array(SIZE * SIZE);
+                spots.flat().forEach(spot => { state[spot] = ALIVE; });
+                if (follower) follower.advance(tick, state);
+                else follower = new player.ThingFollower(SIZE, tick, state);
+                follower.paint(state, "kinds");
+                return spots.map(([first]) => state[first] & 0xFFFFFF);
+            });
+        };
+        const areDifferent = colors => new Set(colors).size === colors.length;
+
+        const resters = watch(tick => [
+            rectangle(60, 60, 2, 2),
+            tick % 2 ? rectangle(70, 60, 3, 1) : rectangle(71, 59, 1, 3),
+        ], 24);
+        // each one alone, because they would meet when they cross the edge
+        const directions = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+        const movers = directions.map(([dx, dy]) => watch(tick =>
+            [rectangle(64 + dx * (50 + tick), 64 + dy * (50 + tick), 2, 1)], 24).flat());
+        const first = [...resters[0], ...movers.map(colors => colors[0])];
+        const [resting, blinking] = resters.at(-1);
+        const moving = movers.map(colors => colors.at(-1));
+        const last = [resting, blinking, ...moving];
+
+        // two bodies touch for a moment, and then part for good
+        const bodies = watch(tick => [
+            rectangle(20, 20, 5, 4), rectangle(tick === 30 ? 27 : 28 + Math.max(0, tick - 40), 20, 4, 4),
+        ].map((thing, i) => i === 1 && tick === 31 ? rectangle(28, 20, 4, 4) : thing), 60);
+        const shrinking = watch(tick => [rectangle(20, 20, tick < 8 && tick % 2 === 0 ? 8 : 7, 2)], 40).flat();
+
+        return {
+            isNewUnsettled: new Set(first).size === 1 && !last.includes(first[0]),
+            isResting: resting === blinking && !moving.includes(resting),
+            isMoving: areDifferent(moving) && movers.every(colors => new Set(colors.slice(1)).size === 1),
+            isBodyApart: areDifferent(bodies[29]) && !bodies[29].some(color => [...first, ...last].includes(color)),
+            isCalm: bodies[31][0] === bodies[31][1] && bodies[30][0] === bodies[31][0],
+            isOwnLater: areDifferent(bodies[59]),
+            isStillBody: new Set(shrinking.slice(0, 8)).size === 1 && shrinking[39] === resting,
+        };
+    `);
+    report(problems, seen.isNewUnsettled, "by kind, what is small and new has one color, until a shape comes back");
+    report(problems, seen.isResting, "what rests has one color, also if it blinks");
+    report(problems, seen.isMoving, "each direction has another one, also across the edge");
+    report(problems, seen.isBodyApart, "large bodies have their own");
+    report(problems, seen.isCalm && seen.isOwnLater, "bodies that touch only change color when they stay apart");
+    report(problems, seen.isStillBody, "a body does not flicker when it is a little smaller at times, only later it is none");
 }
 
 // Only patterns without a color can be colored, so all of this has to happen
@@ -708,7 +770,7 @@ async function takePictures(browser, page) {
         const link = `${page}?size=${size}&initial=${start}&rule=${rule}&tick=${tick}`;
         await browser.open(link);
         for (const shape of ["square", "donut"]) {
-            for (const mode of ["ancestry", "things", "story"]) {
+            for (const mode of ["ancestry", "things", "kinds", "story"]) {
                 await take(`${name}-${size}-${tick}-${shape}-${mode}`, `choose("cbxColors", "${mode}")`);
             }
             await inPage(browser, `click("btnDonut")`);

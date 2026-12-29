@@ -137,7 +137,7 @@ export class Controls {
 
     get colorMode(): ColorMode {
         const { value } = this.cbxColors;
-        return value == "ancestry" || value == "things" ? value : "story";
+        return value == "ancestry" || value == "things" || value == "kinds" ? value : "story";
     }
 
     get settings(): Settings {

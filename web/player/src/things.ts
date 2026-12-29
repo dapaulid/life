@@ -1,4 +1,5 @@
 import coloring from "./coloring.json";
+import { type Color, follow, kindColor, type Track } from "./kinds";
 import { type Cells, isAlive, withColor } from "./world/cells";
 
 // Follows single things from tick to tick, to color them. A thing is a group of
@@ -13,8 +14,7 @@ const STORY_TICKS = 32; // how long a new shape makes a thing glow
 // Dead things are kept, because the user may go back in time. Not forever, to save memory.
 const MAX_THINGS = 100000;
 
-export type ThingMode = "things" | "story";
-type Color = readonly number[]; // red, green, blue
+export type ThingMode = "things" | "kinds" | "story";
 
 interface Thing {
     born: number; // tick
@@ -27,11 +27,15 @@ interface Pattern {
     start: number;
     end: number;
     shape: number; // hash
+    x: number; // of its lower left corner
+    y: number;
+    origin: number; // id of the thing it has the most contacts with, 0 for none
 }
 
 export interface Snapshot {
     tick: number;
     ids: Uint32Array;
+    tracks: Map<number, Track>;
     nextId: number;
 }
 
@@ -43,6 +47,7 @@ export class ThingFollower {
     ids: Uint32Array; // of the thing at each cell, 0 for none
     private readonly size: number;
     private readonly things = new Map<number, Thing>(); // by id
+    private tracks = new Map<number, Track>(); // by id, only living things
     private nextId = 1;
     private tick = 0;
     private readonly patternOf: Int32Array; // number of the pattern, from 1
@@ -67,6 +72,7 @@ export class ThingFollower {
         const patterns = this.findPatterns(cells);
         const heirs = this.findHeirs(patterns);
         const ids = new Uint32Array(this.ids.length);
+        const tracks = new Map<number, Track>();
         for (const pattern of patterns) {
             const id = heirs.get(pattern) || this.nextId++;
             let thing = this.things.get(id);
@@ -79,11 +85,15 @@ export class ThingFollower {
                 thing.shapes.set(pattern.shape, tick);
                 thing.news.push(tick);
             }
-            for (let i = pattern.start; i < pattern.end; i++) {
+            const { start, end, shape, x, y, origin } = pattern;
+            tracks.set(id, follow(id, this.tracks.get(id), this.tracks.get(origin),
+                { tick, shape, x, y }, end - start, this.size));
+            for (let i = start; i < end; i++) {
                 ids[this.queue[i]] = id;
             }
         }
         this.ids = ids;
+        this.tracks = tracks;
         if (this.things.size > MAX_THINGS) {
             this.forgetDead();
         }
@@ -109,14 +119,18 @@ export class ThingFollower {
 
     // where everything is now, for going back to it later
     snapshot(): Snapshot {
-        return { tick: this.tick, ids: this.ids, nextId: this.nextId };
+        return { tick: this.tick, ids: this.ids, tracks: this.tracks, nextId: this.nextId };
     }
 
-    goTo({ tick, ids, nextId }: Snapshot): void {
-        [this.tick, this.ids, this.nextId] = [tick, ids, nextId];
+    goTo({ tick, ids, tracks, nextId }: Snapshot): void {
+        [this.tick, this.ids, this.tracks, this.nextId] = [tick, ids, tracks, nextId];
     }
 
     private colorOf(id: number, mode: ThingMode): Color {
+        const track = this.tracks.get(id);
+        if (mode == "kinds" && track) {
+            return kindColor(track);
+        }
         const { born, news } = this.things.get(id) || { born: this.tick, news: [] };
         const age = this.tick - born;
         if (age < MIN_AGE) {
@@ -167,7 +181,8 @@ export class ThingFollower {
                     }
                 }
             }
-            patterns.push({ start, end, shape: this.hashShape(start, end, left, bottom) });
+            const shape = this.hashShape(start, end, left, bottom);
+            patterns.push({ start, end, shape, x: left & (size - 1), y: bottom & (size - 1), origin: 0 });
         }
         return patterns;
     }
@@ -218,7 +233,11 @@ export class ThingFollower {
             }
             contacts.set(last, (contacts.get(last) || 0) + count);
             contacts.delete(0);
+            let most = 0;
             for (const [id, count] of contacts) {
+                if (count > most) {
+                    [pattern.origin, most] = [id, count];
+                }
                 const known = best.get(id);
                 if (!known || count > known.count) {
                     best.set(id, { pattern, count });

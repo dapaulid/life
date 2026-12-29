@@ -62,7 +62,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `web/player/` | the player: TypeScript and WebGL, opens directly from disk after `pls build`. Public at https://dapaulid.github.io/life/web/player, published by `.github/workflows/pages.yml` |
 | `web/player/index.html`, `main.css` | the page, written by hand. Loads only `player.js`, which is built from `src/` and not in Git |
 | `web/player/src/main.ts` | starts the player and connects the others: what happens when the user does something. Its first import has to stay `console-redirect.ts`, which logs the errors of all others |
-| `web/player/src/playback.ts`, `coloring.ts`, `things.ts` | runs a world, pauses, goes back in time; the three kinds of colors; follows single things on the CPU for "Things" and "Story" (2026-12-28). The simulation stays on the GPU, only the colors are painted over after each tick |
+| `web/player/src/playback.ts`, `coloring.ts`, `things.ts`, `kinds.ts` | runs a world, pauses, goes back in time; the choice of colors; follows single things on the CPU for "Things", "Kinds" and "Story"; tells whether a thing rests, moves or is a large body. The simulation stays on the GPU, only the colors are painted over after each tick |
 | `web/player/src/world/` | one world, without page and picture: rule, simulation on the GPU, history, labels, and noticing when it repeats |
 | `web/player/src/view/` | the picture: `viewport.ts` rolls the world, which has no edge, and zooms, only the view, never the cells; `donut.ts` shows it as a torus in 3D, an experiment (2026-12-28), with square cells that are small in the hole |
 | `web/player/src/page/` | the page: `controls.ts` is the only place that reads and writes its elements; address, saved settings, errors shown on the page |
@@ -109,5 +109,5 @@ Found on 2026-12-26.
 | `web/player/src/main.ts` | the tick slider goes to the wrong place while the world is running: pausing puts the slider back before its position is read. Works when paused (found on 2026-12-28) | reading and measuring |
 | `web/player/src/world/rule.ts` | `mutate()` rounds instead of cutting off: one time in 1024 nothing changes, and entry 0 changes half as often as the others | running it |
 | `web/player/src/shaders/ca2d-frag.ts` | `labelCount` is never initialized, which GLSL does not guarantee to be zero | reading |
-| `web/player/src/world/world.ts` | from size 8192 on, one state is larger than the whole history (100 MB): no marks, and the colors "Things" and "Story" fail with an error (found on 2026-12-29) | running it |
+| `web/player/src/world/world.ts` | from size 8192 on, one state is larger than the whole history (100 MB): no marks, and the colors "Things", "Kinds" and "Story" fail with an error (found on 2026-12-29) | running it |
 | `web/player/src/world/labels.ts` | `indexToPosition` does not round the row, so `labelPattern` does not get from the lowest row across the edge to the highest one: a pattern there may get two colors, unlike in `labels.py` (found on 2026-12-29) | calculating it, not seen in a world |

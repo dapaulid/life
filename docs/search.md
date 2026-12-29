@@ -435,6 +435,7 @@ Dani did not see the "amoeba" because it had about four colors (4.1 on average, 
 |---|---|
 | Things | what belongs together: every thing keeps its own color. When things meet, the larger one goes on; when one falls apart, the largest part does. Gray is younger than 16 ticks |
 | Story | where something happens: blue has only shapes it already had, orange has only new ones in the last 32 ticks. The idea of "new shapes per 50 ticks" from above, made visible |
+| Kinds | what a thing does: gray rests, green to violet moves (one color per direction), pale yellow is small without a fixed shape, pink to orange is a large body. Since 2026-12-29, provisional, see `docs/player.md` |
 | Ancestry | as before, still the default |
 
 * **Cells of a thing may be 3 apart**, as for species. With direct neighbors only, large things in `find-01265` were younger than 16 ticks 98 % of the time, with 3 it is 9 % (ticks 400 to 600, things of at least 15 cells).

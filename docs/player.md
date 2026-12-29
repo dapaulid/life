@@ -40,18 +40,20 @@ How the player is built, and why so. Rebuilt in TypeScript on 2026-12-28 and 29,
 * The title check of `pls player` presses mutate only once. Because `mutate()` rounds (known problems in `CLAUDE.md`), it can fail by chance, about once in 1024 runs.
 * A new check is only worth something if it fails when the player is broken on purpose. Try it.
 
-## Next: colors by kind (agreed on 2026-12-29)
+## Colors by kind (2026-12-29, provisional)
 
-A fourth choice "Kinds", next to the other three, provisional until Dani has played with it. Idea by Dani: tell the creatures of `smokers` apart when zoomed out. He finds the preview promising (`scratchpad/brainstorm/kinds.py`, picture `smokers-colors.png`, one still image at size 512, tick 3000).
+The choice "Kinds" tells the creatures of a world apart, also when zoomed out. Idea by Dani, for `smokers`. Colors and limits stay provisional until he has played with it. They are all at the top of `kinds.ts`.
 
-| Color | What the thing does |
-|---|---|
-| gray | rests |
-| green, blue | keeps its shape and moves; one color per direction |
-| pale yellow | small, no fixed shape yet |
-| strong warm colors | a large body (15 cells or more), each its own color |
+| Color | What the thing does | How the player knows |
+|---|---|---|
+| gray | rests, it may blink | its shape was at the same place within the last 64 ticks |
+| green, cyan, blue, violet | moves; one color per direction, the diagonals paler | its shape was at another place |
+| pale yellow | small, without a fixed shape so far | its shape is new, or longer ago |
+| pink to orange | a large body, each its own color | 15 cells or more, whatever it does |
 
-* What belongs together stays as in `things.ts` (cells at most 3 apart). Two bodies that touch count as one.
-* **To solve:** the preview puts each small thing alone into an empty world (`Observer` in `species.py`), which the player cannot do. `things.ts` already knows the shapes of each thing and when it had them: a shape that comes back at the same place rests, at another place moves.
-* **To check:** do the colors stay calm while bodies merge and fall apart all the time? Is it fast enough at size 512, where "Things" makes about 100 ticks per second?
-* In the preview all movers came out green, because the name of the direction contains the distance ("1 up").
+* What belongs together is the same as for "Things": cells at most 3 apart. Two things that close count as one, so a creature passing another one turns yellow or into a body for a moment.
+* A large thing that rests is a body, too, not gray. As in the preview; otherwise bodies that keep their shape for a while would lose their color.
+* **Calm colors needed two rules.** Bodies touch and part all the time: in `smokers`, half of the parts are back after 2 ticks. A part keeps the color of the body it came from for 16 ticks. And a body that shrinks to 10 to 14 cells stays a body for 16 ticks. Of the cells that belong to a body before and after a tick, those that change their color went from 5.5 % to 1.6 % per tick (size 512, 400 ticks from tick 4200 on). The rest is bodies that really merge or part.
+* **Speed:** the same as "Things", about 140 ticks per second for `smokers` at size 512.
+* **Compared with the preview**, which put each small thing alone into an empty world: 264 things move up (preview 283), 176 rest (181), 105 bodies (91). Not the same tick, so only roughly comparable.
+* What is known about a thing (`Track`) is never changed, only replaced. So a mark can keep it for free, and the colors are the same again after going back.
