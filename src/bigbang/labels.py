@@ -9,25 +9,14 @@ from __future__ import annotations
 import numpy as np
 import numpy.typing as npt
 
+from .coloring import LABEL_COLORS
 from .rule import NEIGHBORS, Rule
 from .world import DEFAULT_SIZE, Cells, Start, World
 
 type Labels = npt.NDArray[np.uint8]
-type Color = tuple[int, int, int]
 type Frame = tuple[Cells, Labels]  # one tick
 
 NO_LABEL = 0
-# As LABEL_COLORS in web/player/main.js, checked by a test.
-LABEL_COLORS: tuple[Color, ...] = (
-    (255, 255, 255),  # white, no label
-    (255, 0, 0),  # red, only given by a click in the player
-    (0, 128, 0),  # green
-    (255, 165, 0),  # orange
-    (128, 0, 128),  # purple
-    (210, 105, 30),  # brown
-    (255, 255, 0),  # yellow
-    (255, 192, 203),  # pink
-)
 _FIRST_LABEL = 2  # the labels from here on are given to the patterns in turn
 
 # The votes for all labels fit into one number of 32 bits: at most 9 per label.

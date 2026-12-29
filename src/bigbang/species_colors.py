@@ -8,7 +8,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .labels import Color, Frame, Labels
+from .coloring import Color
+from .labels import Frame, Labels
 from .names import describe, load
 from .rule import Rule
 from .species import Fate, Observer

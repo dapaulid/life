@@ -17,16 +17,13 @@ from enum import StrEnum
 
 import numpy as np
 
+from .coloring import REACH
 from .rule import NEIGHBORS, Rule
 from .world import Cells
 
 type Spot = tuple[int, int]  # x, y
 type Shape = tuple[Spot, ...]  # sorted, moved so that the lowest x and y are 0
 
-# Cells of a pattern may be this far apart. At 2, two cells still influence a
-# common neighbor. 3 is measured: some creatures come apart for a moment, and in
-# `creatures` at tick 1500 it assigns all cells instead of 85 %.
-REACH = 3
 # Give up beyond this. The longest period seen so far is 8, the largest 42 cells.
 MAX_PERIOD = 120  # ticks
 MAX_CELLS = 100

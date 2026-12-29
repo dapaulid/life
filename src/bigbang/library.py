@@ -14,9 +14,8 @@ from .world import DEFAULT_SIZE, Start
 ROOT = Path(__file__).parents[2]
 FINDS = ROOT / "finds" / "all.jsonl"  # written by the search, one world per line
 
-# The player keeps its examples in its source code. Reading them from there
-# avoids a second list that would get out of date.
-_PLAYER_EXAMPLE = re.compile(rf'"(\w+)"\s*:\s*"([\w.\-]{{{RULE_STRING_LENGTH}}})"')
+# The JSON files in there belong to both, so that nothing is defined twice.
+PLAYER_SOURCE = ROOT / "web" / "player" / "src"
 _FIND_NAME = re.compile(r"find-(\d+)")
 
 
@@ -87,8 +86,8 @@ def _saved_worlds(root: Path) -> list[StoredWorld]:
 
 
 def _player_examples(root: Path) -> list[StoredWorld]:
-    source = (root / "web" / "player" / "main.js").read_text(encoding="utf-8")
-    examples = dict(_PLAYER_EXAMPLE.findall(source))
+    path = root / "web" / "player" / "src" / "examples.json"
+    examples = json.loads(path.read_text(encoding="utf-8"))
     return [StoredWorld(f"player/{name}", Rule.decode(text)) for name, text in examples.items()]
 
 

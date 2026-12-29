@@ -1,6 +1,6 @@
-// Bends the square world into a donut, see donut.js
+// Bends the square world into a donut, see ../donut.ts
 
-shaders["donut-vert"] = glsl`
+export const DONUT_VERT = `
 attribute vec2      a_corner;   // of the mesh, from 0 to 1
 
 varying vec2        v_cellCoord;
@@ -40,7 +40,7 @@ void main() {
 }
 `;
 
-shaders["donut-frag"] = glsl`
+export const DONUT_FRAG = `
 #extension GL_OES_standard_derivatives : enable
 precision highp float;
 

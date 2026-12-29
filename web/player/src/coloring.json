@@ -1,0 +1,13 @@
+{
+    "reach": 3,
+    "labels": [
+        { "name": "white", "color": [255, 255, 255] },
+        { "name": "red", "color": [255, 0, 0] },
+        { "name": "green", "color": [0, 128, 0] },
+        { "name": "orange", "color": [255, 165, 0] },
+        { "name": "purple", "color": [128, 0, 128] },
+        { "name": "brown", "color": [210, 105, 30] },
+        { "name": "yellow", "color": [255, 255, 0] },
+        { "name": "pink", "color": [255, 192, 203] }
+    ]
+}

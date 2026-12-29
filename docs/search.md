@@ -520,7 +520,31 @@ Our bottleneck is not finding but Dani's time for looking. So the next nights st
 
 **The next morning:** look through the album in `finds/<start>-breed/index.md`. What Dani likes founds the families of the next night (`pls breed NAME ...`, also with names like `find-10400`). Check how large the families got, and if one of them only drifts into noise or triangles, which Dani has seen often enough.
 
-**To be checked:** do children please Dani more than random finds? Third blind test, 20 worlds: about 8 children, 7 random finds, and 5 he has rated before.
+### The first night of breeding (2026-12-28 to 29)
+
+10 hours: 120,831 children, 64,387 finds (53 %), 18,053 kept, up to generation 21. Families from 1077 (`creatures`) to 3131 (`mirage`).
+
+* **No family died out or drifted into triangles.** Over the night and over the generations, room and length of the story stayed the same.
+* 66 % of the kept children have mothers. In the searches before it was 14 %, or 23 % without the bands, which `pls breed` does not keep.
+* **The families lose their symmetry.** Eight of the ten founders treat left and right nearly alike: at most 6 of 192 mirrored pairs of entries differ. In their children it is 15 to 56 after one or two generations, and 51 to 88 beyond the tenth, near the 96 of pure chance. Not one of the 18,053 is fully mirrored. The reason: we flip single entries, so every flip breaks a pair.
+
+### Third blind test: children, random finds, and Dani against himself (2026-12-29)
+
+20 worlds, mixed: 8 children (one each of 8 families), 7 random finds without bands, 5 repeated from the second blind test. Scale 0 to 5.
+
+| | Points | Mean |
+|---|---|---|
+| children | 0 1 1 1 1 2 2 3 | 1.4 |
+| random finds | 0 0 0 1 1 1 2 | 0.7 |
+| repeated, yesterday | 2 1 2 1 1 | 1.4 |
+| repeated, today | 1 1 1 3 1 | 1.4 |
+
+* **Children look better, but it is not proven:** a difference this large comes up by chance in one of four draws.
+* **Dani against himself:** the same points for 2 of 5 worlds, one point apart for 2, two points for 1 (`find-04576`: 1, then 3). On average 0.8 apart, more than the 0.7 between children and random finds. One repetition he recognized. So the points of a single world say little, only means over many do. That also limits what `bustle` and the stories could have reached.
+* **Best of the new ones:** `find-25475`, child of `mirage`, 3 points.
+* **What he writes** about worlds with few points: "nothing interacts", "no subjects", "nothing more happens". About those with more: different things side by side, something gets built.
+* **Symmetry is no longer a clear plus:** nearly mirrored worlds (at most 10 pairs differ, without the repeated ones) got 0.8, the others 1.2. In the second test it was 1.6 against 1.2. The trace in the first test may have been chance.
+* Claude's points, from still pictures, fit better than before (rank correlation 0.48; -0.04 in the first test), but Claude's favorite got 1 point.
 
 ### What is still open (2026-12-28)
 
@@ -530,7 +554,7 @@ Our bottleneck is not finding but Dani's time for looking. So the next nights st
 | The order on a shelf | to be changed: directions first did not fit Dani's taste, see the first night. `bustle` failed the blind test. Next: first more ratings by Dani, then look for numbers that match them |
 | A category "fractal" | Dani's idea. No measurement works yet, see above. Next idea: count empty triangles of different sizes, also with noise as in some bands |
 | Good worlds with a short story | `blockades`, `diagonal`, `settlers` are lost |
-| Symmetry | left and right alike pays, see the first night and the blind test. Open: only mirrored rules from now on? |
+| Symmetry | seemed to pay in the first night and the first blind test, not in the third. `pls breed` loses it. Open: flip mirrored pairs together, so that families keep it? |
 | Cycles that move | our cycle detection only notices a world that repeats at the same place. `nomads` counts as "over 5000", but repeats from tick 1475 on every 252 ticks, only 4 cells further up (252 down in a world of 256). At the same place it repeats after 64 rounds, 16,128 ticks. Open: how many of the 1920 finds with a story over 5000 are like this? |
 | Creatures from the true big bang, 360 degrees, encounters as a metric | ideas, see below |
 | Speed | about 50 rules per second with 14 processes. Not optimized; most time goes into rules that fail in the small world (not measured) |

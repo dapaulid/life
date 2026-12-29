@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from bigbang.labels import LABEL_COLORS, LabeledWorld
-from bigbang.library import ROOT
+from bigbang.coloring import LABEL_COLORS
+from bigbang.labels import LabeledWorld
+from bigbang.library import PLAYER_SOURCE
 from bigbang.rule import RULE_SIZE, Rule
 from bigbang.world import Start, World
 
@@ -25,10 +25,9 @@ def test_same_labels_as_player(state: dict) -> None:
     assert hashlib.sha256(text.encode()).hexdigest() == state["labels_sha256"]
 
 
-def test_same_colors_as_player() -> None:
-    source = (ROOT / "web" / "player" / "main.js").read_text("utf-8")
-    found = re.findall(r"\[\s*(\d+),\s*(\d+),\s*(\d+), ci\(0, \d\)\]", source)
-    assert [tuple(map(int, color)) for color in found] == list(LABEL_COLORS)
+def test_the_shader_has_room_for_all_colors() -> None:
+    source = (PLAYER_SOURCE / "shaders" / "ca2d-frag.ts").read_text("utf-8")
+    assert f"#define MAX_LABELS {len(LABEL_COLORS)}\n" in source
 
 
 def test_labels_do_not_change_the_cells() -> None:

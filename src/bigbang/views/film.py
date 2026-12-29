@@ -9,7 +9,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from ..area import Area
-from ..labels import LABEL_COLORS, Color, Frame, Labels
+from ..coloring import LABEL_COLORS, Color
+from ..labels import Frame, Labels
 from ..world import Cells
 
 TICK_MS = 120

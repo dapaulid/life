@@ -9,20 +9,6 @@
 
     <link rel="stylesheet" type="text/css" href="main.css">
     <link rel="stylesheet" type="text/css" href="fontello/css/fontello.css">
-
-    <script type="text/javascript" src="lib/console-redirect.js"></script> <!-- must be first to log all errors -->
-    <script type="text/javascript" src="lib/gui-utils.js"></script>
-    <script type="text/javascript" src="lib/m3.js"></script>
-    <script type="text/javascript" src="lib/webgl-utils.js"></script>
-    <script type="text/javascript" src="lib/viewport-ctrl.js"></script>
-    <script type="text/javascript" src="lib/sorted-array.js"></script>
-    <script type="text/javascript" src="rule.js"></script>
-    <script type="text/javascript" src="cycle.js"></script>
-    <script type="text/javascript" src="things.js"></script>
-    <script type="text/javascript" src="shader/ca2d-vert.glsl.js"></script>
-    <script type="text/javascript" src="shader/ca2d-frag.glsl.js"></script>
-    <script type="text/javascript" src="shader/donut.glsl.js"></script>
-    <script type="text/javascript" src="donut.js"></script>
 </head>
 <body>
 <div class="header">
@@ -82,6 +68,18 @@
 </div>
 <div class="overlay" id="console" hidden="true"></div>
 
-<script type="text/javascript" src="main.js"></script>
+<script>
+    function showMissingBuild() {
+        const line = document.createElement("code");
+        line.className = "console-error";
+        line.textContent = "player.js is missing. Run 'pls build' in the folder of the project, then reload this page.";
+        const console = document.getElementById("console");
+        console.appendChild(line);
+        console.hidden = false;
+    }
+</script>
+
+<!-- built from src/, not in Git -->
+<script src="player.js" onerror="showMissingBuild()"></script>
 </body>
 </html>

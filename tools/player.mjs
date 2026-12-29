@@ -90,7 +90,7 @@ function report(problems, isGood, what) {
 }
 
 // The checks reach the inside of the player only through window.player, see the
-// end of main.js. Everything else they do like a user, with the elements of the page.
+// end of main.ts. Everything else they do like a user, with the elements of the page.
 const PAGE_TOOLS = `
     const player = window.player;
     const element = id => document.getElementById(id);

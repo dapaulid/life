@@ -1,6 +1,7 @@
 tasks:
   view:
     desc: look at a world (NAME --trail TICK or --tick TICK; without arguments the list of worlds)
+    deps: [build]
     run: uv run python tools/view.py
     output: stream
 
@@ -11,16 +12,19 @@ tasks:
 
   search:
     desc: search for new worlds until Ctrl+C, albums in finds/index.md (--minutes N)
+    deps: [build]
     run: uv run python tools/search.py
     output: live  # it draws its own status line
 
   breed:
     desc: breed worlds from those we like until Ctrl+C, albums in finds/index.md (--minutes N)
+    deps: [build]
     run: uv run python tools/breed.py
     output: stream
 
   player:
     desc: check the real player in an invisible Chrome or Edge (--record after changing its simulation)
+    deps: [build]
     run: node tools/player.mjs
     output: stream
 
@@ -71,12 +75,12 @@ tasks:
     desc: all tests, in parallel
     run: uv run pytest -n 4
     # the tests also read the stored worlds and the examples of the player
-    sources: [src/bigbang/**, tests/**, tools/**, data/**, web/player/main.js, web/player/things.js, pyproject.toml, uv.lock]
+    sources: [src/bigbang/**, tests/**, tools/**, data/**, web/player/src/**, pyproject.toml, uv.lock]
 
   coverage:
     desc: all tests with coverage, fails below the minimum in pyproject.toml
     run: uv run pytest -n 4 --cov
-    sources: [src/bigbang/**, tests/**, tools/**, data/**, web/player/main.js, web/player/things.js, pyproject.toml, uv.lock]
+    sources: [src/bigbang/**, tests/**, tools/**, data/**, web/player/src/**, pyproject.toml, uv.lock]
     report:
       coverage: { match: '^TOTAL.* (\S+)%', unit: '%' }
 

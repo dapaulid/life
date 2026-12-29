@@ -2,8 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bigbang.library import ROOT
-from bigbang.species import REACH, Spot
+from bigbang.species import Spot
 from bigbang.tracks import End, Stream, find_stream, follow, split
 from bigbang.views import portraits
 from bigbang.world import Cells
@@ -103,8 +102,3 @@ def test_a_film_ends_when_the_thing_leaves_its_area() -> None:
     start, ticks, area = next(p for p in found if p.track.velocity[1] > 0).film(SIZE)
     assert ticks == 41
     assert area.y == start + 21
-
-
-def test_player_sees_the_same_things() -> None:
-    source = (ROOT / "web" / "player" / "things.js").read_text("utf-8")
-    assert f"const REACH = {REACH};" in source
