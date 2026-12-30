@@ -13,18 +13,18 @@ export interface Cycle {
     period: number; // ticks
 }
 
-// has to return the hashes of the world so many ticks after that tick
-type Replay = (tick: number, offsets: number[]) => number[];
+// has to return the hash of the world at a tick of the past
+type HashAt = (tick: number) => number;
 
 export class CycleDetector {
     cycle: Cycle | null = null; // once it is known
     private readonly interval: number; // ticks
-    private readonly replay: Replay;
+    private readonly getHashAt: HashAt;
     private readonly ticks = new Map<number, number>(); // hash -> first tick with it
 
-    constructor(size: number, replay: Replay) {
+    constructor(size: number, getHashAt: HashAt) {
         this.interval = MIN_CYCLE_INTERVAL * Math.max(1, size / MAX_CHEAP_SIZE) ** 2;
-        this.replay = replay;
+        this.getHashAt = getHashAt;
     }
 
     // to be called after every tick, returns true when it has just found the cycle
@@ -42,30 +42,43 @@ export class CycleDetector {
             return false; // the user went back in time
         }
         this.cycle = {
-            start: this.findStart(before, tick),
+            start: this.findStart(before, tick - before),
             period: this.findPeriod(tick, tick - before, hash),
         };
         return true;
     }
 
-    // it was still different the last time we looked, so it began after that
-    private findStart(before: number, tick: number): number {
-        const back = Math.min(this.interval, before);
-        const offsets = Array.from({ length: back + 1 }, (_, i) => i);
-        const first = this.replay(before - back, offsets);
-        const second = this.replay(tick - back, offsets);
-        return before - back + first.findIndex((hash, i) => hash == second[i]);
-    }
-
-    // the distance we saw may be several periods
-    private findPeriod(tick: number, distance: number, hash: number): number {
-        const divisors: number[] = [];
-        for (let i = 1; i <= distance; i++) {
-            if (distance % i == 0) {
-                divisors.push(i);
+    // The first tick that is the same so many ticks later. Before is one of them, and so
+    // are all after it: halving finds it with few of them.
+    private findStart(before: number, distance: number): number {
+        const isSame = (tick: number) => this.getHashAt(tick) == this.getHashAt(tick + distance);
+        // Usually it was still different the last time we looked. But the user may have
+        // left out some ticks.
+        const lastLook = Math.max(-1, before - this.interval);
+        let [different, same] = lastLook < 0 || !isSame(lastLook) ? [lastLook, before] : [-1, lastLook];
+        while (same - different > 1) {
+            const middle = (different + same) >> 1;
+            if (isSame(middle)) {
+                same = middle;
+            } else {
+                different = middle;
             }
         }
-        return divisors[this.replay(tick, divisors).indexOf(hash)];
+        return same;
+    }
+
+    // The distance we saw may be several periods. So it is divided as long as the cells
+    // are still the same.
+    private findPeriod(tick: number, distance: number, hash: number): number {
+        let period = distance;
+        for (let divisor = 2, rest = distance; rest > 1; divisor++) {
+            for (; rest % divisor == 0; rest /= divisor) {
+                if (this.getHashAt(tick - period / divisor) == hash) {
+                    period /= divisor;
+                }
+            }
+        }
+        return period;
     }
 }
 

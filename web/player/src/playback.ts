@@ -3,11 +3,14 @@ import { Pursuit } from "./pursuit";
 import { stopwatch } from "./stopwatch";
 import { Timer } from "./timer";
 import type { Mark, NoMark } from "./world/history";
+import { Lookahead } from "./world/lookahead";
 import type { World } from "./world/world";
 
 // Following things is slow in large worlds. Rather fall behind than freeze the page.
 const MAX_STEP_MS = 50;
 const MIN_STEP_INTERVAL_MS = 1000 / 60;
+// In larger worlds there is no time left to calculate them ahead.
+const MAX_BUFFERED_SIZE = 512;
 
 // Lets a world run, pauses it, and goes back in time.
 export class Playback {
@@ -21,6 +24,7 @@ export class Playback {
     private isPaused = false;
     private isPausedByRest = false;
     private isHeld = false;
+    private isBuffering = false;
     private hasStopped = false; // since the last takeTickCount(), so it says nothing about the speed
     // Since the last takeTickCount(). A step may be shorter than a tick: then
     // the fraction waits here until it is a whole one.
@@ -79,9 +83,11 @@ export class Playback {
 
     // goes on with another world, running or paused as before
     changeWorld(world: World, colorMode: ColorMode): void {
+        this.currentWorld.lookahead?.stop();
         this.currentWorld = world;
         this.currentColoring = new Coloring(world, colorMode);
         this.currentPursuit = null;
+        this.setBuffering(this.isBuffering);
         if (this.isPausedByRest) {
             this.togglePause(); // only the world before has come to its end
         }
@@ -94,6 +100,19 @@ export class Playback {
         this.timer.setInterval(Math.max(1000 / ticksPerSec, MIN_STEP_INTERVAL_MS));
     }
 
+    // Calculates ahead, so that the slider can go there.
+    setBuffering(isOn: boolean): void {
+        this.isBuffering = isOn;
+        const { world } = this;
+        if (isOn && world.size <= MAX_BUFFERED_SIZE) {
+            world.lookahead ??= new Lookahead(world);
+            world.lookahead.start();
+        } else {
+            world.lookahead?.stop();
+        }
+        this.onChange();
+    }
+
     togglePause(): void {
         this.isPausedByRest = false;
         this.isPaused = !this.isPaused;
@@ -104,7 +123,12 @@ export class Playback {
     // Stands still for as long as somebody holds the slider. This is no pause: if it was
     // running, it goes on afterwards.
     hold(isHeld: boolean): void {
+        const isReleased = this.isHeld && !isHeld;
         this.isHeld = isHeld;
+        if (isReleased) {
+            this.coloring.repaint(); // see goTo()
+            this.onChange();
+        }
         this.startOrStop();
     }
 
@@ -199,7 +223,7 @@ export class Playback {
         if (tick != null) {
             const { things } = this.coloring;
             this.world.goTo(tick, state);
-            this.coloring.comeBackTo(state);
+            this.coloring.comeBackTo(state, this.isHeld); // the slider may go on at once
             if (this.coloring.things == things) {
                 this.currentPursuit?.jump();
             } else if (this.currentPursuit) {

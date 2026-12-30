@@ -12,6 +12,7 @@ export interface Settings {
     speed: string; // ticks per second
     legend: string;
     showrule: string; // whether its row is open
+    buffering: string; // whether to calculate ahead
 }
 
 export type SettingName = keyof Settings;
@@ -20,10 +21,12 @@ export type SettingName = keyof Settings;
 type Look = Pick<Settings, "size" | "view" | "colors" | "fade" | "speed">;
 export const DEFAULT_LOOK: Look = { size: "512", view: "donut", colors: "kinds", fade: "1", speed: "50" };
 
-// Depend on the screen, so they are only in the address if somebody has chosen them.
+const isPhone = matchMedia("(max-width: 760px), (pointer: coarse)").matches;
+// Depend on the device, so they are only in the address if somebody has chosen them.
 const DEFAULT_PANELS = {
     legend: toFlag(!matchMedia("(max-width: 760px)").matches), // as in main.css; it would hide too much there
     showrule: "0",
+    buffering: toFlag(!isPhone), // needs a lot of power
 };
 
 // anybody can write an address
@@ -36,6 +39,7 @@ const IS_VALID: Record<SettingName, (text: string) => boolean> = {
     speed: text => Number(text) > 0,
     legend: isFlag,
     showrule: isFlag,
+    buffering: isFlag,
 };
 
 export function toFlag(isOn: boolean): string {

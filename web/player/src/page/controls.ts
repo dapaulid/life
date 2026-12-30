@@ -30,6 +30,7 @@ interface Actions {
     toggleDonut(): void;
     changeSpeed(): void;
     changeFade(): void;
+    changeBuffering(): void;
     changeColors(): void;
     chooseFamous(name: string): void;
     mutate(): void;
@@ -66,6 +67,7 @@ export class Controls {
     private readonly cbxColors = findElement("cbxColors", HTMLSelectElement);
     private readonly nbrDensity = findInput("nbrDensity");
     private readonly cbxFade: HTMLInputElement;
+    private readonly cbxBuffering: HTMLInputElement;
     private readonly cbxLegend: HTMLInputElement;
     private readonly rngTick: HTMLInputElement;
     private readonly rngSpeed: HTMLInputElement;
@@ -111,6 +113,7 @@ export class Controls {
         }
         this.rngSpeed = findSlider("rngSpeed", actions.changeSpeed);
         this.cbxFade = findInput("cbxFade", actions.changeFade);
+        this.cbxBuffering = findInput("cbxBuffering", actions.changeBuffering);
         this.cbxLegend = findInput("cbxLegend", () => this.showLegend());
         this.cbxColors.addEventListener("change", actions.changeColors);
         this.cbxColors.addEventListener("change", () => this.showLegend());
@@ -122,6 +125,7 @@ export class Controls {
         // at once and not when the tab closes: the next one may already be open
         this.rngSpeed.addEventListener("input", () => actions.keepSetting("speed", String(this.ticksPerSec)));
         this.cbxFade.addEventListener("input", () => actions.keepSetting("fade", toFlag(this.isFading)));
+        this.cbxBuffering.addEventListener("input", () => actions.keepSetting("buffering", toFlag(this.isBuffering)));
         this.cbxLegend.addEventListener("input", () => actions.keepSetting("legend", toFlag(this.cbxLegend.checked)));
         this.cbxColors.addEventListener("input", () => actions.keepSetting("colors", this.colorMode));
         this.cbxSize.addEventListener("input", () => {
@@ -181,6 +185,10 @@ export class Controls {
         return this.cbxFade.checked;
     }
 
+    get isBuffering(): boolean {
+        return this.cbxBuffering.checked;
+    }
+
     get colorMode(): ColorMode {
         const { value } = this.cbxColors;
         return value == "ancestry" || value == "things" || value == "kinds" ? value : "story";
@@ -202,11 +210,12 @@ export class Controls {
         }
     }
 
-    enterSettings({ speed, fade, colors, legend, showrule }: Settings): void {
+    enterSettings({ speed, fade, colors, legend, showrule, buffering }: Settings): void {
         // a link may say something in between
         const reachable = SPEEDS.filter(choice => choice <= Number(speed));
         this.rngSpeed.value = String(Math.max(0, reachable.length - 1));
         this.cbxFade.checked = fade == "1";
+        this.cbxBuffering.checked = buffering == "1";
         this.cbxColors.value = colors;
         this.cbxLegend.checked = legend == "1";
         this.showLegend();
@@ -248,18 +257,21 @@ export class Controls {
         this.showStory(world);
     }
 
-    // From the big bang to where everything has happened. If nobody knows when that is,
-    // to where we have been: then the slider is on the right, unless we go back.
-    private showStory({ storyTick, reached, storyEnd, loopStart }: World): void {
+    // From the big bang to where everything has happened. If nobody knows when that is, to
+    // where the lookahead will give up. Without one, to where we have been: then the
+    // slider is on the right, unless we go back.
+    private showStory({ storyTick, reached, storyEnd, loopStart, lookahead }: World): void {
         const isKnown = storyEnd != null && loopStart != null;
-        const end = storyEnd ?? Math.max(1, reached);
+        const isBuffering = lookahead?.isRunning ?? false;
+        const end = storyEnd ?? Math.max(1, reached, isBuffering ? lookahead!.limit : 0);
         this.rngTick.max = String(end);
-        this.rngTick.value = String(isKnown || reached > 0 ? storyTick : end);
-        this.rngTick.classList.toggle("story", isKnown);
+        this.rngTick.value = String(isKnown || isBuffering || reached > 0 ? storyTick : end);
+        const isStory = isKnown || lookahead != null;
+        this.rngTick.classList.toggle("story", isStory);
         this.rngTick.title = isKnown ? `Tick, the world repeats itself from ${loopStart} to ${end}` : "Tick";
-        if (isKnown) {
-            // for main.css, from 0 to 1
-            const shares = { "--now": Math.min(storyTick, end), "--reached": reached, "--loop": loopStart };
+        if (isStory) {
+            // for main.css, from 0 to 1; an unknown loop is beyond the end
+            const shares = { "--now": Math.min(storyTick, end), "--reached": reached, "--loop": loopStart ?? 2 * end };
             for (const [name, tick] of Object.entries(shares)) {
                 this.rngTick.style.setProperty(name, String(tick / end));
             }

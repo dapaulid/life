@@ -223,8 +223,8 @@ code {
 .slider input { width: 110px; }
 .wide { flex: 1; }
 .wide input { flex: 1; min-width: 60px; }
-/* The slider of a world whose end is known: where we are, how far we have been, and
-   the part that will repeat. The knob does not go beyond the ends, so nor do they. */
+/* The slider of a world whose end is known, or which is calculated ahead: where we are,
+   how far it is calculated, and the part that will repeat. The knob does not go beyond the ends, so nor do they. */
 .story {
     --now-x: calc(8px + var(--now) * (100% - 16px));
     --reached-x: calc(8px + var(--reached) * (100% - 8px)); /* to the very end of the bar */

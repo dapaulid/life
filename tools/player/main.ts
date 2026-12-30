@@ -12,6 +12,7 @@
 
 import { type Browser, openBrowser } from "./browser.ts";
 import { checkColoring, checkColors, checkFade, checkRemembered } from "./checks/colors.ts";
+import { checkBuffering, checkBufferingDefault, checkSkipping } from "./checks/buffering.ts";
 import { checkCycle, checkRest, checkStory } from "./checks/cycle.ts";
 import { checkEdges, checkGroups, checkKinds, checkPainting } from "./checks/kinds.ts";
 import { checkLayout } from "./checks/layout.ts";
@@ -87,6 +88,9 @@ async function check(isRecording: boolean): Promise<void> {
         await checkRest(browser, report);
         await checkHistory(browser, report);
         await checkSliding(browser, report);
+        await checkSkipping(browser, report);
+        await checkBuffering(browser, report);
+        await checkBufferingDefault(browser, report);
         await checkTitle(browser, report, recorded[3]);
         await checkNames(browser, report, recorded[3]);
         await checkTabs(browser, report);

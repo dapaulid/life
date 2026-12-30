@@ -15,6 +15,7 @@ import { Timer } from "./timer";
 import { Pursuit } from "./pursuit";
 import { Renderer } from "./view/renderer";
 import type { Area } from "./view/viewport";
+import { CycleDetector } from "./world/cycle";
 import { History } from "./world/history";
 import { PackedCells } from "./world/packed-cells";
 import { Rule } from "./world/rule";
@@ -58,6 +59,7 @@ const controls = new Controls({
     toggleDonut,
     changeSpeed,
     changeFade,
+    changeBuffering: () => playback.setBuffering(controls.isBuffering),
     changeColors,
     chooseFamous,
     mutate,
@@ -111,6 +113,7 @@ playback.start();
 if (linkedRule) {
     showMoment(link);
 }
+playback.setBuffering(controls.isBuffering);
 if (Number(link.measure) > 0) {
     showMeasurements(Number(link.measure), reset);
 }
@@ -387,6 +390,7 @@ function refresh(): void {
 }
 
 function updateStatus(): void {
+    controls.showState(playback); // the lookahead goes on by itself
     controls.showTick(playback.world);
     controls.showThing(playback.pursuit?.describe(playback.world.tick) ?? null);
 }
@@ -417,7 +421,8 @@ const playerForChecks = {
     get paused() { return playback.paused; },
     get world() {
         const { tick, storyTick, reached, cycle, size, rule, history } = playback.world;
-        return { tick, storyTick, reached, cycle, width: size, height: size, rule, history, config };
+        const { lookahead } = playback.world;
+        return { tick, storyTick, reached, lookahead, cycle, width: size, height: size, rule, history, config };
     },
     get pursuit() { return playback.pursuit; },
     viewPort,
@@ -432,6 +437,7 @@ const playerForChecks = {
     Timer,
     PackedCells,
     History,
+    CycleDetector,
 };
 export type PlayerForChecks = typeof playerForChecks;
 Object.assign(window, { player: playerForChecks });

@@ -100,12 +100,13 @@ export class Browser {
 
     // As a square with the colors of ancestry, unless it is the first visit or keeps the
     // settings of the check before: the others are slower, and end long steps early.
+    // Without buffering, which leaves marks where no check expects them.
     async open(address: string, { keepsSettings = false, isFirstVisit = false }: OpenOptions = {}): Promise<void> {
         if (!keepsSettings) {
             await this.send("Storage.clearDataForOrigin", { origin: "file://", storageTypes: "local_storage" });
         }
         const source = keepsSettings || isFirstVisit ? "" :
-            `localStorage.setItem(location.pathname + "/view/", '{"colors":"ancestry","view":"square"}');` +
+            `localStorage.setItem(location.pathname + "/view/", '{"colors":"ancestry","view":"square","buffering":"0"}');` +
             // for --compare: where it was before 2026-12-30
             `localStorage.setItem(location.pathname + "/settings/", '{"colors":"ancestry"}')`;
         const { identifier } = (await this.send("Page.addScriptToEvaluateOnNewDocument", { source })).result;

@@ -3,6 +3,7 @@ import { createCells } from "./cells";
 import { type Cycle, CycleDetector, hashCells } from "./cycle";
 import { History } from "./history";
 import { labelPatterns } from "./labels";
+import type { Lookahead } from "./lookahead";
 import { PackedCells } from "./packed-cells";
 import type { Rule } from "./rule";
 import { type CellPrograms, Simulation } from "./simulation";
@@ -14,8 +15,13 @@ export class World {
     readonly size: number; // cells in each direction
     readonly rule: Rule;
     readonly simulation: Simulation;
-    readonly history = new History(HISTORY_BYTES);
+    readonly history: History;
+    lookahead: Lookahead | null = null; // if somebody calculates ahead
+    private readonly gl: GlxContext;
+    private readonly programs: CellPrograms;
+    private readonly initial: string;
     private currentTick = 0;
+    private readonly ownStates = new WeakSet<PackedCells>(); // of the history, without those of the lookahead
     private temporaryMark: number | null = null; // tick
     private furthestTick = 0;
     private readonly knownCycle: Cycle | null;
@@ -23,12 +29,16 @@ export class World {
 
     // knownCycle: when it will repeat, if somebody has calculated that before
     constructor(gl: GlxContext, programs: CellPrograms, rule: Rule, size: number, initial: string,
-        knownCycle: Cycle | null = null) {
+        knownCycle: Cycle | null = null, history = new History(HISTORY_BYTES)) {
+        this.gl = gl;
+        this.programs = programs;
+        this.initial = initial;
+        this.history = history;
         this.size = size;
         this.rule = rule;
         this.knownCycle = knownCycle;
         this.simulation = new Simulation(gl, programs, rule, size, createCells(size, initial));
-        this.cycleDetector = new CycleDetector(size, (tick, offsets) => this.replay(tick, offsets));
+        this.cycleDetector = new CycleDetector(size, tick => this.getHashAt(tick));
         this.setMark();
         this.checkCycle();
     }
@@ -37,26 +47,36 @@ export class World {
         return this.currentTick;
     }
 
+    // The same world again, from the last mark on. It leaves its own marks beside ours.
+    createTwin(): World {
+        const twin = new World(this.gl, this.programs, this.rule, this.size, this.initial, null, this.history);
+        const [tick, state] = this.history.previous(Infinity);
+        if (state) { // otherwise it begins with the first tick, too
+            twin.goTo(tick, state);
+        }
+        return twin;
+    }
+
     // As if the world went back each time to where it began to repeat: all cells are
     // the same there. For whatever somebody sees.
     get storyTick(): number {
         return this.toStory(this.currentTick);
     }
 
-    // the last tick of its story that it has been to
+    // the last tick of its story that is calculated
     get reached(): number {
-        return Math.min(this.furthestTick, this.storyEnd ?? Infinity);
+        return Math.min(Math.max(this.furthestTick, this.lookahead?.tick ?? 0), this.storyEnd ?? Infinity);
     }
 
     // here everything has happened, null if nobody knows yet
     get storyEnd(): number | null {
-        const cycle = this.cycle ?? this.knownCycle;
-        return cycle && cycle.start + cycle.period;
+        const { expectedCycle } = this;
+        return expectedCycle && expectedCycle.start + expectedCycle.period;
     }
 
     // from here on it will repeat, or does already
     get loopStart(): number | null {
-        return (this.cycle ?? this.knownCycle)?.start ?? null;
+        return this.expectedCycle?.start ?? null;
     }
 
     // start and period, once the world has begun to repeat
@@ -72,7 +92,13 @@ export class World {
 
     // to be called after every tick, returns true when the world has just begun to repeat
     checkCycle(): boolean {
-        return this.cycleDetector.check(this.tick, () => hashCells(this.simulation.read()));
+        const { cycleDetector, lookahead } = this;
+        // It has seen all ticks, we may have left out some.
+        if (!cycleDetector.cycle && lookahead?.cycle && this.tick >= lookahead.cycle.start + lookahead.cycle.period) {
+            cycleDetector.cycle = lookahead.cycle;
+            return true;
+        }
+        return cycleDetector.check(this.tick, () => hashCells(this.simulation.read()));
     }
 
     goTo(tick: number, state: PackedCells): void {
@@ -91,12 +117,17 @@ export class World {
             this.temporaryMark = this.tick;
         }
         const { tick, history } = this;
+        const known = history.get(tick);
+        // ours are better: they have the colors that the user has chosen
+        const isReplacing = known && !this.ownStates.has(known);
         // when it repeats, there are marks of all that anybody can see
-        if (history.has(tick) || this.storyTick != tick || !(isTemporary || history.needs(tick))) {
+        if (this.storyTick != tick || !(isReplacing || !known && (isTemporary || history.needs(tick)))) {
             return null;
         }
         const state = new PackedCells(this.simulation.read());
+        history.remove(tick);
         history.add(tick, state);
+        this.ownStates.add(state);
         return state;
     }
 
@@ -124,6 +155,11 @@ export class World {
         this.simulation.write(cells);
     }
 
+    // when it will repeat, or does already
+    private get expectedCycle(): Cycle | null {
+        return this.cycle ?? this.lookahead?.cycle ?? this.knownCycle;
+    }
+
     private setTick(tick: number): void {
         this.currentTick = tick;
         this.furthestTick = Math.max(this.furthestTick, tick);
@@ -142,18 +178,12 @@ export class World {
         return cycle.start + (tick - cycle.start) % cycle.period;
     }
 
-    // the hashes of the cells so many ticks after a tick of the past; the world stays where it is
-    private replay(tick: number, offsets: number[]): number[] {
+    // the hash of the cells at a tick of the past; the world stays where it is
+    private getHashAt(tick: number): number {
         const here = this.simulation.read();
         this.rewindCells(tick);
-        let now = tick;
-        const hashes = offsets.map(offset => {
-            for (; now < tick + offset; now++) {
-                this.simulation.tick();
-            }
-            return hashCells(this.simulation.read());
-        });
+        const hash = hashCells(this.simulation.read());
         this.simulation.write(here);
-        return hashes;
+        return hash;
     }
 }

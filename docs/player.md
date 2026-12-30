@@ -206,7 +206,7 @@ Dani's idea: if we know when a world repeats, the slider can have an end, like a
 * **The world never jumps.** It goes on and on, only the tick that is shown goes back (`World.storyTick`), because all cells are the same there. So things keep their colors and what is known of them. `World.tick` counts on, for whatever follows things.
 * **It no longer pauses when it repeats**, only when nothing will ever move again (a period of 1; provisional, by Claude): a running world with a tick that stands still would look broken.
 * **When the worlds of the hall of fame repeat** is in `web/player/src/cycles.json`, for each size, found by the player itself: `node tools/player/cycles.ts 20` adds what is missing, with 20 seconds for each. On the GPU this is much faster than in Python, which got the same results in all 73 cases it finished. Still unknown (2026-12-30), and up to which tick we looked: `smokers` 139,000, `footbridge` 124,000 and `pyramids` 133,000 at size 512; `roadworks` 265,000 and `footbridge` 287,000 at 256; six worlds at 1024, up to at least 55,000. It depends on the size and may take long, so some are unknown. The player still looks for itself and never jumps back because of the file.
-* **No fast forward** to where nobody has been: things are known by watching them, so everything in between has to be calculated anyway. Whoever wants to see the end turns up the speed (Dani, may be added later).
+* **Fast forward** only works to where the world is already calculated, see buffering below.
 * **The world stands still only while the slider is held**, and goes on from there, like a video and like the buttons beside it (Dani). Before, touching the slider paused it. Who wants to look at a moment keeps the button of the mouse pressed. A paused world stays paused.
 * **TPS is not red for a second in which the world stood still**, as this says nothing about its speed.
 * **The slider goes to the closest mark**, but at least to the next one, so that the mouse wheel and the arrow keys work.
@@ -224,6 +224,28 @@ Dani's idea: if we know when a world repeats, the slider can have an end, like a
 * **If 100 MB are still not enough, every second mark goes**, not the oldest ones, and new ones are set as rarely. So they always reach back to the big bang.
 * What is known of the things is not counted in the 100 MB, about 0.3 MB per mark at size 1024.
 
+### Buffering (2026-12-30, an experiment)
+
+Dani's idea, also the option beside "Fade": the player calculates the world ahead, like a video that loads. `world/lookahead.ts` has a second copy of the world, works for 5 ms whenever it has rested at least as long, and leaves a mark every 50 ticks in the same history.
+
+* **It finds the end of every world with a short story by itself**, also of random ones (🎲). Then the slider changes to the whole story.
+* **Without a known end, the slider goes up to tick 20,000** and gives up there. Otherwise its knob would creep to the left while the end runs away. When the world itself gets there, the slider sticks to the right, as without buffering. Provisional, by Claude.
+* **Only up to size 512**, larger worlds need all the time for themselves. Off by default on phones, because of the battery. The default depends on the device, so it is only in the address if somebody has chosen it, like the legend.
+* **While the slider is held, only the cells are shown**, with the colors of Ancestry. The buffer knows nothing of things, so the player has to look back 300 ticks after a jump: up to 0.9 seconds for `smokers` at 512, 0.3 for `creatures`. It does so when the slider is released.
+* **Our own marks replace those of the buffer** once we get there, because they have the right colors, and the things are known.
+* **The end is only believed when we get there**: the header does not say that the world repeats before it does.
+* **Somebody who jumps ahead leaves out ticks**, so the player may notice a cycle late. It takes over what the buffer found, and looks for the start by halving instead of only just before.
+
+Measured on the PC with Kinds and fade as a donut, for 10 seconds each:
+
+| World | Ticks per second, without and with | 99 % of the ticks come within, without and with | Buffer: ticks per second |
+|---|---|---|---|
+| `creatures` 512 | 50, 50 | 24 to 29 ms, 30 to 33 ms | 1,600, at its end (13,647) after about 9 s |
+| `smokers` 512 | 50, 50 | 25 to 30 ms, 31 to 38 ms | 1,400 |
+| `smokers` 256 | 50, 50 | 24 to 25 ms, 29 to 31 ms | 3,900, at its end (19,798) after about 5 s |
+
+At the moment it finds the end, the world stands still once for 0.1 to 0.2 seconds. Before, it was up to 0.5: to find the period, it calculated the whole cycle again.
+
 ## What a link says (2026-12-30)
 
 **What the link says counts. What it leaves out is as the user chose it before. If they never did, it is the default.** This is the only rule, without exceptions for certain links (Dani and Claude).
@@ -232,7 +254,7 @@ Dani's idea: if we know when a world repeats, the slider can have an end, like a
 |---|---|---|---|
 | world: what do I see? | `name` for a world of the hall of fame, `rule` and `initial` for all others (there, `name` is only a title) | always | no. Without a world in the link: `smokers` |
 | look: how do I see it? | `size`, `view` (`donut` or `square`), `colors`, `fade` (`1` or `0`), `speed` (ticks per second) | always, the player completes it | yes, what the user changes. Defaults: 512, donut, Kinds, fade, 50 |
-| panels | `legend`, `showrule` (`1` or `0`) | only if somebody chose them, because the default depends on the screen | yes, too |
+| panels and power | `legend`, `showrule`, `buffering` (`1` or `0`) | only if somebody chose them, because the default depends on the device | yes, too |
 | moment: when and where? | `tick`, `x`, `y`, `width`, `height` | only in links from `pls view`, until the world is reset | no |
 
 * **A link does not change what the browser remembers**, only the user does. So one look at a link of somebody else does not spoil the own settings.

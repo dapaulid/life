@@ -65,7 +65,7 @@ export class Coloring {
 
     repaint(): void {
         const { simulation } = this.world;
-        if (this.mode != "ancestry" || this.isWatched) {
+        if (this.needsThings) {
             this.follower ??= this.startFollowing();
         } else {
             this.follower = null;
@@ -101,15 +101,23 @@ export class Coloring {
         }
     }
 
-    // after the world went to a state in the history
-    comeBackTo(state: PackedCells): void {
+    // After the world went to a state in the history. If it is brief, the things are not
+    // looked for where nobody knows them, until the next repaint(): that may take a second.
+    comeBackTo(state: PackedCells, isBrief = false): void {
         const things = this.followed.get(state);
         if (this.follower && things) {
             this.follower.goTo(things);
         } else {
             this.follower = null; // starts again if needed
+            if (isBrief && this.needsThings) {
+                return;
+            }
         }
         this.repaint(); // it may have been stored with others
+    }
+
+    private get needsThings(): boolean {
+        return this.mode != "ancestry" || this.isWatched;
     }
 
     // begins to follow things as if we had done so for a while; the world stays where it is
