@@ -33,14 +33,40 @@ export async function checkLog(browser: Browser, report: Report, world: Recorded
             player.viewPort.showRectangle(0.1, -0.2, 0.5, 0.5 * canvas.height / canvas.width);
         });
         const paused = await waitForLine("paused");
-        await inPage(browser, ({ choose }) => {
+        await inPage(browser, ({ player, choose, isAlive }) => {
             choose("cbxColors", "things");
+            choose("cbxColors", "kinds");
+            // the living cell closest to the middle of the picture
+            const { viewPort, world: { width: size } } = player;
+            const [distance, x, y] = [...player.getCurrentState()].flatMap((cell, i) => {
+                const x = (i % size + 0.5) / size * 2 - 1 - viewPort.center[0];
+                const y = (Math.floor(i / size) + 0.5) / size * 2 - 1 - viewPort.center[1];
+                return isAlive(cell) ? [[Math.hypot(x, y), x, y]] : [];
+            }).sort((a, b) => a[0] - b[0])[0];
+            const canvas = player.gl.canvas as HTMLCanvasElement;
+            const { left, top, width, height } = canvas.getBoundingClientRect();
+            const at = {
+                clientX: left + (x * viewPort.scale[0] + 1) / 2 * width,
+                clientY: top + (1 - y * viewPort.scale[1]) / 2 * height, bubbles: true,
+            };
+            if (distance > 0.25) {
+                throw Error("there is nothing to click on");
+            }
+            canvas.dispatchEvent(new MouseEvent("mousedown", at));
+            window.dispatchEvent(new MouseEvent("mouseup", at));
+            canvas.dispatchEvent(new MouseEvent("click", at));
             console.warn("two\nlines", { a: 1 });
             setTimeout(() => { throw Error("on purpose"); });
         });
         await waitForLine("error");
+        // paused, because while it runs, the thing may die at any time
+        const still = await inPage(browser, showSomething);
+        const look = await waitForLine("look");
         await inPage(browser, ({ click }: PageTools) => click("btnPause"));
         await waitForLine("run");
+        const running = await inPage(browser, showSomething);
+        await waitFor(() => readLog().filter(({ what }) => what == "look").length == 2);
+        const note = await inPage(browser, () => document.querySelector<HTMLOutputElement>("#look output")!.value);
         await inPage(browser, ({ click }: PageTools) => click("btnResetEverything"));
         await waitFor(() => readLog().filter(({ what }) => what == "start").length == 2);
 
@@ -59,6 +85,17 @@ export async function checkLog(browser: Browser, report: Report, world: Recorded
         report(paused.details.includes("at=13,-26 width=64 "), "it tells which part of a paused world is to be seen");
         report(paused.tick == 90 && calculate(world, paused).includes(checksumOf(paused)),
             "a paused moment is enough for pls view to calculate the same cells");
+        const [png, secondPng] = [1, 2].map(i => fs.readFileSync(path.join(LOGS, "current", "check", `look-${i}.png`)));
+        // width and height stand at a fixed place
+        const pngSize = [png.readUInt32BE(16), png.readUInt32BE(20)];
+        const secondLook = lines.filter(({ what }) => what == "look")[1];
+        report(running.isPaused && running.tick > still.tick && secondLook.tick == running.tick && note == "Noted: look-2" &&
+            look.details.includes("picture=look-1.png") && pngSize.join() == still.size.join() &&
+            !png.equals(secondPng), // empty ones would be the same
+            "the button to show something pauses and saves a picture");
+        report(calculate(world, look).includes(checksumOf(look)) && ["name=", "size=256", "start=invbang", "colors=kinds",
+            "fade=", 'thing="', "thing_at=", `rule=${world.rule}`].every(text => look.details.includes(text)),
+            "its line says everything");
         expectException(browser, "on purpose");
 
         await browser.open(`${address}cycle/?size=16&speed=500&rule=${world.rule}`);
@@ -81,8 +118,15 @@ export async function checkLog(browser: Browser, report: Report, world: Recorded
     });
     // if it had tried before, it would try again after this time
     await new Promise(resolve => setTimeout(resolve, RETRY_MS + 500));
-    const requests = await inPage(browser, () => (window as any).requests as number);
-    report(requests == 0, "without our server nothing is sent");
+    const [requests, hasButton] = await inPage(browser, () =>
+        [(window as any).requests as number, document.getElementById("look") != null]);
+    report(requests == 0 && !hasButton, "without our server nothing is sent");
+}
+
+function showSomething({ player }: PageTools) {
+    document.querySelector<HTMLButtonElement>("#look button")!.click();
+    const { canvas } = player.gl;
+    return { tick: player.world.tick, isPaused: player.paused, size: [canvas.width, canvas.height] };
 }
 
 async function readAddress(server: ChildProcess): Promise<string> {

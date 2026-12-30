@@ -4,10 +4,11 @@ import * as glx from "./gl/glx";
 import { famousName, findFamous, FIRST_WORLD, HALL_OF_FAME } from "./hall-of-fame";
 import { Controls } from "./page/controls";
 import { closeOlderTabs, type LinkParams, readLink, readMoment, updateLink, type WorldConfig } from "./page/link";
-import { log, setTickSource } from "./page/log";
+import { log, sendPicture, setTickSource } from "./page/log";
+import { offerLook, takePicture } from "./page/look";
 import { showMeasurements } from "./page/measurements";
 import { chooseSettings, forgetSettings, rememberSetting, type SettingName, withDefaultPanels } from "./page/settings";
-import { logMoments } from "./moments";
+import { describeMoment, logMoments } from "./moments";
 import { Playback } from "./playback";
 import { ThingFollower } from "./things";
 import { Timer } from "./timer";
@@ -92,6 +93,7 @@ const playback = new Playback(linkedRule ? createWorld(linkedRule) : createDefau
 setTickSource(() => playback.world.tick);
 logWorld();
 logMoments(playback, viewPort);
+offerLook(look);
 controls.canvas.addEventListener("webglcontextlost", () => log("lost-gpu"));
 refresh();
 controls.showRates(0, 0, false);
@@ -117,8 +119,12 @@ function reset(): void {
 }
 
 function logWorld(): void {
+    log("world", describeWorld());
+}
+
+function describeWorld() {
     const { size, initial, rule } = config;
-    log("world", { name: document.title, size, start: initial, rule });
+    return { name: document.title, size, start: initial, rule };
 }
 
 // the world that the controls describe, also as link and title
@@ -243,6 +249,32 @@ function logClick(clientX: number, clientY: number, isOnThing: boolean): void {
     const { size } = playback.world;
     const at = viewPort.positionAt(clientX, clientY)?.map(x => Math.floor(toCells(x)) - size / 2);
     log("click", { at: at?.join() ?? "outside", thing: isOnThing });
+}
+
+// Shows Claude what is to be seen now. Its line in the log says everything, so that
+// nobody has to search in the others.
+async function look(): Promise<string> {
+    if (!playback.paused) {
+        playback.togglePause();
+    }
+    const { world, pursuit } = playback;
+    const { tick } = world;
+    renderer.render(); // the canvas only keeps its picture until this function waits
+    const picture = takePicture(controls.canvas);
+    const thing = pursuit?.describe(tick);
+    const box = pursuit?.box;
+    const { rule, ...others } = describeWorld();
+    const details = {
+        ...others, ...describeMoment(world, viewPort),
+        colors: controls.colorMode, fade: controls.isFading,
+        thing: thing && [thing.doing, thing.cells, thing.age, thing.event].filter(text => text).join(", "),
+        thing_at: box && [box.x, box.y].map(x => Math.floor(x) - world.size / 2).join(),
+        rule,
+    };
+    const blob = await picture;
+    const file = blob && await sendPicture("look", blob);
+    log("look", { picture: file ?? "missing", ...details }, tick);
+    return file ? `Noted: ${file.replace(".png", "")}` : "Noted, but without a picture";
 }
 
 // the id of the thing closest to this point of the window, null if there is none

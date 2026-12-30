@@ -126,6 +126,7 @@ time             tick  what      details
 * **The name in the address is the folder:** `http://.../flicker-test/` writes to `logs/current/flicker-test/log.txt`. Not a parameter: it is shorter to type, survives the button that resets everything, and does not get into links for others. The browser remembers settings per path, so a new name is always a first visit.
 * **`current/` is always the latest run.** The next start moves it to a folder named after the time it began, which stands in `started.txt`. Nothing is deleted.
 * **A paused world is written down once the view rests for 0.3 seconds**, with all that `pls view` needs. The checksum tells that both show the same cells. On the donut it only has the spot that faces us, no area.
+* **The button 🙋 shows Claude something** ("look 3"). It pauses, saves the picture as `look-3.png` beside the log, and writes a line that says everything by itself: world, tick, view, colors, the thing we follow, and the rule (Dani: nobody should have to read the lines around it). The picture only has the canvas, on a plain background. Provisional, until Dani has tried it: the button over the picture at the top right, so that all others stay where visitors have them, and the note beside it for 4 seconds. Rejected: a mode to switch on and off, it would be forgotten; a QR code for the address, a bookmark does it because the address stays the same.
 * **A new kind of event is one line:** `log("anything", { a: 1 })`. The server does not know the kinds. Also `console.log()` and errors get there.
 * **Only our server switches it on**, with a tag it adds to the page. The public player and the one from disk never send anything (checked by `pls player`).
 * **`repeats=11599+2048`** in a paused line means that the world has begun to repeat, at tick 11599 with a period of 2048. The player stops there by itself, which Dani took for a pause by the browser (2026-12-30).
@@ -225,5 +226,4 @@ Wishes by Dani and ideas by Claude, one after the other. What can be seen is pro
 | what a picture looks like in the address, too, so that a link shows everybody the same (Dani, 2026-12-29) | done, see "What a link says" |
 | coordinates under the mouse, to show Claude a spot | dropped (2026-12-30): rule, size and tick would still be missing. Instead, see "The log" |
 | tick and area in the address while paused, to show friends a moment | idea |
-| a picture of the canvas in the log, for mistakes in the display | idea |
 | following a thing with the finger on a phone | not checked on purpose yet; `pls serve` shows the player there |

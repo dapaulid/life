@@ -185,6 +185,16 @@ code {
     margin: 0 7px 0 0;
 }
 
+/* see look.ts */
+#look {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    display: flex;
+    align-items: center;
+}
+#look .panel { background: rgba(0, 0, 0, 0.6); }
+
 /* see measurements.ts */
 #measurements {
     position: absolute;

@@ -30,7 +30,7 @@ let isSending = false;
 let getTick = () => 0;
 
 // The columns are the same for all events, the details differ: text, or name=value
-export function log(what: string, details: string | Record<string, Value> = ""): void {
+export function log(what: string, details: string | Record<string, Value> = "", tick = getTick()): void {
     if (!isLogging) {
         return;
     }
@@ -39,8 +39,20 @@ export function log(what: string, details: string | Record<string, Value> = ""):
         return;
     }
     const text = typeof details == "string" ? details : format(details);
-    waiting.push([getTime(), getTick(), what, text.slice(0, MAX_DETAILS_LENGTH)]);
+    waiting.push([getTime(), tick, what, text.slice(0, MAX_DETAILS_LENGTH)]);
     void send();
+}
+
+// Returns the name of its file, beside the log. Null if the server did not take it.
+export async function sendPicture(kind: string, picture: Blob): Promise<string | null> {
+    try {
+        const response = await fetch(`picture/${kind}`, {
+            method: "POST", headers: { "Content-Type": "image/png" }, body: picture,
+        });
+        return response.ok ? await response.text() : null;
+    } catch {
+        return null; // as in post()
+    }
 }
 
 export function setTickSource(source: () => number): void {

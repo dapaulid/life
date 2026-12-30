@@ -9,8 +9,9 @@ from pathlib import Path
 
 import pytest
 import serve
-from serve import PLAYER, PlayerServer, parse_report
+from serve import PLAYER, PNG_SIGNATURE, PlayerServer, parse_report
 
+from bigbang import logbook
 from bigbang.logbook import Logbook
 
 JSON = "application/json"
@@ -33,7 +34,7 @@ def get(server: PlayerServer, path: str) -> HTTPResponse:
     return connection.getresponse()
 
 
-def post(server: PlayerServer, path: str, body: str, content_type: str = JSON) -> int:
+def post(server: PlayerServer, path: str, body: str | bytes, content_type: str = JSON) -> int:
     connection = HTTPConnection("127.0.0.1", server.server_port, timeout=10)
     connection.request("POST", path, body, {"Content-Type": content_type})
     return connection.getresponse().status
@@ -92,7 +93,11 @@ def test_writes_what_the_player_reports(
     ("path", "body", "content_type", "status"),
     [
         ("/phone/log", "[]", "text/plain", 400),  # any page may send this
-        ("/phone/other", "[]", JSON, 400),
+        ("/phone/other", "[]", JSON, 404),
+        ("/phone/picture/", PNG_SIGNATURE, "image/png", 404),
+        ("/phone/picture/..%5clook", PNG_SIGNATURE, "image/png", 404),
+        ("/phone/picture/look", PNG_SIGNATURE, "text/plain", 400),
+        ("/phone/picture/look", "<html>", "image/png", 400),
         ("/../log", "[]", JSON, 404),
         ("/phone/log", "no json", JSON, 400),
         ("/phone/log", "5", JSON, 400),
@@ -103,10 +108,29 @@ def test_writes_what_the_player_reports(
     ],
 )
 def test_refuses_everything_else(
-    server: PlayerServer, tmp_path: Path, path: str, body: str, content_type: str, status: int
+    server: PlayerServer,
+    tmp_path: Path,
+    path: str,
+    body: str | bytes,
+    content_type: str,
+    status: int,
 ) -> None:
     assert post(server, path, body, content_type) == status
     assert not (tmp_path / "current" / "phone").exists()
+
+
+def test_keeps_pictures_beside_the_log(
+    server: PlayerServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(logbook, "MAX_PICTURES", 2)
+    statuses = [
+        post(server, "/phone/picture/look", PNG_SIGNATURE + bytes([i]), "image/png")
+        for i in range(3)
+    ]
+    assert statuses == [200, 200, 507]
+    pictures = sorted((tmp_path / "current" / "phone").iterdir())
+    assert [path.name for path in pictures] == ["look-1.png", "look-2.png"]
+    assert pictures[1].read_bytes() == PNG_SIGNATURE + b"\x01"
 
 
 def test_no_event_is_in_the_future_or_long_ago() -> None:

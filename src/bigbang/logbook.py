@@ -17,6 +17,7 @@ from pathlib import Path
 
 FOLDER = Path(__file__).parents[2] / "logs"
 MAX_LOG_BYTES = 20_000_000  # somebody else in the network could write, too
+MAX_PICTURES = 500  # per name
 MAX_LINE_LENGTH = 4000  # characters
 HEADER = f"{'time':<12}  {'tick':>7}  {'what':<8}  details"
 
@@ -76,6 +77,19 @@ class Logbook:
             with path.open("a", encoding="utf-8") as file:
                 file.writelines(line + "\n" for line in lines)
         return lines
+
+    def save_picture(self, name: str, kind: str, png: bytes) -> str | None:
+        """Returns the name of the new file, None if there are too many."""
+        folder = self.folder / name
+        with self._lock:
+            folder.mkdir(exist_ok=True)
+            pictures = list(folder.glob("*.png"))
+            if len(pictures) >= MAX_PICTURES:
+                return None
+            number = 1 + sum(path.stem.rpartition("-")[0] == kind for path in pictures)
+            path = folder / f"{kind}-{number}.png"
+            path.write_bytes(png)
+        return path.name
 
 
 def is_name(name: str) -> bool:

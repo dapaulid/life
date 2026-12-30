@@ -34,6 +34,8 @@ PORT = 8100  # always the same, so that the address on the phone stays valid
 MEASURE_SECONDS = 5
 UNNAMED = "unnamed"
 MAX_REPORT_BYTES = 1_000_000
+MAX_PICTURE_BYTES = 20_000_000
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 MAX_AGE_S = 24 * 60 * 60
 # Only our server adds this, so the public player and the one from disk never send anything.
 # The time is for phones, their own clock may be wrong.
@@ -140,25 +142,52 @@ class _Handler(SimpleHTTPRequestHandler):
         name, path = self._split_path()
         if name is None:
             return
-        # A page from elsewhere may only send this type if we allowed it, which we do not.
-        is_json = self.headers.get_content_type() == "application/json"
+        assert isinstance(self.server, PlayerServer) and self.server.logbook
+        logs = self.server.logbook
+        _, _, kind = path.partition("/picture/")
+        if path == "/log":
+            body = self._read_body("application/json", MAX_REPORT_BYTES)
+            if body is not None:
+                self._write_report(logs, name, body)
+        elif logbook.is_name(kind):
+            body = self._read_body("image/png", MAX_PICTURE_BYTES)
+            if body is not None:
+                self._save_picture(logs, name, kind, body)
+        else:
+            self.send_error(HTTPStatus.NOT_FOUND)
+
+    def _read_body(self, content_type: str, max_bytes: int) -> bytes | None:
+        """None if it is refused, which is answered here."""
         length = self.headers.get("Content-Length", "")
-        if path != "/log" or not is_json or not length.isdecimal():
+        # A page from elsewhere may only send these types if we allowed it, which we do not.
+        if self.headers.get_content_type() != content_type or not length.isdecimal():
             self.send_error(HTTPStatus.BAD_REQUEST)
-            return
-        if int(length) > MAX_REPORT_BYTES:
+        elif int(length) > max_bytes:
             self.send_error(HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
-            return
+        else:
+            return self.rfile.read(int(length))
+        return None
+
+    def _write_report(self, logs: Logbook, name: str, body: bytes) -> None:
         try:
-            events = parse_report(self.rfile.read(int(length)))
+            events = parse_report(body)
         except ValueError:
             self.send_error(HTTPStatus.BAD_REQUEST)
             return
-        if isinstance(self.server, PlayerServer) and self.server.logbook:
-            for line in self.server.logbook.write(name, self.client_address[0], events):
-                print(f"{name:<12}  {line}", flush=True)
+        for line in logs.write(name, self.client_address[0], events):
+            print(f"{name:<12}  {line}", flush=True)
         self.send_response(HTTPStatus.NO_CONTENT)
         self.end_headers()
+
+    def _save_picture(self, logs: Logbook, name: str, kind: str, body: bytes) -> None:
+        if not body.startswith(PNG_SIGNATURE):
+            self.send_error(HTTPStatus.BAD_REQUEST)
+            return
+        file = logs.save_picture(name, kind, body)
+        if file is None:
+            self.send_error(HTTPStatus.INSUFFICIENT_STORAGE)
+            return
+        self._send(file, "text/plain")
 
     def _split_path(self) -> tuple[str | None, str]:
         """The name for the log and the path behind it. Without a name it is answered here."""
@@ -177,11 +206,13 @@ class _Handler(SimpleHTTPRequestHandler):
 
     def _send_page(self) -> None:
         page = (PLAYER / "index.html").read_text(encoding="utf-8")
-        content = page.replace(
-            _HEAD, _HEAD + LOG_SWITCH.format(time_ms=time.time() * 1000), 1
-        ).encode()
+        switch = LOG_SWITCH.format(time_ms=time.time() * 1000)
+        self._send(page.replace(_HEAD, _HEAD + switch, 1), "text/html")
+
+    def _send(self, text: str, content_type: str) -> None:
+        content = text.encode()
         self.send_response(HTTPStatus.OK)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Type", f"{content_type}; charset=utf-8")
         self.send_header("Content-Length", str(len(content)))
         self.end_headers()
         self.wfile.write(content)

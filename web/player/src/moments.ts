@@ -28,16 +28,22 @@ export function logMoments(playback: Playback, viewPort: ViewportControl): void 
             world = playback.world;
             seen = logged = "";
         }
-        const view = describeView(viewPort, world.size);
-        const moment = JSON.stringify([world.tick, view]);
+        const moment = JSON.stringify([world.tick, describeView(viewPort, world.size)]);
         if (moment == seen && moment != logged) {
-            const { cycle } = world; // then nobody paused it, see Playback.step()
-            const repeats = cycle && `${cycle.start}+${cycle.period}`;
-            log("paused", { ...view, repeats, checksum: checksum(world.simulation.read()) });
+            log("paused", describeMoment(world, viewPort));
             logged = moment;
         }
         seen = moment;
     }, INTERVAL_MS);
+}
+
+export function describeMoment(world: World, viewPort: ViewportControl) {
+    const { cycle } = world; // then nobody paused it, see Playback.step()
+    return {
+        ...describeView(viewPort, world.size),
+        repeats: cycle && `${cycle.start}+${cycle.period}`,
+        checksum: checksum(world.simulation.read()),
+    };
 }
 
 // of the square as pls view needs it: --at, --width and --height
