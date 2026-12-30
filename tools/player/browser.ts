@@ -13,6 +13,9 @@ const PROGRAMS = [
     "/usr/bin/google-chrome",
     "/usr/bin/chromium",
 ];
+// On Linux, an invisible Chromium calculates WebGL on the CPU unless told otherwise,
+// so slowly that the checks seem to hang.
+const GPU_OPTIONS = process.platform == "linux" ? ["--use-angle=gl"] : [];
 const POLL_MS = 100;
 const PATIENCE_MS = 20000;
 
@@ -50,7 +53,8 @@ export async function openBrowser(profile = PROFILE, options: string[] = []): Pr
     fs.rmSync(portFile, { force: true });
     const child = spawn(program, [
         "--headless=new", "--no-first-run", "--remote-debugging-port=0",
-        `--user-data-dir=${profile}`, "--enable-unsafe-swiftshader", ...options, "about:blank",
+        `--user-data-dir=${profile}`, "--enable-unsafe-swiftshader",
+        ...GPU_OPTIONS, ...options, "about:blank",
     ], { stdio: "ignore" });
     try {
         const port = await waitFor(() =>
