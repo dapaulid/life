@@ -9,7 +9,8 @@ export interface WorldConfig {
     initial: string;
 }
 
-export interface LinkParams extends WorldConfig, Partial<Settings> {
+// without a size, it is up to the settings
+export interface LinkParams extends Omit<WorldConfig, "size">, Partial<Settings> {
     name?: string;
     tab?: string;
     measure?: string; // seconds, see measurements.ts
@@ -37,13 +38,23 @@ const current = readSearchParams();
 let isEmpty = current.size == 0;
 let emptyMeans: Record<string, string> = {};
 
-// defaults: for what is missing in a link; first: if it says nothing about the world
-export function readLink(defaults: WorldConfig, first: WorldConfig): LinkParams {
-    const { size, rule, initial } = first;
-    emptyMeans = { size, rule, initial, ...DEFAULT_LOOK };
+// defaults: for what is missing in a link with a rule or a start; first: name of the
+// world if the link says nothing about it; find: the world with this name
+export function readLink(defaults: WorldConfig, first: string,
+    find: (name: string) => WorldConfig | undefined): LinkParams {
+    emptyMeans = { name: first, ...DEFAULT_LOOK };
     const params = Object.fromEntries(current);
     const isAboutWorld = Object.keys(params).some(name => name != "measure" && !isSetting(name));
-    return { ...(isAboutWorld ? defaults : first), ...params };
+    if (params.rule || (isAboutWorld && !params.name)) {
+        return { ...defaults, ...params };
+    }
+    let name = params.name || first;
+    if (!find(name)) {
+        console.error(`There is no world with the name "${name}", so this is "${first}".`);
+        name = first;
+    }
+    const { rule, initial } = find(name)!;
+    return { rule, initial, ...params, name };
 }
 
 // Changes only these parameters, those without a value are removed. An empty address

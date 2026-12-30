@@ -15,7 +15,7 @@ import { checkColoring, checkColors, checkFade, checkRemembered } from "./checks
 import { checkCycle } from "./checks/cycle.ts";
 import { checkEdges, checkGroups, checkKinds, checkPainting } from "./checks/kinds.ts";
 import { checkLayout } from "./checks/layout.ts";
-import { checkMoment, checkTabs, checkTitle } from "./checks/links.ts";
+import { checkMoment, checkNames, checkTabs, checkTitle } from "./checks/links.ts";
 import { checkMarks } from "./checks/marks.ts";
 import { checkAlive } from "./checks/alive.ts";
 import { checkLog } from "./checks/log.ts";
@@ -23,7 +23,7 @@ import { checkMeasurements } from "./checks/measure.ts";
 import { checkFamous, checkRuleButtons, checkWrongRules } from "./checks/rules.ts";
 import { checkClicks, checkDonutClicks, checkPursuit } from "./checks/pursuit.ts";
 import { checkDonut, checkRolling, checkViewButtons } from "./checks/view.ts";
-import { checkFirstVisit, checkResetEverything, checkSettings } from "./checks/visits.ts";
+import { checkFirstVisit, checkResetEverything, checkSettings, checkSize } from "./checks/visits.ts";
 import { compare } from "./compare.ts";
 import { PLAYER } from "./paths.ts";
 import { play, type RecordedWorld, readRecording, writeRecording } from "./recording.ts";
@@ -79,10 +79,12 @@ async function check(isRecording: boolean): Promise<void> {
         await checkMeasurements(browser, report);
         await checkLog(browser, report, recorded[2]);
         await checkFirstVisit(browser, report, recorded[2]);
+        await checkSize(browser, report, recorded[2]);
         await checkResetEverything(browser, report, recorded[2]);
         await checkFamous(browser, report);
         await checkCycle(browser, report);
         await checkTitle(browser, report, recorded[3]);
+        await checkNames(browser, report, recorded[3]);
         await checkTabs(browser, report);
     } catch (error) {
         problems.push(error instanceof Error ? error.message : String(error));

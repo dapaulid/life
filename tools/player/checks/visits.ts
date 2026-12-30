@@ -70,8 +70,8 @@ export async function checkFirstVisit(browser: Browser, report: Report, world: R
     });
     report(first.url.endsWith(".html") && restarted == first.url,
         "the address stays empty for a bookmark, as long as nothing is changed");
-    report(["size", "rule", "initial", "view", "colors", "fade", "speed"].every(name => filled.includes(`${name}=`)) &&
-        !filled.includes("legend"), "then it says all that others need to see the same");
+    report(["size", "name", "view", "colors", "fade", "speed"].every(name => filled.includes(`${name}=`)) &&
+        !/legend|rule|initial/.test(filled), "then it says all that others need to see the same");
     // open() has other settings in the browser, so this is somebody else who gets the link
     await browser.open(filled);
     report(isDefault(await inPage(browser, look)), "a link shows everybody the same, whatever they prefer");
@@ -99,6 +99,26 @@ export async function checkFirstVisit(browser: Browser, report: Report, world: R
     await browser.open(`${PLAYER}?rule=${world.rule}`);
     const { size, initial } = await inPage(browser, ({ player }) => player.world.config);
     report(size == "256" && initial == "bigbang", "old links that leave out something still lead to the same world");
+}
+
+export async function checkSize(browser: Browser, report: Report, world: RecordedWorld): Promise<void> {
+    const sizeOf = async (address: string) => {
+        await browser.open(address, { keepsSettings: true });
+        return await inPage(browser, ({ player }) => player.world.width);
+    };
+    await browser.open(PLAYER, { isFirstVisit: true });
+    const first = await inPage(browser, ({ player, choose }) => {
+        const { width } = player.world;
+        choose("cbxSize", 128);
+        return width;
+    });
+    const empty = await sizeOf(PLAYER), named = await sizeOf(`${PLAYER}?name=creatures`);
+    const linked = await sizeOf(`${PLAYER}?name=creatures&size=64`), again = await sizeOf(PLAYER);
+    report(first == 512 && empty == 128 && named == 128, "the size is as chosen before, at first 512");
+    report(linked == 64 && again == 128, "a link with a size counts, but is not remembered");
+    report(await sizeOf(`${PLAYER}?rule=${world.rule}`) == 256, "an old link without a size still means 256");
+    await inPage(browser, ({ choose, element }) => choose("cbxSize", element("cbxSize").querySelector("option:last-child")!.getAttribute("value")!));
+    report(await sizeOf(PLAYER) == 128, "a size that may freeze the page is not remembered");
 }
 
 export async function checkResetEverything(browser: Browser, report: Report, world: RecordedWorld): Promise<void> {

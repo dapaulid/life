@@ -146,9 +146,13 @@ def test_refuses_too_much_before_reading_it(server: PlayerServer) -> None:
     connection = HTTPConnection("127.0.0.1", server.server_port, timeout=10)
     connection.putrequest("POST", "/phone/log")
     connection.putheader("Content-Type", JSON)
-    connection.putheader("Content-Length", str(serve.MAX_REPORT_BYTES + 1))
+    connection.putheader("Content-Length", str(serve.MAX_PICTURE_BYTES + 1))
     connection.endheaders()
     assert connection.getresponse().status == 413
+
+
+def test_a_report_may_not_be_as_large_as_a_picture(server: PlayerServer) -> None:
+    assert post(server, "/phone/log", "[" + " " * serve.MAX_REPORT_BYTES + "]") == 413
 
 
 def test_a_second_server_leaves_the_logs_of_the_first_alone(

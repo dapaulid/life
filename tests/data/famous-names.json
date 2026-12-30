@@ -1,0 +1,54 @@
+{
+  "creatures": {
+    "initial": "invbang",
+    "rule": "8Mb3x0gx501qDHgwg20l0i0w2cskgbya1EwdipQ8wA8n8rgkE74Awa0hh5Gh81F1g7ggM96125s18R080B7wB3"
+  },
+  "dandelion": {
+    "initial": "invbang",
+    "rule": "238A4006z8w50011h4e01Uw1wxNMxM9w8wgk6wI8h0Ax4l1a1g10c4ha8W18.222gx0k8Ew4s00Ew8wg0jwjg3"
+  },
+  "crystals": {
+    "initial": "invbang",
+    "rule": "02050y1020ew94hxpwd86yKD.Ax-zZAxj92AEIc6xw05hi918EB0I61gpi1VgOmif9gACw0GJ0w4CnF0gBcp72"
+  },
+  "last-embers": {
+    "initial": "invbang",
+    "rule": "8j45QGp6b4GCM120B41Aay030xA0D01k2w0rg0qVcxy14CS160Ew1iE3Eis8na2e2g0ao2LxoN024za0yA8Eb2"
+  },
+  "roadworks": {
+    "initial": "invbang",
+    "rule": "wjCIy001z501xp4aba0mqM8A0kNygEwgH2wg4sw01g0b82Aop2aS140M0g42k0M4Lx00go0ki00M50419kRQ42"
+  },
+  "mirage": {
+    "initial": "invbang",
+    "rule": "0F8gAwABlG8Fk4wx5g016w00w1w8021O148Wwcy72825wag05lB0w4b0gw00w800dC8a6223M800000c800002"
+  },
+  "smokers": {
+    "initial": "invbang",
+    "rule": "020l221g20ew84txpQd86OKL.Ax-zZAxj92CFIcAN20BNq89xEB0KD1gtilVkOmif90wBw0UJ1wJCnLioBat72"
+  },
+  "campfires": {
+    "initial": "invbang",
+    "rule": "w0B2xhe0c45gyBa3n0c1qi8c5ei440eg8501hw0054172iy0C0q8dCkkg4wx0Dsj0550gF50908i000A22oiE2"
+  },
+  "loom": {
+    "initial": "invbang",
+    "rule": "818o0q02hba00E2g28a84D1sgdw280hMwkUG02gcA00a80G2w040o70AEBc8w2zeM0wEc4m0w8GM121o4iMO22"
+  },
+  "nomads": {
+    "initial": "invbang",
+    "rule": "w3zM7006P00kh407SB82i0y42C6zwwew88E520C8y4w65Sgk4yj18kG4mAqkAr0XwG4C0810480w000200O002"
+  },
+  "footbridge": {
+    "initial": "invbang",
+    "rule": "00g0901005000w002000040E4000ww008M4800400000020g0g000000808000i80gw0g0h000010w00004082"
+  },
+  "minuet": {
+    "initial": "invbang",
+    "rule": "2a0H0070C30l1k0220100g0Dg6oy3wy8x1pg0191e0461401h0i004Soa80o0mg2h2w110c1p85cwcxM0g4gQ2"
+  },
+  "pyramids": {
+    "initial": "invbang",
+    "rule": "8g800agj0g2w1k0tw61c40E010q1NEe8xwl6cqg7021ki1cqo8C5kl47k4omIC009hE46p8f5Iqc8u8w01yxC2"
+  }
+}

@@ -32,7 +32,11 @@ export async function checkRuleButtons(browser: Browser, report: Report, world: 
         const states = () => Array.from(player.getCurrentState(), isAlive);
         const entered = () => element("edtRule").value + " " + element("cbxInitial").value;
         // a new world has begun, and the link leads to it
-        const isNew = () => player.world.tick == 0 && location.search.includes(element("edtRule").value);
+        const isNew = () => {
+            const famous = element("cbxFamous").value; // the inverse of a world may be a famous one
+            const expected = famous ? `name=${famous}` : `rule=${element("edtRule").value}`;
+            return player.world.tick == 0 && location.search.includes(expected);
+        };
         const press = (id: string) => {
             player.step(1);
             click(id);
@@ -91,15 +95,23 @@ export async function checkFamous(browser: Browser, report: Report): Promise<voi
         choose("cbxFamous", "smokers");
         const smokers = look();
         choose("cbxSize", 128);
+        const waiting = { size: player.world.width, address: location.search };
         click("btnResetWorld");
         const smaller = look();
+        choose("cbxFamous", "creatures");
+        const other = look();
+        choose("cbxFamous", "smokers");
         click("btnMutate");
-        return { before, names, worlds, smokers, smaller, mutated: look() };
+        return { before, names, worlds, smokers, waiting, smaller, other, mutated: look() };
     });
     report(seen.names.length > 0 && seen.worlds.every(({ chosen, title, tick, initial }, i) =>
         chosen == seen.names[i] && title == seen.names[i] && tick == 0 && initial == "invbang"),
         "each world of the hall of fame can be chosen");
-    report(seen.smokers.size == 512 && seen.smaller.size == 128 && seen.smaller.chosen == "smokers",
-        "in its own size, but it is still the same in another one");
+    report(seen.names[0] == "creatures", "first of all the creatures, they were the first");
+    report(seen.smaller.size == 128 && seen.smaller.chosen == "smokers", "a world is still the same in another size");
+    report([seen.before, ...seen.worlds, seen.smokers].every(({ size }) => size == 256) && seen.other.size == 128,
+        "all worlds have the size that was chosen");
+    report(seen.waiting.size == 256 && seen.waiting.address.includes("size=256"),
+        "the address tells the size of the world we see, not of the next one");
     report(seen.before.chosen == "" && seen.mutated.chosen == "", "other worlds are not in there");
 }

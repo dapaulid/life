@@ -1,7 +1,7 @@
 // Links to a moment of a world, the title of the page, and several tabs.
 
 import { type Browser, waitFor } from "../browser.ts";
-import { inPage } from "../page.ts";
+import { inPage, type PageTools } from "../page.ts";
 import { PLAYER } from "../paths.ts";
 import { linkTo, type RecordedWorld, sha256 } from "../recording.ts";
 import type { Report } from "../report.ts";
@@ -70,6 +70,49 @@ export async function checkTitle(browser: Browser, report: Report, { rule }: Rec
     titles.push(await titleAfter("btnResetWorld"));
     report(titles.join() == "find-00008,CA2D Player,race",
         "the title is the name of the world, until it becomes another one");
+}
+
+// A world of the hall of fame needs only its name.
+export async function checkNames(browser: Browser, report: Report, { rule }: RecordedWorld): Promise<void> {
+    const look = ({ player, element }: PageTools) => ({
+        address: location.search, title: document.title, chosen: element("cbxFamous").value,
+        rule: player.world.config.rule, initial: player.world.config.initial, tick: player.world.tick,
+        complaint: element("console").textContent,
+    });
+    const open = async (search: string) => {
+        await browser.open(`${PLAYER}?${search}`);
+        return await inPage(browser, look);
+    };
+    const named = await open("name=creatures&size=64&tick=20");
+    report(named.chosen == "creatures" && named.title == "creatures" && named.initial == "invbang" && named.tick == 20 &&
+        named.address.startsWith("?name=creatures&size=64") && !/rule|initial/.test(named.address) && !named.complaint,
+        "the name of a famous world is enough");
+    const old = await open(`size=64&initial=invbang&rule=${named.rule}`);
+    report(old.address.includes("name=creatures") && !/rule|initial/.test(old.address) && old.rule == named.rule,
+        "a link with its rule still works, and becomes shorter");
+    const scene = await open(`size=64&initial=invbang&rule=${named.rule}&name=my-scene`);
+    report(scene.title == "my-scene" && /name=my-scene/.test(scene.address) && scene.address.includes("rule="),
+        "with a name of its own it keeps both");
+
+    const [mutated, started] = await inPage(browser, ({ choose, click }) => {
+        choose("cbxFamous", "creatures");
+        click("btnMutate");
+        const mutated = location.search;
+        choose("cbxFamous", "creatures");
+        choose("cbxInitial", "random");
+        click("btnResetWorld");
+        return [mutated, location.search];
+    });
+    report([mutated, started].every(address => /rule=.+/.test(address) && /initial=/.test(address) && !address.includes("name=")),
+        "with another rule or start the address tells both, and no name");
+
+    const wrong = await open(`name=creatures&rule=${rule}`);
+    report(wrong.rule == rule && wrong.chosen == "", "a rule counts more than a name");
+    for (const name of ["nobody", "toString"]) {
+        const unknown = await open(`name=${name}`);
+        report(unknown.chosen == "smokers" && unknown.title == "smokers" && unknown.complaint!.includes(name),
+            `a name that nobody knows is told, "${name}"`);
+    }
 }
 
 export async function checkTabs(browser: Browser, report: Report): Promise<void> {

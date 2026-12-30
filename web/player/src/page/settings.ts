@@ -5,6 +5,7 @@ import type { LinkParams } from "./link";
 
 // as in the address, so all of it is text
 export interface Settings {
+    size: string; // of all worlds, so that they can be compared
     view: string; // "donut" or "square"
     colors: string;
     fade: string; // "1" or "0", as for the others that are on or off
@@ -16,8 +17,8 @@ export interface Settings {
 export type SettingName = keyof Settings;
 
 // Always in the address, so that a link shows everybody the same.
-type Look = Pick<Settings, "view" | "colors" | "fade" | "speed">;
-export const DEFAULT_LOOK: Look = { view: "donut", colors: "kinds", fade: "1", speed: "50" };
+type Look = Pick<Settings, "size" | "view" | "colors" | "fade" | "speed">;
+export const DEFAULT_LOOK: Look = { size: "512", view: "donut", colors: "kinds", fade: "1", speed: "50" };
 
 // Depend on the screen, so they are only in the address if somebody has chosen them.
 const DEFAULT_PANELS = {
@@ -28,6 +29,7 @@ const DEFAULT_PANELS = {
 // anybody can write an address
 const isFlag = (text: string) => text == "0" || text == "1";
 const IS_VALID: Record<SettingName, (text: string) => boolean> = {
+    size: text => Number(text) > 0,
     view: text => ["donut", "square"].includes(text),
     colors: text => ["things", "kinds", "story", "ancestry"].includes(text),
     fade: isFlag,

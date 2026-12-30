@@ -35,6 +35,7 @@ interface Actions {
     random(): void;
     labelPatterns(): void;
     saveWorld(): void;
+    keepSize(size: string): void;
     keepSetting(name: SettingName, value: string): void;
     resetEverything(): void;
 }
@@ -116,6 +117,11 @@ export class Controls {
         this.cbxFade.addEventListener("input", () => actions.keepSetting("fade", toFlag(this.isFading)));
         this.cbxLegend.addEventListener("input", () => actions.keepSetting("legend", toFlag(this.cbxLegend.checked)));
         this.cbxColors.addEventListener("input", () => actions.keepSetting("colors", this.colorMode));
+        this.cbxSize.addEventListener("input", () => {
+            if (this.worldSize <= MAX_HARMLESS_SIZE) { // otherwise every visit might freeze
+                actions.keepSize(this.cbxSize.value);
+            }
+        });
 
         window.addEventListener("keydown", e => handleKey(e, actions));
     }

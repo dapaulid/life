@@ -139,6 +139,9 @@ class _Handler(SimpleHTTPRequestHandler):
         self.send_error(HTTPStatus.METHOD_NOT_ALLOWED)
 
     def do_POST(self) -> None:
+        body = self._read_body()
+        if body is None:
+            return
         name, path = self._split_path()
         if name is None:
             return
@@ -146,27 +149,37 @@ class _Handler(SimpleHTTPRequestHandler):
         logs = self.server.logbook
         _, _, kind = path.partition("/picture/")
         if path == "/log":
-            body = self._read_body("application/json", MAX_REPORT_BYTES)
-            if body is not None:
+            if self._accepts("application/json", body, MAX_REPORT_BYTES):
                 self._write_report(logs, name, body)
         elif logbook.is_name(kind):
-            body = self._read_body("image/png", MAX_PICTURE_BYTES)
-            if body is not None:
+            if self._accepts("image/png", body, MAX_PICTURE_BYTES):
                 self._save_picture(logs, name, kind, body)
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
 
-    def _read_body(self, content_type: str, max_bytes: int) -> bytes | None:
-        """None if it is refused, which is answered here."""
+    def _read_body(self) -> bytes | None:
+        """Before any answer, also a refusal: if we close the connection with something
+        left to read, Windows may cut it off before the answer has arrived.
+        None if there is no telling its size or it is too large, which is answered here."""
         length = self.headers.get("Content-Length", "")
-        # A page from elsewhere may only send these types if we allowed it, which we do not.
-        if self.headers.get_content_type() != content_type or not length.isdecimal():
+        if not length.isdecimal():
             self.send_error(HTTPStatus.BAD_REQUEST)
-        elif int(length) > max_bytes:
+        elif int(length) > MAX_PICTURE_BYTES:
             self.send_error(HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
         else:
             return self.rfile.read(int(length))
         return None
+
+    def _accepts(self, content_type: str, body: bytes, max_bytes: int) -> bool:
+        """If not, it is answered here."""
+        # A page from elsewhere may only send these types if we allowed it, which we do not.
+        if self.headers.get_content_type() != content_type:
+            self.send_error(HTTPStatus.BAD_REQUEST)
+        elif len(body) > max_bytes:
+            self.send_error(HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+        else:
+            return True
+        return False
 
     def _write_report(self, logs: Logbook, name: str, body: bytes) -> None:
         try:

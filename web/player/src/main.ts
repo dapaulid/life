@@ -35,7 +35,7 @@ const MAX_CLICK_REACH = 64;
 
 // --- Start --------------------------------------------------------------------
 
-const link = readLink(DEFAULT_CONFIG, FIRST_WORLD);
+const link = readLink(DEFAULT_CONFIG, FIRST_WORLD, findFamous);
 if (link.tab) {
     closeOlderTabs(link.tab);
 }
@@ -62,6 +62,7 @@ const controls = new Controls({
     random,
     labelPatterns,
     saveWorld: () => downloadAsJson(config, config.rule),
+    keepSize,
     keepSetting,
     resetEverything,
 });
@@ -74,16 +75,16 @@ const { viewPort } = renderer;
 controls.offerChoices(gl.getParameter(gl.MAX_TEXTURE_SIZE), HALL_OF_FAME);
 const settings = chooseSettings(link);
 controls.enterSettings(withDefaultPanels(settings));
-updateLink({ ...settings });
-controls.enterConfig(link);
+updateLink({ name: link.name, ...settings });
+let config: WorldConfig = { rule: link.rule, initial: link.initial, size: settings.size }; // of the world we see
+controls.enterConfig(config);
 changeFade();
 if (settings.view == "donut") {
     viewPort.toggleDonut();
 }
 controls.showView(viewPort.isDonut);
 
-// of the world we see; the name comes from the link, until it becomes another world
-let config: WorldConfig = link;
+// from the link, until it becomes another world
 let name = link.name ?? null;
 
 let lastRate = 0; // ticks per second
@@ -137,9 +138,14 @@ function createWorld(rule: Rule): World {
     if (old.rule != config.rule || old.initial != config.initial) {
         name = null;
     }
-    // a moment of the world before means nothing in this one
-    updateLink({ ...config, tick: null, x: null, y: null, width: null, height: null, name });
     const famous = famousName(config);
+    const { size, initial, rule: code } = config;
+    const isNameEnough = famous && (!name || name == famous);
+    updateLink({
+        size, ...(isNameEnough ? { name: famous, initial: null, rule: null } : { name, initial, rule: code }),
+        // a moment of the world before means nothing in this one
+        tick: null, x: null, y: null, width: null, height: null,
+    });
     controls.showFamous(famous);
     document.title = name || famous || exampleName(config.rule) || DEFAULT_TITLE;
     return new World(gl, cellPrograms, rule, controls.worldSize, config.initial);
@@ -157,7 +163,7 @@ function createDefaultWorld(): World {
 function chooseFamous(famous: string): void {
     const world = findFamous(famous);
     if (world) {
-        controls.enterConfig(world);
+        controls.enterConfig({ ...world, size: controls.config.size });
         reset();
     }
 }
@@ -343,6 +349,12 @@ function keepSetting(name: SettingName, value: string): void {
     rememberSetting(name, value);
     log("setting", { [name]: value });
     updateLink({ [name]: value });
+}
+
+// The address keeps the size of the world we see until there is a new one.
+function keepSize(size: string): void {
+    rememberSetting("size", size);
+    log("setting", { size });
 }
 
 // As on the first visit. By loading the page again, so that the browser can go back

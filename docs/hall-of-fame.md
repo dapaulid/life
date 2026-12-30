@@ -10,7 +10,19 @@ Story: ticks until the world repeats itself. Alive: share of living cells at tic
 
 ## Dani's favorites
 
-From the first night (2026-12-28), the best one first; `smokers` came a day later, and `creatures` is much older than all of them.
+`creatures` was the first of all, in 2020. The others are from the first night (2026-12-28), the best one first; `smokers` came a day later.
+
+### creatures
+
+Found by Dani in 2020, "Reproduction!"
+
+The reason to go on in 2020, and Dani is attached to it. Fallers, walkers, blinkers and jellyfish, and mothers that bear walkers; more about them in [concept.md](concept.md#creatures). Here as inv bang, so that the creatures are made of cells. As big bang it is the same world, but they are holes in a full area.
+
+[![creatures](images/favorites/creatures.png)](../web/player/index.html#size=256&initial=invbang&rule=8Mb3x0gx501qDHgwg20l0i0w2cskgbya1EwdipQ8wA8n8rgkE74Awa0hh5Gh81F1g7ggM96125s18R080B7wB3&name=creatures&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| mothers | 3050 | 0.55% | 2 | 3 | 3 |
 
 ### dandelion
 
@@ -83,18 +95,6 @@ Bred on 2026-12-29 by two Claudes, three flips away from `find-19638`, a descend
 | Category | Story | Alive | Directions | Velocities | Mothers |
 | --- | --- | --- | --- | --- | --- |
 | several-directions | over 5000 | 2.64% | 2 | 3 | 0 |
-
-### creatures
-
-Found by Dani in 2020, "Reproduction!"
-
-The reason to go on in 2020, and Dani is attached to it. Fallers, walkers, blinkers and jellyfish, and mothers that bear walkers; more about them in [concept.md](concept.md#creatures). Here as inv bang, so that the creatures are made of cells. As big bang it is the same world, but they are holes in a full area.
-
-[![creatures](images/favorites/creatures.png)](../web/player/index.html#size=256&initial=invbang&rule=8Mb3x0gx501qDHgwg20l0i0w2cskgbya1EwdipQ8wA8n8rgkE74Awa0hh5Gh81F1g7ggM96125s18R080B7wB3&name=creatures&tab=favorites)
-
-| Category | Story | Alive | Directions | Velocities | Mothers |
-| --- | --- | --- | --- | --- | --- |
-| mothers | 3050 | 0.55% | 2 | 3 | 3 |
 
 ## Claude's favorites
 

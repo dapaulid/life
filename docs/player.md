@@ -199,13 +199,16 @@ Rejected: a button with an arrow to fold the rule away, it looked like a list to
 
 | Group | What | In the address | Remembered by the browser |
 |---|---|---|---|
-| world: what do I see? | `rule`, `initial`, `size`, `name` | always | no. Without a world in the link: `smokers` |
-| look: how do I see it? | `view` (`donut` or `square`), `colors`, `fade` (`1` or `0`), `speed` (ticks per second) | always, the player completes it | yes, what the user changes. Defaults: donut, Kinds, fade, 50 |
+| world: what do I see? | `name` for a world of the hall of fame, `rule` and `initial` for all others (there, `name` is only a title) | always | no. Without a world in the link: `smokers` |
+| look: how do I see it? | `size`, `view` (`donut` or `square`), `colors`, `fade` (`1` or `0`), `speed` (ticks per second) | always, the player completes it | yes, what the user changes. Defaults: 512, donut, Kinds, fade, 50 |
 | panels | `legend`, `showrule` (`1` or `0`) | only if somebody chose them, because the default depends on the screen | yes, too |
 | moment: when and where? | `tick`, `x`, `y`, `width`, `height` | only in links from `pls view`, until the world is reset | no |
 
 * **A link does not change what the browser remembers**, only the user does. So one look at a link of somebody else does not spoil the own settings.
-* **Links of the hall of fame, the finds and `pls view` say nothing about the look.** So all of them open as last chosen, for example as a square for examining the finds of a night (Dani). Only a link to an area is always a square, because the donut cannot show an area.
+* **Links of the hall of fame, the finds and `pls view` say nothing about the look, except for the size.** So all of them open as last chosen, for example as a square for examining the finds of a night (Dani). Only a link to an area is always a square, because the donut cannot show an area.
+* **The size belongs to the look** (Dani, 2026-12-30): choosing another world keeps it. Before, each world had its own, and beside `smokers` at 512 all others looked unfairly coarse. The size in `data/worlds/` is for Python only. The browser does not remember sizes marked with ⚠️, otherwise every visit might freeze.
+* **A name is enough** (Dani, 2026-12-30): `?name=creatures&size=512`. With another rule or start, the address says both and the name is gone. If a link has a rule and a name, the rule counts. So a name must never get another rule, `tests/data/famous-names.json` guards that. A name that nobody knows is told on the page.
+* **Links with a rule but without a size** still mean 256, see below: the only exception, for old links.
 * **The speed is in ticks per second**, not the position of the slider, so that links stay right when the steps of the slider change.
 * **An empty address stays empty** as long as everything is as on the first visit, so that it can become a bookmark (Dani). With the first change it says everything.
 * **The button 💥 empties both**, the address and what the browser remembers: exactly what somebody sees who comes from GitHub for the first time (Dani). The page is loaded again, so the browser can go back to the world before, but the settings are gone. 💥 like the big bang; a broom 🧹 looked like a paintbrush beside the colors.

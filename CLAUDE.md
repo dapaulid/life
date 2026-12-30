@@ -74,7 +74,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `web/player/src/stopwatch.ts`, `page/measurements.ts` | how long each step takes, as a table over the picture with `measure=SECONDS` in the address; for phones |
 | `web/player/src/page/log.ts`, `look.ts`, `moments.ts` | tells `pls serve` what happens, never anybody else; the button to show Claude something; what is to be seen while paused |
 | `web/player/src/shaders/`, `gl/` | the simulation itself runs in the fragment shader (`ca2d-frag.ts`); small helpers for WebGL |
-| `web/player/src/hall-of-fame.ts` | the worlds that can be chosen in the player, taken from `data/worlds/`. A new one in `docs/hall-of-fame.md` has to be added here, too; a test compares them |
+| `web/player/src/hall-of-fame.ts` | the worlds that can be chosen in the player, taken from `data/worlds/`. A new one in `docs/hall-of-fame.md` has to be added here, too, and to `tests/data/famous-names.json`; tests compare them. A name must never change its rule, links contain only the name |
 | `web/player/src/examples.json`, `coloring.json` | example rules; colors of the labels and how far apart the cells of a thing may be. Python reads them, too |
 | `package.json`, `package-lock.json`, `tsconfig.json` | only for `pls build` and the type check: esbuild and TypeScript |
 | `web/player_old/` | first JavaScript version, kept as a memory |

@@ -16,9 +16,10 @@ import roadworks from "../../../data/worlds/invbang/roadworks.json";
 import smokers from "../../../data/worlds/invbang/smokers.json";
 import type { WorldConfig } from "./page/link";
 
+// Links may contain only the name. So a name has to lead to the same world forever.
 export const HALL_OF_FAME: Record<string, Record<string, WorldConfig>> = {
     "Dani's favorites": {
-        dandelion, crystals, "last-embers": lastEmbers, roadworks, mirage, smokers, creatures,
+        creatures, dandelion, crystals, "last-embers": lastEmbers, roadworks, mirage, smokers,
     },
     "Claude's favorites": {
         campfires, loom, nomads, footbridge, minuet, pyramids,
@@ -26,14 +27,14 @@ export const HALL_OF_FAME: Record<string, Record<string, WorldConfig>> = {
 };
 
 // what somebody sees who comes without a link
-export const FIRST_WORLD = HALL_OF_FAME["Dani's favorites"].smokers;
+export const FIRST_WORLD = "smokers";
 
 export function findFamous(name: string): WorldConfig | undefined {
-    return Object.values(HALL_OF_FAME).find(worlds => name in worlds)?.[name];
+    return Object.values(HALL_OF_FAME).find(worlds => Object.hasOwn(worlds, name))?.[name];
 }
 
 // the size does not matter, a world keeps its name in a larger one
-export function famousName({ rule, initial }: WorldConfig): string | undefined {
+export function famousName({ rule, initial }: Omit<WorldConfig, "size">): string | undefined {
     return Object.values(HALL_OF_FAME).flatMap(worlds => Object.entries(worlds))
         .find(([, world]) => world.rule == rule && world.initial == initial)?.[0];
 }
