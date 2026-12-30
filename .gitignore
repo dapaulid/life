@@ -4,6 +4,7 @@ debug.log
 build/
 scratchpad/
 finds/
+logs/
 .venv/
 .claude/worktrees/
 node_modules/

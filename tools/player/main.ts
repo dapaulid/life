@@ -18,6 +18,7 @@ import { checkLayout } from "./checks/layout.ts";
 import { checkMoment, checkTabs, checkTitle } from "./checks/links.ts";
 import { checkMarks } from "./checks/marks.ts";
 import { checkAlive } from "./checks/alive.ts";
+import { checkLog } from "./checks/log.ts";
 import { checkMeasurements } from "./checks/measure.ts";
 import { checkFamous, checkRuleButtons, checkWrongRules } from "./checks/rules.ts";
 import { checkClicks, checkDonutClicks, checkPursuit } from "./checks/pursuit.ts";
@@ -76,6 +77,7 @@ async function check(isRecording: boolean): Promise<void> {
         await checkSettings(browser, report);
         await checkLayout(browser, report, recorded[2]);
         await checkMeasurements(browser, report);
+        await checkLog(browser, report, recorded[2]);
         await checkFirstVisit(browser, report, recorded[2]);
         await checkResetEverything(browser, report, recorded[2]);
         await checkFamous(browser, report);

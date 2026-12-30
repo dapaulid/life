@@ -110,7 +110,31 @@ On Dani's iPhone 16, `smokers` fell from 50 to about 20 ticks per second after 2
 
 **So the CPU calculates the living cells itself** (`alive-ticker.ts`), and the GPU is only asked where they are not known: at the start, after a jump in time, and after coloring patterns. It takes 0.2 ms per tick at size 512 and 0.8 ms at 1024. On the PC the player is as fast as before: what it no longer waits for, it calculates (`pls bench`, 1024 after the big bang 10.6 instead of 10.1 ms, within the usual differences). The iPhone now stays at 50 ticks per second, even at size 1024 (Dani). `pls player` compares CPU and GPU, because if they ever differed, the colors would be wrong. Rejected: reading in the background (WebGL 2), the colors would come too late, or each tick would have to wait anyway.
 
-`pls phone` shows the player on the phone without publishing it, and `measure=5` in the address tells every 5 seconds how long each step takes. The GPU works later than it is asked to, so its time shows up in the step that waits for it, formerly in reading. That is why painting and following can be left out there.
+`pls serve` (formerly `pls phone`) shows the player on the phone without publishing it, and `measure=5` in the address tells every 5 seconds how long each step takes. The GPU works later than it is asked to, so its time shows up in the step that waits for it, formerly in reading. That is why painting and following can be left out there.
+
+## The log (since 2026-12-30)
+
+So that Dani can ask "What is this?" without a screenshot, and Claude can see what happens on a phone. An idea by Dani. `pls serve` offers the player, and the player tells it what happens:
+
+```
+time             tick  what      details
+14:32:07.120        0  world     name=smokers size=512 start=invbang rule=020l22...
+14:32:41.480     1840  paused    view=square at=57,-112 width=64 height=48 checksum=058b028f
+14:32:44.007     1840  click     at=61,-109 thing=true
+```
+
+* **The name in the address is the folder:** `http://.../flicker-test/` writes to `logs/current/flicker-test/log.txt`. Not a parameter: it is shorter to type, survives the button that resets everything, and does not get into links for others. The browser remembers settings per path, so a new name is always a first visit.
+* **`current/` is always the latest run.** The next start moves it to a folder named after the time it began, which stands in `started.txt`. Nothing is deleted.
+* **A paused world is written down once the view rests for 0.3 seconds**, with all that `pls view` needs. The checksum tells that both show the same cells. On the donut it only has the spot that faces us, no area.
+* **A new kind of event is one line:** `log("anything", { a: 1 })`. The server does not know the kinds. Also `console.log()` and errors get there.
+* **Only our server switches it on**, with a tag it adds to the page. The public player and the one from disk never send anything (checked by `pls player`).
+* The server tells the time, because the clock of a phone may be wrong. It takes at most 20 MB per name, and only from its own pages.
+
+| Rejected | Why |
+|---|---|
+| JSON lines | harder to read than a table (Dani), and nothing in there is nested |
+| the name of the device as folder | has to be guessed, and says less than a name we choose (Dani) |
+| each tick, each movement of the mouse | slows down, and the ticks can be calculated |
 
 ## Following a thing
 
@@ -198,5 +222,7 @@ Wishes by Dani and ideas by Claude, one after the other. What can be seen is pro
 | click on a thing on the donut | done, see "Following a thing" |
 | tidy up the controls, a legend for the colors | done, see "The controls" |
 | what a picture looks like in the address, too, so that a link shows everybody the same (Dani, 2026-12-29) | done, see "What a link says" |
-| coordinates under the mouse | idea |
-| following a thing with the finger on a phone | not checked on purpose yet; `pls phone` shows the player there |
+| coordinates under the mouse, to show Claude a spot | dropped (2026-12-30): rule, size and tick would still be missing. Instead, see "The log" |
+| tick and area in the address while paused, to show friends a moment | idea |
+| a picture of the canvas in the log, for mistakes in the display | idea |
+| following a thing with the finger on a phone | not checked on purpose yet; `pls serve` shows the player there |

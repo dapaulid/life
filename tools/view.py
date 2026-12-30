@@ -39,7 +39,7 @@ from bigbang.scenes import Scene, SceneError
 from bigbang.species import SpeciesError
 from bigbang.tracks import STREAM_TICKS
 from bigbang.views import film, magnifier, portraits, trail
-from bigbang.world import MIN_SIZE, Start, World
+from bigbang.world import MIN_SIZE, Start, World, checksum
 
 FILM_TICKS = 100
 TRAIL_TICKS = 60
@@ -123,8 +123,8 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
         area = area or whole_world(stored.size)
         frames = _play(stored, options.film, ticks)
         if options.save:
-            checksum = scenes.checksum(frames, area)
-            new = Scene(options.save, options.about, stored, options.film, ticks, area, checksum)
+            shown = scenes.checksum(frames, area)
+            new = Scene(options.save, options.about, stored, options.film, ticks, area, shown)
             try:
                 print(f"saved as {scenes.save(new, folders.scenes)}")
             except SceneError as error:
@@ -219,7 +219,10 @@ def _show_magnifier(stored: StoredWorld, first_tick: int, ticks: int, area: Area
     world = World(stored.rule, stored.size, stored.start)
     world.advance(first_tick)
     area = area or busiest_area(world.cells, *_default_size(stored))
-    print(f"alive: {world.alive_count}, area around {area.x} {area.y}")
+    print(
+        f"alive: {world.alive_count}, checksum {checksum(world.cells)}, "
+        f"area around {area.x} {area.y}"
+    )
     print()
     print(magnifier.render(list(world.frames(ticks)), first_tick, area))
     return area

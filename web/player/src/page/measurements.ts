@@ -1,6 +1,7 @@
 import { type LeftOut, experiment } from "../coloring";
 import { stopwatch, type Task } from "../stopwatch";
 import { findElement } from "./elements";
+import { log } from "./log";
 
 // A table over the picture, only with measure=SECONDS in the address: every so many
 // seconds a line that tells how long everything took. For phones, which have no tools
@@ -38,6 +39,7 @@ export function showMeasurements(intervalSeconds: number, onChoice: () => void):
     choice.addEventListener("change", () => {
         experiment.leftOut = choice.value as LeftOut;
         lines.push(CHOICES[experiment.leftOut] + ":");
+        log("measure", CHOICES[experiment.leftOut]);
         show();
         onChoice();
         stopwatch.takeLaps(); // starting again is not what we measure
@@ -47,7 +49,9 @@ export function showMeasurements(intervalSeconds: number, onChoice: () => void):
     show();
     setInterval(() => {
         const now = performance.now();
-        lines.push(measure(now - start, now - last));
+        const cells = measure(now - start, now - last);
+        lines.push(line(cells));
+        log("measure", Object.fromEntries(HEADER.map((title, i) => [title, cells[i]])));
         last = now;
         if (lines.length > FIRST_LINES + LAST_LINES) {
             lines = [...lines.slice(0, FIRST_LINES), ...lines.slice(-LAST_LINES)];
@@ -57,18 +61,18 @@ export function showMeasurements(intervalSeconds: number, onChoice: () => void):
 }
 
 // Milliseconds each time, on average. Busy: the share of the time in which our code runs or waits.
-function measure(sinceStart: number, elapsed: number): string {
+function measure(sinceStart: number, elapsed: number): string[] {
     const lapOf = stopwatch.takeLaps();
     const perSecond = (task: Task) => (lapOf(task).count / elapsed * 1000).toFixed(0);
     const busy = (lapOf("step").ms + lapOf("draw").ms) / elapsed;
-    return line([
+    return [
         (sinceStart / 1000).toFixed(0), perSecond("tick"), perSecond("draw"),
         ...COLUMNS.map(task => {
             const { count, ms } = lapOf(task);
             return count > 0 ? (ms / count).toFixed(1) : "-";
         }),
         `${(busy * 100).toFixed(0)}%`,
-    ]);
+    ];
 }
 
 function line(cells: string[]): string {

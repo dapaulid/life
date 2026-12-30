@@ -22,10 +22,10 @@ tasks:
     run: uv run python tools/breed.py
     output: stream
 
-  phone:
-    desc: show the player on a phone in the same WLAN, without publishing it, until Ctrl+C
+  serve:
+    desc: offer the player to this PC and to phones in the same WLAN, with logs in logs/current/, until Ctrl+C
     deps: [build]
-    run: uv run python tools/phone.py
+    run: uv run python tools/serve.py
     output: stream
 
   player:

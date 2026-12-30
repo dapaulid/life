@@ -4,8 +4,10 @@ import * as glx from "./gl/glx";
 import { famousName, findFamous, FIRST_WORLD, HALL_OF_FAME } from "./hall-of-fame";
 import { Controls } from "./page/controls";
 import { closeOlderTabs, type LinkParams, readLink, readMoment, updateLink, type WorldConfig } from "./page/link";
+import { log, setTickSource } from "./page/log";
 import { showMeasurements } from "./page/measurements";
 import { chooseSettings, forgetSettings, rememberSetting, type SettingName, withDefaultPanels } from "./page/settings";
+import { logMoments } from "./moments";
 import { Playback } from "./playback";
 import { ThingFollower } from "./things";
 import { Timer } from "./timer";
@@ -87,6 +89,10 @@ let pressed: { things: ThingFollower, id: number | null } | null = null; // see 
 const linkedRule = controls.readRule();
 const playback = new Playback(linkedRule ? createWorld(linkedRule) : createDefaultWorld(),
     controls.colorMode, controls.ticksPerSec, refresh);
+setTickSource(() => playback.world.tick);
+logWorld();
+logMoments(playback, viewPort);
+controls.canvas.addEventListener("webglcontextlost", () => log("lost-gpu"));
 refresh();
 controls.showRates(0, 0, false);
 setInterval(updateRates, 1000);
@@ -106,7 +112,13 @@ function reset(): void {
     const rule = controls.readRule();
     if (rule) { // otherwise the current world goes on
         playback.changeWorld(createWorld(rule), controls.colorMode);
+        logWorld();
     }
+}
+
+function logWorld(): void {
+    const { size, initial, rule } = config;
+    log("world", { name: document.title, size, start: initial, rule });
 }
 
 // the world that the controls describe, also as link and title
@@ -219,11 +231,18 @@ function clickCanvas(clientX: number, clientY: number): void {
     }
     const things = playback.coloring.watchThings();
     const id = pressed?.things == things ? pressed.id : findThing(things, clientX, clientY);
+    logClick(clientX, clientY, id != null);
     if (id == null) {
         playback.stopPursuit();
     } else {
         playback.pursue(id, [toCells(viewPort.focus[0]), toCells(viewPort.focus[1])]);
     }
+}
+
+function logClick(clientX: number, clientY: number, isOnThing: boolean): void {
+    const { size } = playback.world;
+    const at = viewPort.positionAt(clientX, clientY)?.map(x => Math.floor(toCells(x)) - size / 2);
+    log("click", { at: at?.join() ?? "outside", thing: isOnThing });
 }
 
 // the id of the thing closest to this point of the window, null if there is none
@@ -285,12 +304,14 @@ function toggleDonut(): void {
 // in the address for this world, and in the browser for links that leave it out
 function keepSetting(name: SettingName, value: string): void {
     rememberSetting(name, value);
+    log("setting", { [name]: value });
     updateLink({ [name]: value });
 }
 
 // As on the first visit. By loading the page again, so that the browser can go back
 // to the world that was here.
 function resetEverything(): void {
+    log("reset", "everything");
     forgetSettings();
     location.href = location.pathname;
 }

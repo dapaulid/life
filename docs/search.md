@@ -620,6 +620,6 @@ Check first, then build: the points have to put `creatures` and the world of `wa
 * **Mothers as a metric:** `pls species` recognizes them since 2026-12-26: a pattern whose own shape appears again in its future, with something added in each of the next 6 periods and all the rest unchanged. (With only 2 periods, patterns dragging something along passed as "faller mother".) A strict filter, but not enough alone, see the measurement above.
 * **Colors by species** in films: done (`--colors species`), because in late films everything around has the same label and is green. The colors of the player stay the default. Named species have a fixed color (`data/species/`), strong ones only: pink was too close to white, which means not recognized (Dani, 2026-12-26).
 * **Links to a moment:** done. `pls view` prints a link that opens the player at the same tick and area, paused. A local web server for this was built and dropped on the same day: VS Code shows the file in its integrated browser as well (Dani, 2026-12-26).
-* **Coordinates in the player** under the mouse, so that Dani can tell Claude a spot. Not decided.
+* **Coordinates in the player** under the mouse, so that Dani can tell Claude a spot: dropped for the log of `pls serve` (2026-12-30, see `player.md`).
 * **Replacing the search of 2020:** the files directly in `src/` stay until the new search takes over their job, then they go. `rule_gen.py` and the metrics are the parts worth a look.
 * **One file format** for `data/rules` and `data/worlds`. Not decided.

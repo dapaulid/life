@@ -1,0 +1,190 @@
+"""Offers the player of this folder to this computer and to phones in the same WLAN,
+without publishing it, and writes down what happens there.
+
+pls serve    until Ctrl+C
+
+The first part of the address is a name for the log, choose any:
+http://.../flicker-test/ writes to logs/current/flicker-test/log.txt
+
+Everybody in this network can open the player meanwhile, but only what is in web/player,
+and write to these logs.
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import socket
+import sys
+from collections.abc import Sequence
+from functools import partial
+from http import HTTPStatus
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from bigbang import logbook
+from bigbang.logbook import Event, Logbook
+
+PLAYER = Path(__file__).parents[1] / "web" / "player"
+PORT = 8100  # always the same, so that the address on the phone stays valid
+MEASURE_SECONDS = 5
+UNNAMED = "unnamed"
+MAX_REPORT_BYTES = 1_000_000
+MAX_AGE_MS = 24 * 60 * 60 * 1000
+# Only our server adds this, so the public player and the one from disk never send anything.
+LOG_SWITCH = '<meta name="log" content="log">'
+_HEAD = "<head>"
+# Reserved for documentation. Nothing is sent there, we only ask which way it would take.
+_SOMEWHERE = ("192.0.2.1", 9)
+
+
+def main(arguments: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="pls serve",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("--port", type=int, default=PORT, help="0 for any free one")
+    parser.add_argument("--logs", type=Path, default=logbook.FOLDER, help="folder for the logs")
+    options = parser.parse_args(arguments)
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(errors="replace")  # a phone may send what a terminal cannot show
+    try:
+        server = PlayerServer("", options.port)
+    except OSError as error:
+        print(f"Cannot offer the player: {error}. Is pls serve already running?", file=sys.stderr)
+        return 1
+    with server:
+        try:
+            # only now: if another server is running, these are its logs
+            server.logbook = Logbook(options.logs)
+        except OSError as error:
+            print(f"Cannot start a new log: {error}. Is a file in it still open?", file=sys.stderr)
+            return 1
+        port = server.server_port
+        print("Open in the browser (Ctrl+C ends it):")
+        print(f"  PC            http://localhost:{port}/pc/")
+        address = own_address()
+        if address:
+            phone = f"http://{address}:{port}/phone/"
+            print(f"  Phone         {phone}   (in the same WLAN)")
+            print(f"  Measurements  {phone}?measure={MEASURE_SECONDS}")
+        print(f"Any other name works, too. Logs: {server.logbook.folder / 'NAME' / 'log.txt'}")
+        print(flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print("Ended.")
+    return 0
+
+
+class PlayerServer(ThreadingHTTPServer):
+    # on Windows, a second server could take the same port without an error
+    allow_reuse_address = False
+    logbook: Logbook | None = None
+
+    def __init__(self, host: str, port: int) -> None:
+        super().__init__((host, port), partial(_Handler, directory=str(PLAYER)))
+
+
+def own_address() -> str | None:
+    """Address of this computer in the local network, None without a network."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        try:
+            probe.connect(_SOMEWHERE)
+        except OSError:
+            return None
+        return str(probe.getsockname()[0])
+
+
+def parse_report(body: bytes) -> list[Event]:
+    """Raises ValueError if it does not come from our player."""
+    try:
+        return [
+            Event(min(max(float(age), 0), MAX_AGE_MS), int(tick), str(what), str(details))
+            for age, tick, what, details in json.loads(body)
+        ]
+    except (TypeError, OverflowError, RecursionError) as error:
+        raise ValueError(f"not a report: {error}") from error
+
+
+# --- Internals ----------------------------------------------------------------
+
+
+class _Handler(SimpleHTTPRequestHandler):
+    def do_GET(self) -> None:
+        name, path = self._split_path()
+        if name is None:
+            return
+        if path in ("/", "/index.html"):
+            self._send_page()
+        else:
+            self.path = path
+            super().do_GET()
+
+    def do_HEAD(self) -> None:
+        self.send_error(HTTPStatus.METHOD_NOT_ALLOWED)
+
+    def do_POST(self) -> None:
+        name, path = self._split_path()
+        if name is None:
+            return
+        # A page from elsewhere may only send this type if we allowed it, which we do not.
+        is_json = self.headers.get_content_type() == "application/json"
+        length = self.headers.get("Content-Length", "")
+        if path != "/log" or not is_json or not length.isdecimal():
+            self.send_error(HTTPStatus.BAD_REQUEST)
+            return
+        if int(length) > MAX_REPORT_BYTES:
+            self.send_error(HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+            return
+        try:
+            events = parse_report(self.rfile.read(int(length)))
+        except ValueError:
+            self.send_error(HTTPStatus.BAD_REQUEST)
+            return
+        if isinstance(self.server, PlayerServer) and self.server.logbook:
+            for line in self.server.logbook.write(name, self.client_address[0], events):
+                print(f"{name:<12}  {line}", flush=True)
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self.end_headers()
+
+    def _split_path(self) -> tuple[str | None, str]:
+        """The name for the log and the path behind it. Without a name it is answered here."""
+        address = urlsplit(self.path)
+        name, slash, path = address.path.lstrip("/").partition("/")
+        if name and not logbook.is_name(name.lower()):
+            self.send_error(HTTPStatus.NOT_FOUND)
+        elif not slash:
+            query = f"?{address.query}" if address.query else ""
+            self.send_response(HTTPStatus.FOUND)
+            self.send_header("Location", f"/{name or UNNAMED}/{query}")
+            self.end_headers()
+        else:
+            return name.lower(), f"/{path}"
+        return None, ""
+
+    def _send_page(self) -> None:
+        page = (PLAYER / "index.html").read_text(encoding="utf-8")
+        content = page.replace(_HEAD, _HEAD + LOG_SWITCH, 1).encode()
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(content)))
+        self.end_headers()
+        self.wfile.write(content)
+
+    def end_headers(self) -> None:
+        self.send_header("Cache-Control", "no-store")  # otherwise the phone shows an old build
+        super().end_headers()
+
+    def list_directory(self, path: object) -> None:
+        self.send_error(HTTPStatus.NOT_FOUND)
+
+    def log_message(self, format: str, *args: object) -> None:
+        pass  # each file of the page would be a line
+
+
+if __name__ == "__main__":
+    sys.exit(main())

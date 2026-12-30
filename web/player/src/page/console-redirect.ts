@@ -1,6 +1,8 @@
 // Shows everything that goes to the console, and all errors, on the page. Has to
 // be the first import of main.ts to log the errors of all others.
 
+import { log } from "./log";
+
 const CONSOLE_ID = "console";
 
 type Verb = "error" | "warn" | "info" | "log";
@@ -48,7 +50,9 @@ function output(verb: Verb, args: unknown[]): void {
         }
         return arg;
     });
-    outputEntry({ verb, message: values.join(' ') });
+    const message = values.join(' ');
+    log(verb, message);
+    outputEntry({ verb, message });
 }
 
 function outputEntry(entry: Entry): void {

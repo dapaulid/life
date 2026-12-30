@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import zlib
 from collections.abc import Iterator
 from enum import StrEnum
 
@@ -59,6 +60,12 @@ class World:
     @property
     def alive_count(self) -> int:
         return int(self.cells.sum())
+
+
+def checksum(cells: Cells) -> str:
+    """Tells whether two worlds have the same cells. The player writes it to its log,
+    see web/player/src/moments.ts."""
+    return f"{zlib.crc32(cells.tobytes()):08x}"
 
 
 def rule_indices(cells: Cells) -> npt.NDArray[np.uint16]:
