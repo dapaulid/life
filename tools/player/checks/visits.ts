@@ -117,7 +117,12 @@ export async function checkSize(browser: Browser, report: Report, world: Recorde
     report(first == 512 && empty == 128 && named == 128, "the size is as chosen before, at first 512");
     report(linked == 64 && again == 128, "a link with a size counts, but is not remembered");
     report(await sizeOf(`${PLAYER}?rule=${world.rule}`) == 256, "an old link without a size still means 256");
-    await inPage(browser, ({ choose, element }) => choose("cbxSize", element("cbxSize").querySelector("option:last-child")!.getAttribute("value")!));
+    const marked = await inPage(browser, ({ choose }) => {
+        const options = [...(document.getElementById("cbxSize") as HTMLSelectElement).options];
+        choose("cbxSize", options.at(-1)!.value);
+        return options.filter(option => option.text.startsWith("⚠️")).map(option => option.value);
+    });
+    report(marked[0] == "2048", "sizes that are too slow are marked");
     report(await sizeOf(PLAYER) == 128, "a size that may freeze the page is not remembered");
 }
 

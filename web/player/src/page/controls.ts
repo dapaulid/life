@@ -10,7 +10,8 @@ import { type SettingName, type Settings, toFlag } from "./settings";
 
 const SPEEDS = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000]; // ticks per second
 const MIN_WORLD_SIZE = 16;
-const MAX_HARMLESS_SIZE = 4096; // larger ones may be too much for the computer
+const MAX_FLUENT_SIZE = 1024; // larger ones are too slow for 50 ticks per second, except with "Ancestry"
+const MAX_REMEMBERED_SIZE = 4096; // larger ones might freeze the page at every visit
 
 // what the user wants
 interface Actions {
@@ -118,7 +119,7 @@ export class Controls {
         this.cbxLegend.addEventListener("input", () => actions.keepSetting("legend", toFlag(this.cbxLegend.checked)));
         this.cbxColors.addEventListener("input", () => actions.keepSetting("colors", this.colorMode));
         this.cbxSize.addEventListener("input", () => {
-            if (this.worldSize <= MAX_HARMLESS_SIZE) { // otherwise every visit might freeze
+            if (this.worldSize <= MAX_REMEMBERED_SIZE) {
                 actions.keepSize(this.cbxSize.value);
             }
         });
@@ -184,7 +185,7 @@ export class Controls {
     // what can be chosen; famous: group -> worlds by name
     offerChoices(maxSize: number, famous: Record<string, Record<string, WorldConfig>>): void {
         for (let choice = MIN_WORLD_SIZE; choice <= maxSize; choice <<= 1) {
-            const label = (choice > MAX_HARMLESS_SIZE ? "⚠️" : "") + choice;
+            const label = (choice > MAX_FLUENT_SIZE ? "⚠️" : "") + choice;
             this.cbxSize.add(new Option(label, String(choice)));
         }
         for (const [title, worlds] of Object.entries(famous)) {
