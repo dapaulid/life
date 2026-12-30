@@ -139,8 +139,9 @@ void main() {
 				// just died
 				RETURN(vec4(cell.rgb * 0.5, 0.0)); 
 			} else {
-				// fade out
-				RETURN(vec4(cell.rgb * 0.97, 0.0));
+				// fade out. Colors are stored in steps of 1/255: without the half step,
+				// rounding would keep anything up to 16 of them for ever
+				RETURN(vec4(cell.rgb * 0.97 - 0.5 / 255.0, 0.0));
 			}
 		}
 	}

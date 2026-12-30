@@ -72,7 +72,7 @@ async function check(isRecording: boolean): Promise<void> {
         await checkClicks(browser, report, recorded[2]);
         await checkDonutClicks(browser, report, recorded[2]);
         await checkColoring(browser, report, recorded[1]);
-        await checkFade(browser, report, recorded[1]);
+        await checkFade(browser, report, recorded[2]);
         await checkMarks(browser, report, recorded[1]);
         await checkRuleButtons(browser, report, recorded[1]);
         await checkSettings(browser, report);

@@ -138,13 +138,24 @@ export async function checkFade(browser: Browser, report: Report, world: Recorde
         player.step(1);
         const trailsAfter = countTrails();
         const last = again();
+        check("cbxFade", true);
+        again();
+        const lastAlive = new Map<number, number>(); // tick by cell
+        for (let tick = 0; tick <= 200; tick++) {
+            player.step(1);
+            player.getCurrentState().forEach((cell, i) => isAlive(cell) && lastAlive.set(i, tick));
+        }
+        const now = player.getCurrentState();
+        const longDead = [...lastAlive].filter(([, tick]) => tick <= 200 - 80).map(([i]) => now[i]);
         return {
+            isGone: longDead.length > 0 && longDead.every(cell => colorOf(cell) == 0),
             isFaded: without.trails == 0 && faded.trails > 0 && !isSamePicture(faded.picture, without.picture),
             isSame: faded.cells == without.cells,
             isOff: trailsAfter == 0 && isSamePicture(last.picture, without.picture),
         };
     });
     report(seen.isFaded, "with fade, dying cells leave a trail");
+    report(seen.isGone, "after 80 ticks nothing is left of it");
     report(seen.isSame, "trails do not touch the cells");
     report(seen.isOff, "without fade, the trails are gone");
 }
