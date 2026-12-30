@@ -12,6 +12,9 @@ import type { Rule } from "./rule";
 import { type AliveBits, wordsPerRow } from "./segments";
 
 export const NUMBERS_PER_STROKE = 4;
+const COLORS = glx.colorToVec4(LABEL_COLORS);
+// the same labels, but nobody sees them
+const WHITE = glx.colorToVec4(LABEL_COLORS.map(([, , , data]) => [255, 255, 255, data]));
 // Beyond so many ticks, the GPU is asked again: nobody wanted to know for a while.
 const MAX_TICKS_BEHIND = 50;
 
@@ -43,6 +46,7 @@ export function setFade(gl: glx.GlxContext, program: glx.ProgramState, isOn: boo
 
 // The cells of one world, on the GPU.
 export class Simulation {
+    isWhite = false; // whether living cells are white, whatever label they have
     private readonly gl: glx.GlxContext;
     private readonly programs: CellPrograms;
     private readonly size: number;
@@ -90,6 +94,7 @@ export class Simulation {
             u_matrix  : m3.identity(),
             u_offset  : [0, 0],
             u_world   : this.currentState,
+            u_labelColors: this.isWhite ? WHITE : COLORS,
         });
 
         // lastState will receive output from fragment shader
@@ -222,7 +227,6 @@ export class Simulation {
             u_states  : rule.states,
             u_ruleSize: rule.length,
             u_neighCoord: neighCoord,
-            u_labelColors: glx.colorToVec4(LABEL_COLORS),
             u_rule: glx.createTexture(gl, {
                 src: pixels,
                 width: pixels.length,

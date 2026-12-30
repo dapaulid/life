@@ -1,5 +1,5 @@
 import type { GlxContext } from "../gl/glx";
-import { createCells } from "./cells";
+import { ALIVE, createCells, isAlive, withColor } from "./cells";
 import { type Cycle, CycleDetector, hashCells } from "./cycle";
 import { History } from "./history";
 import { labelPatterns } from "./labels";
@@ -48,8 +48,11 @@ export class World {
     }
 
     // The same world again, from the last mark on. It leaves its own marks beside ours.
+    // White, because its trails stay to be seen after going there, whatever colors the
+    // user has chosen. The full area of creatures would be green.
     createTwin(): World {
         const twin = new World(this.gl, this.programs, this.rule, this.size, this.initial, null, this.history);
+        twin.simulation.isWhite = true;
         const [tick, state] = this.history.previous(Infinity);
         if (state) { // otherwise it begins with the first tick, too
             twin.goTo(tick, state);
@@ -152,7 +155,8 @@ export class World {
         const startTime = performance.now();
         const count = labelPatterns(cells, this.size);
         console.debug("Labeled " + count + " patterns in " + (performance.now() - startTime) + " ms");
-        this.simulation.write(cells);
+        const { isWhite } = this.simulation;
+        this.simulation.write(isWhite ? cells.map(cell => isAlive(cell) ? withColor(cell, ALIVE) : cell) : cells);
     }
 
     // when it will repeat, or does already

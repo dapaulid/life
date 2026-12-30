@@ -83,6 +83,7 @@ export async function checkBuffering(browser: Browser, report: Report): Promise<
     report(seen.isReplaced, "where we have been, our own marks count");
     report(seen.isStopped && !!seen.goesOn, "another world is calculated ahead instead of the one before");
 
+    await checkNeutral(browser, report);
     await browser.open(`${PLAYER}?name=smokers&size=512&buffering=1`);
     const endless = await inPage(browser, ({ player, element }) => {
         player.updateStatus();
@@ -91,6 +92,49 @@ export async function checkBuffering(browser: Browser, report: Report): Promise<
     report(endless.max == String(LIMIT) && endless.isStory, "without a known end, the slider ends where buffering gives up");
     await browser.open(`${PLAYER}?name=smokers&size=1024&buffering=1`);
     report(await inPage(browser, ({ player }) => !player.world.lookahead), "large worlds are not calculated ahead");
+}
+
+// The full area of this world would be green in the colors of Ancestry, and what is left of
+// its trail stays for ever.
+async function checkNeutral(browser: Browser, report: Report): Promise<void> {
+    const target = 500;
+    const link = `${PLAYER}?name=creatures&size=128&fade=1`;
+    await browser.open(`${link}&colors=ancestry&buffering=0`);
+    const expected = await inPage(browser, ({ player, click, tickTo, isAlive }, target) => {
+        if (!player.paused) {
+            click("btnPause");
+        }
+        click("btnResetWorld");
+        tickTo(target);
+        return player.getCurrentState().filter(isAlive).join();
+    }, target);
+    await browser.open(`${link}&colors=kinds&buffering=1`);
+    await inPage(browser, ({ player, click }) => {
+        if (!player.paused) {
+            click("btnPause");
+        }
+        click("btnResetWorld"); // so that all marks are of the buffer
+    });
+    await waitFor(() => inPage(browser, ({ player }, target) => player.world.lookahead!.tick > target, target));
+    const { isHeldGray, trails, isSettled, ancestry } = await inPage(browser, ({ player, choose, element, isAlive, colorOf }, target) => {
+        const isGray = (color: number) => (color & 255) == (color >> 8 & 255) && (color & 255) == color >> 16;
+        element("rngTick").dispatchEvent(new Event("pointerdown"));
+        choose("rngTick", target);
+        const held = Array.from(player.getCurrentState());
+        window.dispatchEvent(new Event("pointerup"));
+        const released = Array.from(player.getCurrentState());
+        const colorful = released.filter(cell => !isAlive(cell) && !isGray(colorOf(cell)));
+        const dark = released.filter((cell, i) => !isAlive(cell) && colorOf(cell) == colorOf(held[i]));
+        choose("cbxColors", "ancestry");
+        return {
+            isHeldGray: held.every(cell => isGray(colorOf(cell))),
+            trails: colorful.length, isSettled: dark.length > released.length / 2,
+            ancestry: player.getCurrentState().filter(isAlive).join(),
+        };
+    }, target);
+    report(isHeldGray, "while the slider is held, everything is white or gray");
+    report(isSettled && trails > 0, "afterwards only the trails of things have colors, not the ground");
+    report(ancestry == expected, "Ancestry has the right colors there, too");
 }
 
 export async function checkBufferingDefault(browser: Browser, report: Report): Promise<void> {
