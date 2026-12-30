@@ -129,7 +129,7 @@ time             tick  what      details
 * **The button 🙋 shows Claude something** ("look 3"). It pauses, saves the picture as `look-3.png` beside the log, and writes a line that says everything by itself: world, tick, view, colors, the thing we follow, and the rule (Dani: nobody should have to read the lines around it). The picture only has the canvas, on a plain background. The button is over the picture at the top right, so that all others stay where visitors have them (tried by Dani on the iPhone, fits well), and the note stays beside it for 4 seconds. Rejected: a mode to switch on and off, it would be forgotten; a QR code for the address, a bookmark does it because the address stays the same.
 * **A new kind of event is one line:** `log("anything", { a: 1 })`. The server does not know the kinds. Also `console.log()` and errors get there.
 * **Only our server switches it on**, with a tag it adds to the page. The public player and the one from disk never send anything (checked by `pls player`).
-* **`repeats=11599+2048`** in a paused line means that the world has begun to repeat, at tick 11599 with a period of 2048. The player stops there by itself, which Dani took for a pause by the browser (2026-12-30).
+* **`repeats=11599+2048`** in a paused line means that the world has begun to repeat, at tick 11599 with a period of 2048. The ticks in the log are those that are shown, so they go back to 11599 each time.
 * The page brings the time of the server along, because the clock of a phone may be wrong. At first each event told its age instead, but the first message took 0.1 s longer than the second, so the times were not in order. The server takes at most 20 MB per name, and only from its own pages.
 
 | Rejected | Why |
@@ -192,6 +192,35 @@ Dani chose them from previews before they were built.
 | below 760 pixels (a phone) long sliders in rows of their own, no legend at first, only the last event of a dead thing | little room. The width is in `main.css` and in `settings.ts` |
 
 Rejected: a button with an arrow to fold the rule away, it looked like a list to choose from.
+
+## The tick slider shows the whole story (2026-12-30)
+
+Dani's idea: if we know when a world repeats, the slider can have an end, like a video, and jump back there. He chose the look from a preview.
+
+| What | Meaning |
+|---|---|
+| blue, light gray, dark gray | up to here; already calculated, so we can go there; not calculated yet, so we cannot |
+| yellow line, hatched behind it | from here on the world repeats itself. Yellow like the text in the header; red looked like a warning |
+| end unknown | the slider ends where we have been, as before. When the player finds the cycle by itself, it changes to the other look |
+
+* **The world never jumps.** It goes on and on, only the tick that is shown goes back (`World.storyTick`), because all cells are the same there. So things keep their colors and what is known of them. `World.tick` counts on, for whatever follows things.
+* **It no longer pauses when it repeats**, only when nothing will ever move again (a period of 1; provisional, by Claude): a running world with a tick that stands still would look broken.
+* **When the worlds of the hall of fame repeat** is in `web/player/src/cycles.json`, for each size, found by the player itself: `node tools/player/cycles.ts 20` adds what is missing, with 20 seconds for each. On the GPU this is much faster than in Python, which got the same results in all 73 cases it finished. Still unknown (2026-12-30), and up to which tick we looked: `smokers` 139,000, `footbridge` 124,000 and `pyramids` 133,000 at size 512; `roadworks` 265,000 and `footbridge` 287,000 at 256; six worlds at 1024, up to at least 55,000. It depends on the size and may take long, so some are unknown. The player still looks for itself and never jumps back because of the file.
+* **No fast forward** to where nobody has been: things are known by watching them, so everything in between has to be calculated anyway. Whoever wants to see the end turns up the speed (Dani, may be added later).
+* **The slider goes to the closest mark**, but at least to the next one, so that the mouse wheel and the arrow keys work.
+
+**Marks are packed**, or `creatures` at size 512 would have forgotten its big bang long before its end at 13,647: until then a mark took 4 bytes per cell, 1 MB at that size, and the oldest ones were forgotten after 100 MB. Measured at size 512, with Kinds and fade:
+
+| World | Before | Packed by `packed-cells.ts` | By the browser (deflate) |
+|---|---|---|---|
+| `smokers`, tick 1000 | 1024 KB | 408 KB | 194 KB |
+| `loom`, tick 1000 | 1024 KB | 330 KB | 177 KB |
+| `creatures`, tick 3000 | 1024 KB | 39 KB | 19 KB |
+
+* **Why not the browser:** `CompressionStream` does not answer at once, and going back would have to wait for it everywhere. Ours takes 2 to 7 ms to pack and 1 to 2 to unpack, once per mark; 30 and 5 ms at size 1024.
+* Rejected: only joining equal cells in a row. Trails fade from cell to cell, so `loom` became larger than before.
+* **If 100 MB are still not enough, every second mark goes**, not the oldest ones, and new ones are set as rarely. So they always reach back to the big bang.
+* What is known of the things is not counted in the 100 MB, about 0.3 MB per mark at size 1024.
 
 ## What a link says (2026-12-30)
 

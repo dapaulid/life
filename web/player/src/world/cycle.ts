@@ -8,7 +8,7 @@ const MIN_CYCLE_INTERVAL = 16; // ticks
 // Up to this size it costs about the same. Beyond, we look less often.
 const MAX_CHEAP_SIZE = 512;
 
-interface Cycle {
+export interface Cycle {
     start: number; // ticks
     period: number; // ticks
 }

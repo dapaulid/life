@@ -1,30 +1,31 @@
-import type { Cells } from "./cells";
+import type { PackedCells } from "./packed-cells";
 import { SortedArray } from "./sorted-array";
 
-export type Mark = [tick: number, state: Cells];
+export type Mark = [tick: number, state: PackedCells];
 export type NoMark = [null, null];
 
-// The marks: states of the past, to go back to. The oldest ones are forgotten
-// when they need too much memory.
+// The marks: states of the past, to go back to. When they need too much memory, they
+// get rarer, but always reach back to the first one.
 export class History {
-    private readonly states = new Map<number, Cells>(); // by tick
+    private readonly states = new Map<number, PackedCells>(); // by tick
     private readonly ticks = new SortedArray();
     private readonly capacity: number; // bytes
     private memoryUsage = 0; // bytes
+    private minGap = 0; // ticks from one mark to the next
 
     constructor(capacity: number) {
         this.capacity = capacity;
     }
 
-    add(tick: number, state: Cells): boolean {
-        if (this.has(tick)) {
+    // whether a mark here would not be too close to the one before
+    needs(tick: number): boolean {
+        const [before] = this.previous(tick + 1);
+        return before == null || tick - before >= Math.max(1, this.minGap);
+    }
+
+    add(tick: number, state: PackedCells): boolean {
+        if (this.has(tick) || !this.makeRoom(state.byteLength)) {
             return false;
-        }
-        if (this.memoryUsage + state.byteLength > this.capacity) {
-            // make room
-            if (!this.freeMemory(state.byteLength)) {
-                return false;
-            }
         }
         this.states.set(tick, state);
         this.ticks.add(tick);
@@ -45,7 +46,7 @@ export class History {
         return true;
     }
 
-    get(tick: number): Cells | undefined {
+    get(tick: number): PackedCells | undefined {
         return this.states.get(tick);
     }
 
@@ -53,20 +54,21 @@ export class History {
         return this.states.has(tick);
     }
 
-    indexToTick(index: number): number {
-        return this.ticks.get(index);
-    }
-
-    tickToIndex(tick: number): number {
-        return this.ticks.lowerBound(tick);
-    }
-
     previous(tick: number): Mark | NoMark {
-        return this.best((mark, best) => mark < tick && (best == null || mark > best));
+        return this.markAt(this.ticks.lowerBound(tick) - 1);
     }
 
     next(tick: number): Mark | NoMark {
-        return this.best((mark, best) => mark > tick && (best == null || mark < best));
+        return this.markAt(this.ticks.lowerBound(tick + 1));
+    }
+
+    nearest(tick: number): Mark | NoMark {
+        const before = this.previous(tick + 1);
+        const after = this.next(tick);
+        if (before[0] == null || after[0] == null) {
+            return before[0] == null ? after : before;
+        }
+        return tick - before[0] <= after[0] - tick ? before : after;
     }
 
     get count(): number {
@@ -85,26 +87,33 @@ export class History {
         return this.states.size == 0;
     }
 
-    private freeMemory(bytes: number): boolean {
-        // the oldest first, a Map keeps the order
-        for (const [tick, state] of this.states) {
-            if (bytes <= 0) {
-                break;
+    private makeRoom(bytes: number): boolean {
+        while (this.memoryUsage + bytes > this.capacity) {
+            if (this.count < 2) {
+                return false;
             }
-            this.remove(tick);
-            bytes -= state.byteLength;
+            this.thinOut();
         }
-        return bytes <= 0;
+        return true;
     }
 
-    private best(isBetter: (tick: number, best: number | null) => boolean): Mark | NoMark {
-        let best: Mark | NoMark = [null, null];
-        for (const mark of this.states) {
-            if (isBetter(mark[0], best[0])) {
-                best = mark;
+    // removes about every second mark, never the first one
+    private thinOut(): void {
+        this.minGap = Math.ceil(2 * (this.last - this.first) / (this.count - 1));
+        let kept = this.first;
+        for (const tick of [...this.states.keys()].sort((a, b) => a - b).slice(1)) {
+            if (tick - kept < this.minGap) {
+                this.remove(tick);
+            } else {
+                kept = tick;
             }
         }
-        return best;
+    }
+
+    private markAt(index: number): Mark | NoMark {
+        const tick = this.ticks.get(index);
+        const state = this.states.get(tick);
+        return state ? [tick, state] : [null, null];
     }
 
     private getUsagePercent(): number {

@@ -28,7 +28,7 @@ export function logMoments(playback: Playback, viewPort: ViewportControl): void 
             world = playback.world;
             seen = logged = "";
         }
-        const moment = JSON.stringify([world.tick, describeView(viewPort, world.size)]);
+        const moment = JSON.stringify([world.storyTick, describeView(viewPort, world.size)]);
         if (moment == seen && moment != logged) {
             log("paused", describeMoment(world, viewPort));
             logged = moment;
@@ -38,7 +38,7 @@ export function logMoments(playback: Playback, viewPort: ViewportControl): void 
 }
 
 export function describeMoment(world: World, viewPort: ViewportControl) {
-    const { cycle } = world; // then nobody paused it, see Playback.step()
+    const { cycle } = world;
     return {
         ...describeView(viewPort, world.size),
         repeats: cycle && `${cycle.start}+${cycle.period}`,

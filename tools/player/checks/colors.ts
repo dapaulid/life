@@ -42,7 +42,7 @@ export async function checkColors(browser: Browser, report: Report, world: Recor
             tickTo(400); // leaves a mark at 300
             const colors = living();
             const isSame = cells() == expected;
-            choose("rngTick", player.world.history.tickToIndex(300));
+            choose("rngTick", 300);
             const isBackInTime = player.world.tick == 300;
             tickTo(400);
             return { isSame, isRepeated: isBackInTime && living() == colors };
@@ -78,7 +78,7 @@ export async function checkRemembered(browser: Browser, report: Report, world: R
             // What it remembers must not change when the world goes on. With the slider,
             // because the button also remembers where we are.
             const slideBack = () => {
-                choose("rngTick", player.world.history.tickToIndex(400));
+                choose("rngTick", 400);
                 return player.world.tick == 400 && colors() == atMark;
             };
             const isBackAgain = slideBack();

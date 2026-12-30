@@ -99,9 +99,18 @@ export async function checkLog(browser: Browser, report: Report, world: Recorded
         expectException(browser, "on purpose");
 
         await browser.open(`${address}cycle/?size=16&speed=500&rule=${world.rule}`);
+        await waitFor(() => inPage(browser, ({ player, element }) => {
+            player.updateStatus();
+            return element("outCycle").value != "";
+        }));
+        await inPage(browser, ({ player, click }) => {
+            if (!player.paused) {
+                click("btnPause");
+            }
+        });
         await waitFor(() => readLog("cycle").some(line => line.what == "paused" && /repeats=\d+\+\d+/.test(line.details)),
             () => JSON.stringify(readLog("cycle")));
-        report(true, "it tells when a world stopped because it repeats");
+        report(true, "it tells when a world repeats");
     } finally {
         server.kill();
     }

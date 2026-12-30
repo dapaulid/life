@@ -22,7 +22,7 @@ def test_names_lead_to_the_same_worlds_forever() -> None:
     linked = json.loads((ROOT / "tests" / "data" / "famous-names.json").read_text(encoding="utf-8"))
     source = (PLAYER_SOURCE / "hall-of-fame.ts").read_text(encoding="utf-8")
     offered = {}
-    for file in re.findall(r"^import .+ from \"(.+\.json)\";$", source, re.MULTILINE):
+    for file in re.findall(r"^import .+ from \"(.+/worlds/.+\.json)\";$", source, re.MULTILINE):
         path = PLAYER_SOURCE / file
         world = json.loads(path.read_text(encoding="utf-8"))
         offered[path.stem] = {"initial": world["initial"], "rule": world["rule"]}

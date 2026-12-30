@@ -141,7 +141,7 @@ code {
     text-overflow: ellipsis;
 }
 #outTPS, #outFPS { width: 88px; }
-#outCycle { color: #f66; }
+#outCycle { color: #ffd22e; } /* as where it begins, see .story */
 #outCycle:empty { display: none; }
 #outDoing { width: 150px; }
 #outCells { width: 108px; text-align: right; }
@@ -223,6 +223,37 @@ code {
 .slider input { width: 110px; }
 .wide { flex: 1; }
 .wide input { flex: 1; min-width: 60px; }
+/* The slider of a world whose end is known: where we are, how far we have been, and
+   the part that will repeat. The knob does not go beyond the ends, so nor do they. */
+.story {
+    --now-x: calc(8px + var(--now) * (100% - 16px));
+    --reached-x: calc(8px + var(--reached) * (100% - 8px)); /* to the very end of the bar */
+    --loop-x: calc(8px + var(--loop) * (100% - 16px));
+    appearance: none;
+    height: 20px;
+    background:
+        linear-gradient(to right, transparent calc(var(--loop-x) - 1.5px),
+            #ffd22e 0 calc(var(--loop-x) + 1.5px), transparent 0) center / 100% 18px no-repeat,
+        repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.45) 0 3px, transparent 3px 7px)
+            right / calc(100% - var(--loop-x)) 6px no-repeat,
+        linear-gradient(to right, #3b8eea var(--now-x), #a8a8a8 0 var(--reached-x), #4a4a4a 0)
+            center / 100% 6px no-repeat;
+}
+/* one for each kind of browser, they cannot share a rule */
+.story::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    background: #3b8eea;
+}
+.story::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: none;
+    border-radius: 8px;
+    background: #3b8eea;
+}
 #outTick { min-width: 56px; } /* so that the slider stays where it is */
 #outTicksPerSec { min-width: 80px; }
 .first { margin-left: 4px; } /* below the buttons of the row above */

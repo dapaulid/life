@@ -1,7 +1,8 @@
 import { stopwatch } from "./stopwatch";
 import { type Snapshot, ThingFollower, type ThingMode } from "./things";
-import { type Cells, COLOR_MASK, withColor } from "./world/cells";
+import { COLOR_MASK, withColor } from "./world/cells";
 import { paintLabels } from "./world/labels";
+import type { PackedCells } from "./world/packed-cells";
 import type { World } from "./world/world";
 
 // ancestry: the labels, which the simulation passes on by itself
@@ -22,7 +23,7 @@ export class Coloring {
     private follower: ThingFollower | null = null; // only while somebody needs it
     private isWatched = false; // by somebody else than the colors
     // state in the history -> where the things were; forgets what the history forgets
-    private readonly followed = new WeakMap<Cells, Snapshot>();
+    private readonly followed = new WeakMap<PackedCells, Snapshot>();
 
     constructor(world: World, mode: ColorMode) {
         this.world = world;
@@ -94,14 +95,14 @@ export class Coloring {
     }
 
     // where the things are now, for coming back to this state
-    remember(state: Cells): void {
+    remember(state: PackedCells): void {
         if (this.follower) {
             this.followed.set(state, this.follower.snapshot());
         }
     }
 
     // after the world went to a state in the history
-    comeBackTo(state: Cells): void {
+    comeBackTo(state: PackedCells): void {
         const things = this.followed.get(state);
         if (this.follower && things) {
             this.follower.goTo(things);

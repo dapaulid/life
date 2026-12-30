@@ -19,7 +19,7 @@ export class Playback {
         stopwatch.time("step", () => this.step(this.ticksPerSec / 1000 * this.timer.interval)));
     private ticksPerSec = 0;
     private isPaused = false;
-    private isPausedByCycle = false;
+    private isPausedByRest = false;
     // Since the last takeTickCount(). A step may be shorter than a tick: then
     // the fraction waits here until it is a whole one.
     private tickCount = 0;
@@ -75,7 +75,7 @@ export class Playback {
         this.currentWorld = world;
         this.currentColoring = new Coloring(world, colorMode);
         this.currentPursuit = null;
-        if (this.isPausedByCycle) {
+        if (this.isPausedByRest) {
             this.togglePause(); // only the world before has come to its end
         }
         this.setSpeed(this.ticksPerSec); // starts the clock again: do not catch up on the time this took
@@ -88,7 +88,7 @@ export class Playback {
     }
 
     togglePause(): void {
-        this.isPausedByCycle = false;
+        this.isPausedByRest = false;
         if (this.isPaused) {
             this.timer.start();
         } else {
@@ -116,10 +116,10 @@ export class Playback {
             }
             this.tickCount++;
 
-            // stop where the world starts to repeat, but not on the way to the tick of a link
-            if (world.checkCycle() && !this.isPaused) {
+            // stop when nothing will ever move again, but not on the way to the tick of a link
+            if (world.checkCycle() && world.cycle?.period == 1 && !this.isPaused) {
                 this.togglePause();
-                this.isPausedByCycle = true;
+                this.isPausedByRest = true;
                 break;
             }
             if (coloring.isFollowing && performance.now() - startTime > MAX_STEP_MS) {
@@ -139,28 +139,33 @@ export class Playback {
         return count;
     }
 
-    goToMark(index: number): void {
-        const { history } = this.world;
-        const tick = history.indexToTick(index);
-        const state = history.get(tick);
-        if (!state) {
-            throw Error("there is no mark " + index);
+    // to the mark closest to this tick, but at least to the next one in this direction
+    goTowards(target: number): void {
+        const { history, storyTick } = this.world;
+        this.markEnd();
+        const [nearest, state] = history.nearest(target);
+        if (nearest != storyTick || target == storyTick) {
+            this.goTo([nearest, state] as Mark | NoMark);
+        } else {
+            this.goTo(target < storyTick ? history.previous(storyTick) : history.next(storyTick));
         }
-        this.goTo([tick, state]);
     }
 
     goToPreviousMark(): void {
-        const { history, tick } = this.world;
-        if (history.last < tick) {
-            // no mark here yet: set one so that we'll find back
-            this.setMark({ isTemporary: true });
-        }
-        this.goTo(history.previous(tick));
+        this.markEnd();
+        this.goTo(this.world.history.previous(this.world.storyTick));
     }
 
     goToNextMark(): void {
-        const { history, tick } = this.world;
-        this.goTo(history.next(tick));
+        this.goTo(this.world.history.next(this.world.storyTick));
+    }
+
+    // so that we find back to where we are, if there is no mark from here on
+    private markEnd(): void {
+        const { history, storyTick } = this.world;
+        if (history.last < storyTick) {
+            this.setMark({ isTemporary: true });
+        }
     }
 
     private setMark(options?: { isTemporary: boolean }): void {

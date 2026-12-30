@@ -1,7 +1,7 @@
 import "./page/console-redirect"; // must be first to log all errors
 import examples from "./examples.json";
 import * as glx from "./gl/glx";
-import { famousName, findFamous, FIRST_WORLD, HALL_OF_FAME } from "./hall-of-fame";
+import { famousName, findCycle, findFamous, FIRST_WORLD, HALL_OF_FAME } from "./hall-of-fame";
 import { Controls } from "./page/controls";
 import { closeOlderTabs, type LinkParams, readLink, readMoment, updateLink, type WorldConfig } from "./page/link";
 import { log, sendPicture, setTickSource } from "./page/log";
@@ -15,6 +15,8 @@ import { Timer } from "./timer";
 import { Pursuit } from "./pursuit";
 import { Renderer } from "./view/renderer";
 import type { Area } from "./view/viewport";
+import { History } from "./world/history";
+import { PackedCells } from "./world/packed-cells";
 import { Rule } from "./world/rule";
 import { createCellPrograms, setFade } from "./world/simulation";
 import { World } from "./world/world";
@@ -94,7 +96,7 @@ let pressed: { things: ThingFollower, id: number | null } | null = null; // see 
 const linkedRule = controls.readRule();
 const playback = new Playback(linkedRule ? createWorld(linkedRule) : createDefaultWorld(),
     controls.colorMode, controls.ticksPerSec, refresh);
-setTickSource(() => playback.world.tick);
+setTickSource(() => playback.world.storyTick);
 logWorld();
 logMoments(playback, viewPort);
 offerLook(look);
@@ -148,7 +150,8 @@ function createWorld(rule: Rule): World {
     });
     controls.showFamous(famous);
     document.title = name || famous || exampleName(config.rule) || DEFAULT_TITLE;
-    return new World(gl, cellPrograms, rule, controls.worldSize, config.initial);
+    return new World(gl, cellPrograms, rule, controls.worldSize, config.initial,
+        findCycle(famous, controls.worldSize));
 }
 
 // instead of a link with a broken rule, which stays to be seen with what is wrong with it
@@ -268,10 +271,10 @@ async function look(): Promise<string> {
         playback.togglePause();
     }
     const { world, pursuit } = playback;
-    const { tick } = world;
+    const { storyTick } = world;
     renderer.render(); // the canvas only keeps its picture until this function waits
     const picture = takePicture(controls.canvas);
-    const thing = pursuit?.describe(tick);
+    const thing = pursuit?.describe(world.tick);
     const box = pursuit?.box;
     const { rule, ...others } = describeWorld();
     const details = {
@@ -284,7 +287,7 @@ async function look(): Promise<string> {
     };
     const blob = await picture;
     const file = blob && await sendPicture("look", blob);
-    log("look", { picture: file ?? "missing", ...details }, tick);
+    log("look", { picture: file ?? "missing", ...details }, storyTick);
     return file ? `Noted: ${file.replace(".png", "")}` : "Noted, but without a picture";
 }
 
@@ -326,11 +329,11 @@ function toCells(position: number): number {
 }
 
 function moveTickSlider(): void {
-    const index = controls.markIndex; // pausing puts the slider back to where we are
+    const tick = controls.chosenTick; // pausing puts the slider back to where we are
     if (!playback.paused) {
         playback.togglePause();
     }
-    playback.goToMark(index);
+    playback.goTowards(tick);
 }
 
 function changeSpeed(): void {
@@ -416,8 +419,8 @@ function logSpeed(ticks: number): void {
 const playerForChecks = {
     get paused() { return playback.paused; },
     get world() {
-        const { tick, size, rule, history } = playback.world;
-        return { tick, width: size, height: size, rule, history, config };
+        const { tick, storyTick, reached, cycle, size, rule, history } = playback.world;
+        return { tick, storyTick, reached, cycle, width: size, height: size, rule, history, config };
     },
     get pursuit() { return playback.pursuit; },
     viewPort,
@@ -430,6 +433,8 @@ const playerForChecks = {
     ThingFollower,
     Pursuit,
     Timer,
+    PackedCells,
+    History,
 };
 export type PlayerForChecks = typeof playerForChecks;
 Object.assign(window, { player: playerForChecks });

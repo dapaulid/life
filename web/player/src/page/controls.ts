@@ -163,7 +163,7 @@ export class Controls {
         return this.nbrDensity.value ? Number(this.nbrDensity.value) : null;
     }
 
-    get markIndex(): number {
+    get chosenTick(): number {
         return Number(this.rngTick.value);
     }
 
@@ -230,22 +230,33 @@ export class Controls {
     // --- What the user sees ---
 
     // which buttons can be used, and where the sliders are
-    showState({ paused, world: { tick, history } }: Playback): void {
+    showState({ paused, world }: Playback): void {
+        const { storyTick: tick, history } = world;
         this.outTicksPerSec.value = this.ticksPerSec + " tick/s";
         this.btnLabel.hidden = this.colorMode != "ancestry";
         this.btnPause.className = paused ? "button icon-play" : "button icon-pause";
         this.btnTick.disabled = !paused;
         this.btnPreviousMark.disabled = history.empty() || (history.first >= tick);
         this.btnNextMark.disabled = history.empty() || (history.last <= tick);
-        if (history.count > 1) {
-            this.rngTick.max = String(history.count-1);
-            this.rngTick.value = String(history.tickToIndex(tick));
-            this.rngTick.disabled = false;
-        } else {
-            // initial position: make slider appear on the right
-            this.rngTick.max = "1";
-            this.rngTick.value = "1";
-            this.rngTick.disabled = true;
+        this.rngTick.disabled = history.count < 2;
+        this.showStory(world);
+    }
+
+    // From the big bang to where everything has happened. If nobody knows when that is,
+    // to where we have been: then the slider is on the right, unless we go back.
+    private showStory({ storyTick, reached, storyEnd, loopStart }: World): void {
+        const isKnown = storyEnd != null && loopStart != null;
+        const end = storyEnd ?? Math.max(1, reached);
+        this.rngTick.max = String(end);
+        this.rngTick.value = String(isKnown || reached > 0 ? storyTick : end);
+        this.rngTick.classList.toggle("story", isKnown);
+        this.rngTick.title = isKnown ? `Tick, the world repeats itself from ${loopStart} to ${end}` : "Tick";
+        if (isKnown) {
+            // for main.css, from 0 to 1
+            const shares = { "--now": Math.min(storyTick, end), "--reached": reached, "--loop": loopStart };
+            for (const [name, tick] of Object.entries(shares)) {
+                this.rngTick.style.setProperty(name, String(tick / end));
+            }
         }
     }
 
@@ -260,8 +271,8 @@ export class Controls {
         this.cbxFamous.value = name ?? "";
     }
 
-    showTick({ tick, cycle }: World): void {
-        this.outTick.value = String(tick);
+    showTick({ storyTick, cycle }: World): void {
+        this.outTick.value = String(storyTick);
         this.outCycle.value = cycle ? `repeats every ${cycle.period} ticks since tick ${cycle.start}` : "";
     }
 

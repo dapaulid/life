@@ -14,7 +14,9 @@ import nomads from "../../../data/worlds/invbang/nomads.json";
 import pyramids from "../../../data/worlds/invbang/pyramids.json";
 import roadworks from "../../../data/worlds/invbang/roadworks.json";
 import smokers from "../../../data/worlds/invbang/smokers.json";
+import CYCLES from "./cycles.json";
 import type { WorldConfig } from "./page/link";
+import type { Cycle } from "./world/cycle";
 
 // Links may contain only the name. So a name has to lead to the same world forever.
 export const HALL_OF_FAME: Record<string, Record<string, WorldConfig>> = {
@@ -31,6 +33,12 @@ export const FIRST_WORLD = "smokers";
 
 export function findFamous(name: string): WorldConfig | undefined {
     return Object.values(HALL_OF_FAME).find(worlds => Object.hasOwn(worlds, name))?.[name];
+}
+
+// When this world will repeat, calculated by tools/player/cycles.ts. Null if nobody knows.
+export function findCycle(name: string | undefined, size: number): Cycle | null {
+    const cycles: Record<string, Record<string, Cycle>> = CYCLES;
+    return (name && cycles[name]?.[size]) || null;
 }
 
 // the size does not matter, a world keeps its name in a larger one
