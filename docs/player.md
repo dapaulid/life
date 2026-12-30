@@ -138,6 +138,20 @@ time             tick  what      details
 | the name of the device as folder | has to be guessed, and says less than a name we choose (Dani) |
 | each tick, each movement of the mouse | slows down, and the ticks can be calculated |
 
+### Slow again on the iPhone, but not our fault (2026-12-30)
+
+`smokers` at size 512 ran at 19 to 33 ticks per second from the first second on, also after loading the page again, and after a moment in the background. After Dani had closed all apps, Safari among them, it was fast. The same phone, page and code, average milliseconds each time:
+
+| | `alive` | `follow` | `paint` | `read` | TPS |
+|---|---|---|---|---|---|
+| before | 5 to 8 | 14 to 37 | 1.0 | 2 to 23 | 19 to 33 |
+| after closing all apps | 0.1 to 0.5 | 2 to 4 | 0.1 to 0.4 | 4 to 10 | 50 |
+
+* **What helps: close all apps**, or perhaps only Safari, which was not tried alone.
+* Why is not known. It was neither the energy saving mode nor heat (90 % battery, not warm). The two calculations on the CPU did not get slower by the same factor (about 15 and 5), which does not look like a slower processor. Perhaps Safari no longer translated our code into fast machine code; only a guess.
+* Reading all cells for marks and cycles (`read`) was the first suspect, and wrong: about 5 % of the time.
+* The log now says `slow` and `fast` when the speed falls below 80 % of what was chosen, or comes back.
+
 ## Following a thing
 
 Since 2026-12-29, designed with Dani: a thin frame around the thing (`pursuit.ts`), the colors stay as they are. What a thing is, is the same as for "Things".

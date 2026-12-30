@@ -32,7 +32,7 @@ export async function checkMeasurements(browser: Browser, report: Report): Promi
 
     const [ALIVE, FOLLOW, PAINT] = [4, 5, 6];
     report(!isUsuallyThere && world == "smokers" && isDonut, "measurements only appear when asked for, with the usual first world");
-    report(all.length == 9 && all.every(Number.isFinite) && all[1] > 0, "they tell how long everything takes");
+    report(all.length == 10 && all.every(Number.isFinite) && all[1] > 0, "they tell how long everything takes");
     report(withoutFollowing[ALIVE] >= 0 && Number.isNaN(withoutFollowing[FOLLOW]) && Number.isNaN(withoutFollowing[PAINT]) &&
         again[PAINT] >= 0, "something can be left out, and comes back");
 }

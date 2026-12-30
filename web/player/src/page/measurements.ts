@@ -7,11 +7,11 @@ import { log } from "./log";
 // seconds a line that tells how long everything took. For phones, which have no tools
 // to look inside.
 
-const COLUMNS: Task[] = ["tick", "alive", "follow", "paint", "draw"];
+const COLUMNS: Task[] = ["tick", "alive", "follow", "paint", "read", "draw"];
 const HEADER = ["sec", "TPS", "FPS", ...COLUMNS, "busy"];
 const FIRST_LINES = 2; // stay, to compare with
 const LAST_LINES = 14;
-const COLUMN_WIDTH = 7; // characters
+const COLUMN_WIDTH = 6; // characters, more if the title needs it; all together have to fit on a phone
 // Without them we see which one is to blame: the GPU works later than it is asked to,
 // so the time shows up in whatever has to wait for it.
 const CHOICES: Record<LeftOut, string> = {
@@ -76,5 +76,5 @@ function measure(sinceStart: number, elapsed: number): string[] {
 }
 
 function line(cells: string[]): string {
-    return cells.map(cell => cell.padStart(COLUMN_WIDTH)).join("");
+    return cells.map((cell, i) => cell.padStart(Math.max(COLUMN_WIDTH, HEADER[i].length + 1))).join("");
 }

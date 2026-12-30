@@ -1,7 +1,8 @@
 // Tells where the time goes, for computers and phones we cannot look into, see page/measurements.ts.
 
-// Step: everything that is done at once by the timer; it contains the next four.
-export type Task = "step" | "tick" | "alive" | "follow" | "paint" | "draw";
+// Step: everything that is done at once by the timer; it contains the next five. Read: all
+// cells from the GPU, not at every tick.
+export type Task = "step" | "tick" | "alive" | "follow" | "paint" | "read" | "draw";
 
 interface Lap {
     count: number;

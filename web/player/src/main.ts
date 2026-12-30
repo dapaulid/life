@@ -27,6 +27,7 @@ const DEFAULT_CONFIG: WorldConfig = {
     rule: examples.creatures,
 };
 const STATUS_INTERVAL_MS = 100;
+const SLOW_SHARE = 0.8; // of the speed that was chosen; for the log
 // A click may miss a thing by so much, because most of them move.
 const CLICK_REACH_PIXELS = 60;
 const MIN_CLICK_REACH = 2; // cells
@@ -85,6 +86,8 @@ controls.showView(viewPort.isDonut);
 let config: WorldConfig = link;
 let name = link.name ?? null;
 
+let lastRate = 0; // ticks per second
+let isSlow = false;
 let pressed: { things: ThingFollower, id: number | null } | null = null; // see pressCanvas()
 
 const linkedRule = controls.readRule();
@@ -254,6 +257,7 @@ function logClick(clientX: number, clientY: number, isOnThing: boolean): void {
 // Shows Claude what is to be seen now. Its line in the log says everything, so that
 // nobody has to search in the others.
 async function look(): Promise<string> {
+    const rate = lastRate;
     if (!playback.paused) {
         playback.togglePause();
     }
@@ -267,6 +271,7 @@ async function look(): Promise<string> {
     const details = {
         ...others, ...describeMoment(world, viewPort),
         colors: controls.colorMode, fade: controls.isFading,
+        tps: `${rate}/${controls.ticksPerSec}`,
         thing: thing && [thing.doing, thing.cells, thing.age, thing.event].filter(text => text).join(", "),
         thing_at: box && [box.x, box.y].map(x => Math.floor(x) - world.size / 2).join(),
         rule,
@@ -376,7 +381,21 @@ function updateStatus(): void {
 
 function updateRates(): void {
     const { isTooSlow } = playback;
-    controls.showRates(playback.takeTickCount(), renderer.takeFrameCount(), isTooSlow);
+    const ticks = playback.takeTickCount();
+    controls.showRates(ticks, renderer.takeFrameCount(), isTooSlow);
+    if (!playback.paused) {
+        lastRate = ticks;
+        logSpeed(ticks);
+    }
+}
+
+// only when it changes, so the log tells when it began
+function logSpeed(ticks: number): void {
+    const speed = controls.ticksPerSec;
+    if (isSlow != ticks < speed * SLOW_SHARE) {
+        isSlow = !isSlow;
+        log(isSlow ? "slow" : "fast", { tps: `${ticks}/${speed}` });
+    }
 }
 
 // --- For the checks -----------------------------------------------------------

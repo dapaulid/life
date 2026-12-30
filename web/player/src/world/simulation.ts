@@ -1,5 +1,6 @@
 import * as glx from "../gl/glx";
 import * as m3 from "../gl/m3";
+import { stopwatch } from "../stopwatch";
 import { ALIVE_FRAG, ALIVE_VERT } from "../shaders/alive-frag";
 import { CA2D_FRAG } from "../shaders/ca2d-frag";
 import { CA2D_VERT } from "../shaders/ca2d-vert";
@@ -108,6 +109,10 @@ export class Simulation {
 
     // Slow, the GPU has to finish its work first. Into target, if there is one.
     read(target?: Cells): Cells {
+        return stopwatch.time("read", () => this.readCells(target));
+    }
+
+    private readCells(target?: Cells): Cells {
         const { gl, size } = this;
         const cells = target ?? new Uint32Array(size * size);
         gl.bindFramebuffer(gl.FRAMEBUFFER, this.frameBuffer);
