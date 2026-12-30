@@ -6,7 +6,7 @@ import type { World } from "../world/world";
 import { findButton, findElement, findInput, findSlider } from "./elements";
 import { createLegend } from "./legend";
 import type { WorldConfig } from "./link";
-import type { Settings } from "./settings";
+import { type SettingName, type Settings, toFlag } from "./settings";
 
 const SPEEDS = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000]; // ticks per second
 const MIN_WORLD_SIZE = 16;
@@ -35,7 +35,8 @@ interface Actions {
     random(): void;
     labelPatterns(): void;
     saveWorld(): void;
-    saveSettings(): void;
+    keepSetting(name: SettingName, value: string): void;
+    resetEverything(): void;
 }
 
 // The elements of the page. Only here they are read, and shown what is new.
@@ -84,6 +85,7 @@ export class Controls {
         this.btnPreviousMark = findButton("btnPreviousMark", actions.goToPreviousMark);
         this.btnNextMark = findButton("btnNextMark", actions.goToNextMark);
         findButton("btnResetWorld", actions.reset);
+        findButton("btnResetEverything", actions.resetEverything);
         findButton("btnZoomIn", actions.zoomIn);
         findButton("btnZoomOut", actions.zoomOut);
         findButton("btnResetView", actions.resetView);
@@ -95,7 +97,7 @@ export class Controls {
         this.btnLabel = findButton("btnLabel", actions.labelPatterns);
         this.btnRule = findButton("btnRule", () => {
             this.showRuleRow(!this.isRuleOpen);
-            actions.saveSettings();
+            actions.keepSetting("showrule", toFlag(this.isRuleOpen));
         });
 
         this.rngTick = findSlider("rngTick", actions.moveTickSlider);
@@ -110,9 +112,10 @@ export class Controls {
             }
         });
         // at once and not when the tab closes: the next one may already be open
-        for (const input of [this.rngSpeed, this.cbxFade, this.cbxLegend, this.cbxColors]) {
-            input.addEventListener("input", actions.saveSettings);
-        }
+        this.rngSpeed.addEventListener("input", () => actions.keepSetting("speed", String(this.ticksPerSec)));
+        this.cbxFade.addEventListener("input", () => actions.keepSetting("fade", toFlag(this.isFading)));
+        this.cbxLegend.addEventListener("input", () => actions.keepSetting("legend", toFlag(this.cbxLegend.checked)));
+        this.cbxColors.addEventListener("input", () => actions.keepSetting("colors", this.colorMode));
 
         window.addEventListener("keydown", e => handleKey(e, actions));
     }
@@ -170,16 +173,6 @@ export class Controls {
         return value == "ancestry" || value == "things" || value == "kinds" ? value : "story";
     }
 
-    get settings(): Settings {
-        return {
-            speed: this.rngSpeed.value,
-            fade: this.cbxFade.checked,
-            colors: this.cbxColors.value,
-            legend: this.cbxLegend.checked,
-            rule: this.isRuleOpen,
-        };
-    }
-
     // --- What the program enters ---
 
     // what can be chosen; famous: group -> worlds by name
@@ -196,13 +189,15 @@ export class Controls {
         }
     }
 
-    enterSettings({ speed, fade, colors, legend, rule }: Settings): void {
-        this.rngSpeed.value = String(speed);
-        this.cbxFade.checked = Boolean(fade);
-        this.cbxColors.value = String(colors);
-        this.cbxLegend.checked = Boolean(legend);
+    enterSettings({ speed, fade, colors, legend, showrule }: Settings): void {
+        // a link may say something in between
+        const reachable = SPEEDS.filter(choice => choice <= Number(speed));
+        this.rngSpeed.value = String(Math.max(0, reachable.length - 1));
+        this.cbxFade.checked = fade == "1";
+        this.cbxColors.value = colors;
+        this.cbxLegend.checked = legend == "1";
         this.showLegend();
-        this.showRuleRow(Boolean(rule));
+        this.showRuleRow(showrule == "1");
     }
 
     enterConfig({ size, rule, initial }: WorldConfig): void {

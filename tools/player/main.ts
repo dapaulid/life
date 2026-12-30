@@ -22,7 +22,7 @@ import { checkMeasurements } from "./checks/measure.ts";
 import { checkFamous, checkRuleButtons, checkWrongRules } from "./checks/rules.ts";
 import { checkClicks, checkDonutClicks, checkPursuit } from "./checks/pursuit.ts";
 import { checkDonut, checkRolling, checkViewButtons } from "./checks/view.ts";
-import { checkFirstVisit, checkSettings } from "./checks/visits.ts";
+import { checkFirstVisit, checkResetEverything, checkSettings } from "./checks/visits.ts";
 import { compare } from "./compare.ts";
 import { PLAYER } from "./paths.ts";
 import { play, type RecordedWorld, readRecording, writeRecording } from "./recording.ts";
@@ -77,6 +77,7 @@ async function check(isRecording: boolean): Promise<void> {
         await checkLayout(browser, report, recorded[2]);
         await checkMeasurements(browser, report);
         await checkFirstVisit(browser, report, recorded[2]);
+        await checkResetEverything(browser, report, recorded[2]);
         await checkFamous(browser, report);
         await checkCycle(browser, report);
         await checkTitle(browser, report, recorded[3]);

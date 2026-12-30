@@ -5,7 +5,7 @@ import { famousName, findFamous, FIRST_WORLD, HALL_OF_FAME } from "./hall-of-fam
 import { Controls } from "./page/controls";
 import { closeOlderTabs, type LinkParams, readLink, readMoment, updateLink, type WorldConfig } from "./page/link";
 import { showMeasurements } from "./page/measurements";
-import { loadSettings, saveSettings } from "./page/settings";
+import { chooseSettings, forgetSettings, rememberSetting, type SettingName, withDefaultPanels } from "./page/settings";
 import { Playback } from "./playback";
 import { ThingFollower } from "./things";
 import { Timer } from "./timer";
@@ -58,7 +58,8 @@ const controls = new Controls({
     random,
     labelPatterns,
     saveWorld: () => downloadAsJson(config, config.rule),
-    saveSettings: () => saveSettings(controls.settings),
+    keepSetting,
+    resetEverything,
 });
 const gl = glx.createContext(controls.canvas, { antialias: true });
 const cellPrograms = createCellPrograms(gl);
@@ -67,12 +68,15 @@ const renderer = new Renderer(gl, controls.canvas, cellPrograms.tick, () => play
 const { viewPort } = renderer;
 
 controls.offerChoices(gl.getParameter(gl.MAX_TEXTURE_SIZE), HALL_OF_FAME);
-controls.enterSettings(loadSettings());
+const settings = chooseSettings(link);
+controls.enterSettings(withDefaultPanels(settings));
+updateLink({ ...settings });
 controls.enterConfig(link);
 changeFade();
-if (link.view == "donut") {
-    toggleDonut();
+if (settings.view == "donut") {
+    viewPort.toggleDonut();
 }
+controls.showView(viewPort.isDonut);
 
 // of the world we see; the name comes from the link, until it becomes another world
 let config: WorldConfig = link;
@@ -272,11 +276,23 @@ function changeSpeed(): void {
     refresh();
 }
 
-// the address remembers it, for reloading the page and for links
 function toggleDonut(): void {
     viewPort.toggleDonut();
     controls.showView(viewPort.isDonut);
-    updateLink({ view: viewPort.isDonut ? "donut" : null });
+    keepSetting("view", viewPort.isDonut ? "donut" : "square");
+}
+
+// in the address for this world, and in the browser for links that leave it out
+function keepSetting(name: SettingName, value: string): void {
+    rememberSetting(name, value);
+    updateLink({ [name]: value });
+}
+
+// As on the first visit. By loading the page again, so that the browser can go back
+// to the world that was here.
+function resetEverything(): void {
+    forgetSettings();
+    location.href = location.pathname;
 }
 
 function changeFade(): void {

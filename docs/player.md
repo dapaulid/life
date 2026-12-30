@@ -11,7 +11,7 @@ How the player is built, and why so. Rebuilt in TypeScript on 2026-12-28 and 29,
 | public at https://dapaulid.github.io/life/web/player | |
 | the simulation, cell by cell, and the colors | `tests/data/player.json`, checked by `pls player` |
 | look and operation | Dani decides about everything visible; `pls player --compare COMMIT` compares the pictures |
-| saved settings (`localStorage`) | otherwise Dani loses speed, fade and colors |
+| saved settings (`localStorage`) | otherwise Dani loses what he has chosen, see "What a link says" |
 
 ## Decisions
 
@@ -153,6 +153,34 @@ Dani chose them from previews before they were built.
 
 Rejected: a button with an arrow to fold the rule away, it looked like a list to choose from.
 
+## What a link says (2026-12-30)
+
+**What the link says counts. What it leaves out is as the user chose it before. If they never did, it is the default.** This is the only rule, without exceptions for certain links (Dani and Claude).
+
+| Group | What | In the address | Remembered by the browser |
+|---|---|---|---|
+| world: what do I see? | `rule`, `initial`, `size`, `name` | always | no. Without a world in the link: `smokers` |
+| look: how do I see it? | `view` (`donut` or `square`), `colors`, `fade` (`1` or `0`), `speed` (ticks per second) | always, the player completes it | yes, what the user changes. Defaults: donut, Kinds, fade, 50 |
+| panels | `legend`, `showrule` (`1` or `0`) | only if somebody chose them, because the default depends on the screen | yes, too |
+| moment: when and where? | `tick`, `x`, `y`, `width`, `height` | only in links from `pls view`, until the world is reset | no |
+
+* **A link does not change what the browser remembers**, only the user does. So one look at a link of somebody else does not spoil the own settings.
+* **Links of the hall of fame, the finds and `pls view` say nothing about the look.** So all of them open as last chosen, for example as a square for examining the finds of a night (Dani). Only a link to an area is always a square, because the donut cannot show an area.
+* **The speed is in ticks per second**, not the position of the slider, so that links stay right when the steps of the slider change.
+* **An empty address stays empty** as long as everything is as on the first visit, so that it can become a bookmark (Dani). With the first change it says everything.
+* **The button 💥 empties both**, the address and what the browser remembers: exactly what somebody sees who comes from GitHub for the first time (Dani). The page is loaded again, so the browser can go back to the world before, but the settings are gone. 💥 like the big bang; a broom 🧹 looked like a paintbrush beside the colors.
+* **The price:** a bookmark keeps the look of the day it was made.
+
+Rejected on the way, all on 2026-12-30:
+
+| What | Why not |
+|---|---|
+| only the address, nothing remembered | every find of a night would open as a donut again |
+| the look only in the browser, and a button that copies a complete link | browsers have a button for sharing, which takes the address; two that share different things are a trap (Dani) |
+| the empty link always with the defaults | who comes back from GitHub would lose their settings each time (Dani) |
+| a house that shows the beginning, but keeps the settings | sounds like navigation, and there would be no way to get rid of them (Dani) |
+| buttons with words, "Share" and "Defaults" | all others have icons, they looked like inputs (Dani) |
+
 ## More love for the player (since 2026-12-29)
 
 Wishes by Dani and ideas by Claude, one after the other. What can be seen is provisional until Dani has tried it.
@@ -161,7 +189,7 @@ Wishes by Dani and ideas by Claude, one after the other. What can be seen is pro
 |---|---|
 | known mistakes: tick slider while running, "Fade" off on the first visit, mutate, `labelCount` | done |
 | space also around the square (Dani) | done, only outside of the world: the world itself shows the truth |
-| without parameters in the link, start with the donut (Dani) | done. The address remembers `view=donut`, because the player completes it at once, and a reload would show the square. Starts with `smokers` (`FIRST_WORLD` in `hall-of-fame.ts`) and the colors Kinds; before it was `creatures` as big bang, a green donut. Dani compared it with `creatures` as inv bang and chose `smokers`: best at size 512 with fade. At first the big bang ran at about 20 ticks per second and was orange, now at 50 and white |
+| without parameters in the link, start with the donut (Dani) | done. Starts with `smokers` (`FIRST_WORLD` in `hall-of-fame.ts`) and the colors Kinds; before it was `creatures` as big bang, a green donut. Dani compared it with `creatures` as inv bang and chose `smokers`: best at size 512 with fade. At first the big bang ran at about 20 ticks per second and was orange, now at 50 and white |
 | the button for donut and square shows where it leads to (Dani) | done: a black square while the donut is shown. It always showed a donut, which was confusing |
 | what a link leaves out | is still 256, big bang and `creatures`, whatever the first world is. Otherwise old links would lead to other worlds |
 | choose the worlds of the hall of fame (Dani) | done, a list in the second row. A world is recognized by rule and start, not by size |
@@ -169,6 +197,6 @@ Wishes by Dani and ideas by Claude, one after the other. What can be seen is pro
 | click on a thing and follow it, the view goes with it | done, see "Following a thing". The one Dani likes most. The click that turned a pattern red was meant for this, but was too primitive and never worked well (Dani), so it is gone |
 | click on a thing on the donut | done, see "Following a thing" |
 | tidy up the controls, a legend for the colors | done, see "The controls" |
-| what a picture looks like (colors, fade, speed) in the address, too, so that a link shows everybody the same (Dani, 2026-12-29) | idea, to be discussed. Today the browser remembers it (`settings.ts`). Claude: yes for these three; whether the legend and the row of the rule are open stays a matter of the browser. Old links do not say it, so they need fixed defaults |
+| what a picture looks like in the address, too, so that a link shows everybody the same (Dani, 2026-12-29) | done, see "What a link says" |
 | coordinates under the mouse | idea |
 | following a thing with the finger on a phone | not checked on purpose yet; `pls phone` shows the player there |

@@ -1,6 +1,6 @@
 // The first visit, and what the player remembers for the next one.
 
-import type { Browser } from "../browser.ts";
+import { type Browser, waitFor } from "../browser.ts";
 import { inPage, type PageTools } from "../page.ts";
 import { PLAYER } from "../paths.ts";
 import { linkTo, type RecordedWorld } from "../recording.ts";
@@ -42,24 +42,84 @@ export async function checkSettings(browser: Browser, report: Report): Promise<v
 
 export async function checkFirstVisit(browser: Browser, report: Report, world: RecordedWorld): Promise<void> {
     const look = ({ player, element }: PageTools) => ({
-        isDonut: player.viewPort.isDonut, fade: element("cbxFade").checked,
-        colors: element("cbxColors").value, world: element("cbxFamous").value, url: location.href,
+        view: player.viewPort.isDonut ? "donut" : "square", fade: element("cbxFade").checked,
+        colors: element("cbxColors").value, speed: element("outTicksPerSec").value,
+        world: element("cbxFamous").value, hasLegend: element("cbxLegend").checked, url: location.href,
     });
+    const change = ({ click, choose, check }: PageTools) => {
+        click("btnDonut");
+        choose("cbxColors", "things");
+        choose("rngSpeed", 3);
+        check("cbxFade", false);
+    };
+    const isDefault = ({ view, fade, colors, speed }: ReturnType<typeof look>) =>
+        view == "donut" && fade && colors == "kinds" && speed == "50 tick/s";
+    const isChanged = ({ view, fade, colors, speed }: ReturnType<typeof look>) =>
+        view == "square" && !fade && colors == "things" && speed == "10 tick/s";
+
     await browser.open(PLAYER, { isFirstVisit: true });
     const first = await inPage(browser, look);
-    await browser.open(first.url); // the player has completed the address, this is like reloading
-    const reloaded = await inPage(browser, look);
-    await inPage(browser, ({ click }) => click("btnDonut"));
-    const square = await inPage(browser, look);
-    await browser.open(square.url);
-    const reloadedSquare = await inPage(browser, look);
-    await browser.open(linkTo(world));
+    report(isDefault(first) && first.world == "smokers",
+        "who comes for the first time sees the smokers on a donut, with fade and by kind");
+    const [restarted, filled] = await inPage(browser, ({ click, choose }) => {
+        click("btnResetWorld");
+        const restarted = location.href;
+        choose("cbxColors", "things");
+        choose("cbxColors", "kinds");
+        return [restarted, location.href];
+    });
+    report(first.url.endsWith(".html") && restarted == first.url,
+        "the address stays empty for a bookmark, as long as nothing is changed");
+    report(["size", "rule", "initial", "view", "colors", "fade", "speed"].every(name => filled.includes(`${name}=`)) &&
+        !filled.includes("legend"), "then it says all that others need to see the same");
+    // open() has other settings in the browser, so this is somebody else who gets the link
+    await browser.open(filled);
+    report(isDefault(await inPage(browser, look)), "a link shows everybody the same, whatever they prefer");
+
+    await browser.open(PLAYER, { isFirstVisit: true });
+    await inPage(browser, change);
+    const changed = await inPage(browser, look);
+    await browser.open(linkTo(world), { keepsSettings: true });
+    report(isChanged(await inPage(browser, look)), "a link that says nothing about it looks as chosen before");
+    await browser.open(`${linkTo(world)}&view=donut&colors=nonsense&speed=60&fade=1`, { keepsSettings: true });
     const linked = await inPage(browser, look);
+    report(linked.view == "donut" && linked.colors == "things" && linked.speed == "50 tick/s" && linked.fade,
+        "what a link says counts, but not nonsense");
+    await browser.open(linkTo(world), { keepsSettings: true });
+    report(isChanged(await inPage(browser, look)), "and it does not change what was chosen before");
+    await browser.open(changed.url);
+    report(isChanged(await inPage(browser, look)), "a reload shows the same as before");
+
+    await browser.open(linkTo(world), { isFirstVisit: true });
+    const donut = await inPage(browser, look);
+    await browser.open(`${linkTo(world)}&tick=50&x=0&y=0&width=40&height=30`, { isFirstVisit: true });
+    const area = await inPage(browser, look);
+    report(donut.view == "donut" && area.view == "square", "a link to a world shows the donut, one to an area the square");
+
     await browser.open(`${PLAYER}?rule=${world.rule}`);
     const { size, initial } = await inPage(browser, ({ player }) => player.world.config);
-    report(first.isDonut && first.fade && first.colors == "kinds" && first.world == "smokers",
-        "who comes for the first time sees the smokers on a donut, with fade and by kind");
     report(size == "256" && initial == "bigbang", "old links that leave out something still lead to the same world");
-    report(reloaded.isDonut && !square.isDonut && !reloadedSquare.isDonut, "a reload shows the same as before");
-    report(!linked.isDonut, "a link to a world still shows the square");
+}
+
+export async function checkResetEverything(browser: Browser, report: Report, world: RecordedWorld): Promise<void> {
+    const look = ({ player, element }: PageTools) => ({
+        isDonut: player.viewPort.isDonut, colors: element("cbxColors").value, world: element("cbxFamous").value,
+        saved: Object.values(localStorage).join(),
+    });
+    const isLoaded = (address: string) => waitFor(() => browser.evaluate<boolean>(
+        `${address} && document.readyState === "complete" && !!window.player`));
+    await browser.open(linkTo(world), { isFirstVisit: true });
+    await inPage(browser, ({ choose, click }) => {
+        choose("cbxColors", "things");
+        click("btnDonut");
+        click("btnResetEverything");
+    });
+    await isLoaded('!location.search');
+    const reset = await inPage(browser, look);
+    await inPage(browser, () => history.back());
+    await isLoaded('location.search.includes("colors=things")');
+    const back = await inPage(browser, ({ player }) => ({ rule: player.world.config.rule, isDonut: player.viewPort.isDonut }));
+    report(reset.isDonut && reset.colors == "kinds" && reset.world == "smokers" && !reset.saved,
+        "the big bang button leads back to the first visit");
+    report(back.rule == world.rule && !back.isDonut, "and the browser can go back to the world that was there");
 }

@@ -215,6 +215,7 @@ code {
 .wide input { flex: 1; min-width: 60px; }
 #outTick { min-width: 56px; } /* so that the slider stays where it is */
 #outTicksPerSec { min-width: 80px; }
+.first { margin-left: 4px; } /* below the buttons of the row above */
 .last { margin-left: auto; }
 .button[aria-pressed="true"] {
     background: #cde4ff;

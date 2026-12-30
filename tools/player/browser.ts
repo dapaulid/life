@@ -98,13 +98,15 @@ export class Browser {
         await closed;
     }
 
-    // With the colors of ancestry, unless it is the first visit or keeps the settings
-    // of the check before: the others are slower, and end long steps early.
+    // As a square with the colors of ancestry, unless it is the first visit or keeps the
+    // settings of the check before: the others are slower, and end long steps early.
     async open(address: string, { keepsSettings = false, isFirstVisit = false }: OpenOptions = {}): Promise<void> {
         if (!keepsSettings) {
             await this.send("Storage.clearDataForOrigin", { origin: "file://", storageTypes: "local_storage" });
         }
         const source = keepsSettings || isFirstVisit ? "" :
+            `localStorage.setItem(location.pathname + "/view/", '{"colors":"ancestry","view":"square"}');` +
+            // for --compare: where it was before 2026-12-30
             `localStorage.setItem(location.pathname + "/settings/", '{"colors":"ancestry"}')`;
         const { identifier } = (await this.send("Page.addScriptToEvaluateOnNewDocument", { source })).result;
         await this.send("Page.navigate", { url: address });

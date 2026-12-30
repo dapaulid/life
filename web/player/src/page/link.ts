@@ -1,4 +1,6 @@
-// The address of the page: which world to show, and which moment of it.
+// The address of the page: which world to show, which moment of it, and how.
+
+import { DEFAULT_LOOK, isSetting, type Settings } from "./settings";
 
 // as in the address and in saved worlds, so all of it is text
 export interface WorldConfig {
@@ -7,11 +9,10 @@ export interface WorldConfig {
     initial: string;
 }
 
-export interface LinkParams extends WorldConfig {
+export interface LinkParams extends WorldConfig, Partial<Settings> {
     name?: string;
     tab?: string;
     measure?: string; // seconds, see measurements.ts
-    view?: string; // "donut", otherwise it is a square
     tick?: string;
     x?: string;
     y?: string;
@@ -31,27 +32,34 @@ interface Moment {
     area: Area | null;
 }
 
-// defaults: for what is missing in a link; first: for the address without any parameters
+// what the address says, or would say if it were not left empty
+const current = readSearchParams();
+let isEmpty = current.size == 0;
+let emptyMeans: Record<string, string> = {};
+
+// defaults: for what is missing in a link; first: if it says nothing about the world
 export function readLink(defaults: WorldConfig, first: WorldConfig): LinkParams {
-    const params = Object.fromEntries(readSearchParams());
-    const { measure, ...others } = params;
-    if (Object.keys(others).length == 0) {
-        return { ...first, measure, view: "donut" };
-    }
-    return { ...defaults, ...params };
+    const { size, rule, initial } = first;
+    emptyMeans = { size, rule, initial, ...DEFAULT_LOOK };
+    const params = Object.fromEntries(current);
+    const isAboutWorld = Object.keys(params).some(name => name != "measure" && !isSetting(name));
+    return { ...(isAboutWorld ? defaults : first), ...params };
 }
 
-// changes only these parameters, those without a value are removed
+// Changes only these parameters, those without a value are removed. An empty address
+// stays empty as long as it leads to the same, so that it can become a bookmark.
 export function updateLink(params: Record<string, string | null | undefined>): void {
-    const searchParams = readSearchParams();
     for (const [key, value] of Object.entries(params)) {
         if (value) {
-            searchParams.set(key, value);
+            current.set(key, value);
         } else {
-            searchParams.delete(key);
+            current.delete(key);
         }
     }
-    window.history.replaceState(null, '', location.pathname + '?' + searchParams.toString());
+    isEmpty &&= [...current].every(([key, value]) => emptyMeans[key] == value);
+    if (!isEmpty) {
+        window.history.replaceState(null, '', location.pathname + '?' + current.toString());
+    }
 }
 
 // the tick and the area of a link, null if it leads to the beginning
