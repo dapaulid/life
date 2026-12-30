@@ -22,6 +22,7 @@ interface Actions {
     goToPreviousMark(): void;
     goToNextMark(): void;
     moveTickSlider(): void;
+    holdTickSlider(isHeld: boolean): void;
     reset(): void;
     zoomIn(): void;
     zoomOut(): void;
@@ -103,6 +104,11 @@ export class Controls {
         });
 
         this.rngTick = findSlider("rngTick", actions.moveTickSlider);
+        this.rngTick.addEventListener("pointerdown", () => actions.holdTickSlider(true));
+        // not only on the slider: the mouse may be anywhere when it lets go
+        for (const end of ["pointerup", "pointercancel", "blur"]) {
+            window.addEventListener(end, () => actions.holdTickSlider(false));
+        }
         this.rngSpeed = findSlider("rngSpeed", actions.changeSpeed);
         this.cbxFade = findInput("cbxFade", actions.changeFade);
         this.cbxLegend = findInput("cbxLegend", () => this.showLegend());

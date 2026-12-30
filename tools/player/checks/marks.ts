@@ -59,7 +59,7 @@ export async function checkMarks(browser: Browser, report: Report, world: Record
         const slidRunning = slide(50);
         return {
             isStartOff, back, isFirst, forth, isLast, passed, isRepeated, slid, position,
-            isPaused: wasRunning && player.paused && slidRunning == 50,
+            goesOn: wasRunning && !player.paused && slidRunning == 50,
         };
     }, MARK_SPEED);
     report(seen.back == "100,50,0", "the button goes back from mark to mark");
@@ -68,7 +68,44 @@ export async function checkMarks(browser: Browser, report: Report, world: Record
     report(seen.isRepeated, "from a mark, the world goes on as before");
     report(seen.isStartOff && seen.isFirst && seen.isLast, "without a mark to go to, the buttons are off");
     report(seen.slid == "0,50,100,130" && seen.position == "100", "the slider goes to the marks, and shows where we are");
-    report(seen.isPaused, "also while the world is running, which pauses it");
+    report(seen.goesOn, "also while the world is running, which goes on");
+}
+
+// With a real mouse, as only this tells whether the browser reports what we wait for.
+export async function checkSliding(browser: Browser, report: Report): Promise<void> {
+    await browser.open(`${PLAYER}?name=creatures&size=256&colors=kinds&speed=50`);
+    const { left, y, width } = await inPage(browser, ({ player, element }) => {
+        while (player.world.tick < 2000) {
+            player.step(50);
+        }
+        const { left, top, width, height } = element("rngTick").getBoundingClientRect();
+        return { left, y: top + height / 2, width };
+    });
+    const look = () => inPage(browser, ({ player, element }) =>
+        ({ tick: player.world.tick, paused: player.paused, isRed: element("outTPS").classList.contains("bad") }));
+    const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+    const drag = async () => {
+        await browser.mouse("mousePressed", left + width * 0.3, y);
+        await browser.mouse("mouseMoved", left + width * 0.2, y);
+        await browser.mouse("mouseMoved", left + width * 0.1, y - 100); // beside the slider
+        const start = await look();
+        const looks: Awaited<ReturnType<typeof look>>[] = [];
+        for (let i = 0; i < 5; i++) {
+            await wait(300); // the speed is shown once per second
+            looks.push(await look());
+        }
+        await browser.mouse("mouseReleased", left + width * 0.1, y - 100);
+        await wait(300);
+        return { start, looks, after: await look() };
+    };
+    const running = await drag();
+    report(running.start.tick > 0 && running.start.tick < 700 && running.looks.every(({ tick }) => tick == running.start.tick),
+        "the world stands still while the slider is held");
+    report(running.looks.every(({ isRed, paused }) => !isRed && !paused), "which is neither a pause nor too slow");
+    report(!running.after.paused && running.after.tick > running.start.tick, "and goes on from there afterwards");
+    await inPage(browser, ({ click }) => click("btnPause"));
+    const paused = await drag();
+    report(paused.after.paused && paused.after.tick == paused.start.tick, "a paused world stays paused");
 }
 
 // The marks need little memory, and get rarer when there is no more.

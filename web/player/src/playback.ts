@@ -20,6 +20,8 @@ export class Playback {
     private ticksPerSec = 0;
     private isPaused = false;
     private isPausedByRest = false;
+    private isHeld = false;
+    private hasStopped = false; // since the last takeTickCount(), so it says nothing about the speed
     // Since the last takeTickCount(). A step may be shorter than a tick: then
     // the fraction waits here until it is a whole one.
     private tickCount = 0;
@@ -63,7 +65,12 @@ export class Playback {
     }
 
     get isTooSlow(): boolean {
-        return !this.isPaused && Math.round(this.tickCount) < this.ticksPerSec;
+        return this.isMeasurable && Math.round(this.tickCount) < this.ticksPerSec;
+    }
+
+    // whether the ticks since the last takeTickCount() tell how fast it is
+    get isMeasurable(): boolean {
+        return !this.isPaused && !this.isHeld && !this.hasStopped;
     }
 
     start(): void {
@@ -89,13 +96,16 @@ export class Playback {
 
     togglePause(): void {
         this.isPausedByRest = false;
-        if (this.isPaused) {
-            this.timer.start();
-        } else {
-            this.timer.stop();
-        }
         this.isPaused = !this.isPaused;
+        this.startOrStop();
         this.onChange();
+    }
+
+    // Stands still for as long as somebody holds the slider. This is no pause: if it was
+    // running, it goes on afterwards.
+    hold(isHeld: boolean): void {
+        this.isHeld = isHeld;
+        this.startOrStop();
     }
 
     step(ticks = 1): void {
@@ -136,6 +146,7 @@ export class Playback {
     takeTickCount(): number {
         const count = Math.round(this.tickCount);
         this.tickCount = 0;
+        this.hasStopped = this.isPaused || this.isHeld;
         return count;
     }
 
@@ -158,6 +169,15 @@ export class Playback {
 
     goToNextMark(): void {
         this.goTo(this.world.history.next(this.world.storyTick));
+    }
+
+    private startOrStop(): void {
+        if (this.isPaused || this.isHeld) {
+            this.timer.stop();
+            this.hasStopped = true;
+        } else {
+            this.timer.start();
+        }
     }
 
     // so that we find back to where we are, if there is no mark from here on

@@ -16,7 +16,7 @@ import { checkCycle, checkRest, checkStory } from "./checks/cycle.ts";
 import { checkEdges, checkGroups, checkKinds, checkPainting } from "./checks/kinds.ts";
 import { checkLayout } from "./checks/layout.ts";
 import { checkMoment, checkNames, checkTabs, checkTitle } from "./checks/links.ts";
-import { checkHistory, checkMarks } from "./checks/marks.ts";
+import { checkHistory, checkSliding, checkMarks } from "./checks/marks.ts";
 import { checkAlive } from "./checks/alive.ts";
 import { checkLog } from "./checks/log.ts";
 import { checkMeasurements } from "./checks/measure.ts";
@@ -86,6 +86,7 @@ async function check(isRecording: boolean): Promise<void> {
         await checkStory(browser, report);
         await checkRest(browser, report);
         await checkHistory(browser, report);
+        await checkSliding(browser, report);
         await checkTitle(browser, report, recorded[3]);
         await checkNames(browser, report, recorded[3]);
         await checkTabs(browser, report);

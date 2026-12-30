@@ -50,6 +50,7 @@ const controls = new Controls({
     goToPreviousMark: () => playback.goToPreviousMark(),
     goToNextMark: () => playback.goToNextMark(),
     moveTickSlider,
+    holdTickSlider: isHeld => playback.hold(isHeld),
     reset,
     zoomIn: () => viewPort.zoom(2.0),
     zoomOut: () => viewPort.zoom(0.5),
@@ -329,11 +330,7 @@ function toCells(position: number): number {
 }
 
 function moveTickSlider(): void {
-    const tick = controls.chosenTick; // pausing puts the slider back to where we are
-    if (!playback.paused) {
-        playback.togglePause();
-    }
-    playback.goTowards(tick);
+    playback.goTowards(controls.chosenTick);
 }
 
 function changeSpeed(): void {
@@ -395,10 +392,10 @@ function updateStatus(): void {
 }
 
 function updateRates(): void {
-    const { isTooSlow } = playback;
+    const { isTooSlow, isMeasurable } = playback;
     const ticks = playback.takeTickCount();
     controls.showRates(ticks, renderer.takeFrameCount(), isTooSlow);
-    if (!playback.paused) {
+    if (isMeasurable) {
         lastRate = ticks;
         logSpeed(ticks);
     }

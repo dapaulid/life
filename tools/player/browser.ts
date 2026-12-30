@@ -137,6 +137,11 @@ export class Browser {
         await this.send("Emulation.clearDeviceMetricsOverride");
     }
 
+    // a real mouse, unlike events made in the page; type: mousePressed, mouseMoved or mouseReleased
+    async mouse(type: string, x: number, y: number): Promise<void> {
+        await this.send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: 1, clickCount: 1 });
+    }
+
     async picture(): Promise<Buffer> {
         return Buffer.from((await this.send("Page.captureScreenshot")).result.data, "base64");
     }
