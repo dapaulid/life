@@ -17,7 +17,9 @@ import io
 import json
 import socket
 import sys
+import time
 from collections.abc import Sequence
+from datetime import datetime
 from functools import partial
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -32,9 +34,10 @@ PORT = 8100  # always the same, so that the address on the phone stays valid
 MEASURE_SECONDS = 5
 UNNAMED = "unnamed"
 MAX_REPORT_BYTES = 1_000_000
-MAX_AGE_MS = 24 * 60 * 60 * 1000
+MAX_AGE_S = 24 * 60 * 60
 # Only our server adds this, so the public player and the one from disk never send anything.
-LOG_SWITCH = '<meta name="log" content="log">'
+# The time is for phones, their own clock may be wrong.
+LOG_SWITCH = '<meta name="log" content="log" data-time="{time_ms:.0f}">'
 _HEAD = "<head>"
 # Reserved for documentation. Nothing is sent there, we only ask which way it would take.
 _SOMEWHERE = ("192.0.2.1", 9)
@@ -101,10 +104,16 @@ def own_address() -> str | None:
 
 def parse_report(body: bytes) -> list[Event]:
     """Raises ValueError if it does not come from our player."""
+    now = time.time()
     try:
         return [
-            Event(min(max(float(age), 0), MAX_AGE_MS), int(tick), str(what), str(details))
-            for age, tick, what, details in json.loads(body)
+            Event(
+                datetime.fromtimestamp(min(max(float(time_ms) / 1000, now - MAX_AGE_S), now)),
+                int(tick),
+                str(what),
+                str(details),
+            )
+            for time_ms, tick, what, details in json.loads(body)
         ]
     except (TypeError, OverflowError, RecursionError) as error:
         raise ValueError(f"not a report: {error}") from error
@@ -168,7 +177,9 @@ class _Handler(SimpleHTTPRequestHandler):
 
     def _send_page(self) -> None:
         page = (PLAYER / "index.html").read_text(encoding="utf-8")
-        content = page.replace(_HEAD, _HEAD + LOG_SWITCH, 1).encode()
+        content = page.replace(
+            _HEAD, _HEAD + LOG_SWITCH.format(time_ms=time.time() * 1000), 1
+        ).encode()
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(content)))

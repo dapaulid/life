@@ -14,6 +14,7 @@ const RETRY_MS = 2000; // as in page/log.ts
 const PYTHON = path.join(ROOT, ".venv", process.platform == "win32" ? "Scripts/python.exe" : "bin/python");
 
 interface Line {
+    time: string;
     tick: number;
     what: string;
     details: string;
@@ -48,6 +49,9 @@ export async function checkLog(browser: Browser, report: Report, world: Recorded
             lines.some(line => line.what == what && line.details.includes(details));
         report(lines[1].what == "start" && lines[1].details.includes("Chrome") && has("world", world.rule),
             "the log begins with the device and the world");
+        const times = lines.map(({ time }) => time);
+        const now = new Date().toTimeString().slice(0, 5);
+        report(times.join() == [...times].sort().join() && times.at(-1)!.startsWith(now), "in the order in which it happened");
         report(has("setting", "colors=things") && has("reset", "everything"), "it tells what the user does");
         report(has("warn", String.raw`two\nlines`) && has("error", "on purpose"),
             "also what goes to the console, and errors");
@@ -56,6 +60,11 @@ export async function checkLog(browser: Browser, report: Report, world: Recorded
         report(paused.tick == 90 && calculate(world, paused).includes(checksumOf(paused)),
             "a paused moment is enough for pls view to calculate the same cells");
         expectException(browser, "on purpose");
+
+        await browser.open(`${address}cycle/?size=16&speed=500&rule=${world.rule}`);
+        await waitFor(() => readLog("cycle").some(line => line.what == "paused" && /repeats=\d+\+\d+/.test(line.details)),
+            () => JSON.stringify(readLog("cycle")));
+        report(true, "it tells when a world stopped because it repeats");
     } finally {
         server.kill();
     }
@@ -83,14 +92,14 @@ async function readAddress(server: ChildProcess): Promise<string> {
     return await waitFor(() => output.match(/http:\/\/localhost:\d+\//)?.[0], () => output);
 }
 
-function readLog(): Line[] {
-    const file = path.join(LOGS, "current", "check", "log.txt");
+function readLog(name = "check"): Line[] {
+    const file = path.join(LOGS, "current", name, "log.txt");
     if (!fs.existsSync(file)) {
         return [];
     }
     return fs.readFileSync(file, "utf-8").trim().split(/\r?\n/).slice(1).map(line => {
-        const [, tick, what, details] = line.match(/^\S+ +(\d+) +(\S+) *(.*)$/)!;
-        return { tick: Number(tick), what, details };
+        const [, time, tick, what, details] = line.match(/^(\S+) +(\d+) +(\S+) *(.*)$/)!;
+        return { time, tick: Number(tick), what, details };
     });
 }
 

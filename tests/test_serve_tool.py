@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 from collections.abc import Iterator
 from http.client import HTTPConnection, HTTPResponse
 from pathlib import Path
 
 import pytest
 import serve
-from serve import LOG_SWITCH, PLAYER, PlayerServer
+from serve import PLAYER, PlayerServer, parse_report
 
 from bigbang.logbook import Logbook
 
@@ -47,7 +48,7 @@ def test_offers_the_player_always_fresh(server: PlayerServer) -> None:
 
 
 def test_only_our_server_switches_the_log_on(server: PlayerServer) -> None:
-    assert LOG_SWITCH in get(server, "/phone/").read().decode()
+    assert '<meta name="log" content="log" data-time="1' in get(server, "/phone/").read().decode()
     assert 'name="log"' not in (PLAYER / "index.html").read_text(encoding="utf-8")
 
 
@@ -97,7 +98,8 @@ def test_writes_what_the_player_reports(
         ("/phone/log", "5", JSON, 400),
         ("/phone/log", "[[1, 2]]", JSON, 400),
         ("/phone/log", '[["x", 0, "a", "b"]]', JSON, 400),
-        ("/phone/log", "[[1e999, 1e999, 0, 0]]", JSON, 400),
+        ("/phone/log", "[[NaN, 0, 0, 0]]", JSON, 400),
+        ("/phone/log", "[[0, 1e999, 0, 0]]", JSON, 400),
     ],
 )
 def test_refuses_everything_else(
@@ -105,6 +107,15 @@ def test_refuses_everything_else(
 ) -> None:
     assert post(server, path, body, content_type) == status
     assert not (tmp_path / "current" / "phone").exists()
+
+
+def test_no_event_is_in_the_future_or_long_ago() -> None:
+    now = time.time()
+    events = parse_report(
+        json.dumps([[t * 1000, 0, "a", ""] for t in (now - 60, 1e15, 0)]).encode()
+    )
+    ages = [now - event.time.timestamp() for event in events]
+    assert ages == pytest.approx([60, 0, serve.MAX_AGE_S], abs=1)
 
 
 def test_refuses_too_much_before_reading_it(server: PlayerServer) -> None:

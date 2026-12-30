@@ -128,7 +128,8 @@ time             tick  what      details
 * **A paused world is written down once the view rests for 0.3 seconds**, with all that `pls view` needs. The checksum tells that both show the same cells. On the donut it only has the spot that faces us, no area.
 * **A new kind of event is one line:** `log("anything", { a: 1 })`. The server does not know the kinds. Also `console.log()` and errors get there.
 * **Only our server switches it on**, with a tag it adds to the page. The public player and the one from disk never send anything (checked by `pls player`).
-* The server tells the time, because the clock of a phone may be wrong. It takes at most 20 MB per name, and only from its own pages.
+* **`repeats=11599+2048`** in a paused line means that the world has begun to repeat, at tick 11599 with a period of 2048. The player stops there by itself, which Dani took for a pause by the browser (2026-12-30).
+* The page brings the time of the server along, because the clock of a phone may be wrong. At first each event told its age instead, but the first message took 0.1 s longer than the second, so the times were not in order. The server takes at most 20 MB per name, and only from its own pages.
 
 | Rejected | Why |
 |---|---|

@@ -12,7 +12,7 @@ import re
 import threading
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 FOLDER = Path(__file__).parents[2] / "logs"
@@ -36,7 +36,7 @@ _DEVICES = {
 
 @dataclass(frozen=True)
 class Event:
-    age_ms: float  # how long ago, because the clock of a phone may be wrong
+    time: datetime
     tick: int
     what: str
     details: str
@@ -58,17 +58,14 @@ class Logbook:
     def write(self, name: str, address: str, events: Sequence[Event]) -> list[str]:
         """Returns the new lines."""
         now = datetime.now()
-        lines = [
-            _line(now - timedelta(milliseconds=event.age_ms), event.tick, event.what, event.details)
-            for event in events
-        ]
+        lines = [_line(event.time, event.tick, event.what, event.details) for event in events]
         with self._lock:
             if name in self._full:
                 return []
             if self._addresses.get(name) != address:
                 # with two addresses in one log, two devices use the same name
                 self._addresses[name] = address
-                lines.insert(0, _line(now, 0, "address", address))
+                lines.insert(0, _line(events[0].time if events else now, 0, "address", address))
             path = self.folder / name / "log.txt"
             if not path.exists():
                 path.parent.mkdir(exist_ok=True)

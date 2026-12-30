@@ -161,6 +161,15 @@ Trail of ticks 900 to 959, a kind of long exposure (blue is early, orange is lat
 
 ![Trail of creatures](images/creatures-trail-900.png)
 
+**The last faller** (found by Dani, 2026-12-30). How the story ends depends on the size of the world:
+
+| Size | Repeats from tick | Period | What is left |
+|---|---|---|---|
+| 256 | 3,050 | 1,024 | several fallers, also large things that fall, walkers |
+| 512 | 11,599 | 2,048 | about 200 things that go left, 2 that rest, and **a single faller** that circles the world without ever hitting anything |
+
+Counted once per world, each thing alone in an empty world for 16 ticks.
+
 ### Other duplicates
 
 `settlers` and `sand` are both in the player and in `data/worlds/` (`settlers` inverted). All other stored rules differ.

@@ -5,7 +5,8 @@
 // which also appears on the page. Not for every tick: what the cells do can be calculated.
 
 type Value = string | number | boolean | null | undefined;
-type Event = [time: number, tick: number, what: string, details: string];
+type Event = [time: number, // of the server, in ms
+    tick: number, what: string, details: string];
 
 const MAX_DETAILS_LENGTH = 2000;
 const MAX_EVENTS = 50; // in one message
@@ -14,8 +15,14 @@ const RETRY_MS = 2000;
 // Such a message still arrives when the page is left. The browser allows this up to 64 KB.
 const MAX_KEEPALIVE_LENGTH = 15_000;
 
-const address = document.querySelector<HTMLMetaElement>('meta[name="log"]')?.content;
+const logSwitch = document.querySelector<HTMLMetaElement>('meta[name="log"]');
+const address = logSwitch?.content;
 export const isLogging = address != undefined;
+
+// How far the clock of the server is ahead of ours. The page tells when it was sent. Not
+// performance.now() for the events, which may stand still while a phone sleeps.
+const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+const clockLead = Number(logSwitch?.dataset.time) - (performance.timeOrigin + (navigation?.responseStart ?? 0));
 
 const waiting: Event[] = [];
 let lostCount = 0;
@@ -32,7 +39,7 @@ export function log(what: string, details: string | Record<string, Value> = ""):
         return;
     }
     const text = typeof details == "string" ? details : format(details);
-    waiting.push([performance.now(), getTick(), what, text.slice(0, MAX_DETAILS_LENGTH)]);
+    waiting.push([getTime(), getTick(), what, text.slice(0, MAX_DETAILS_LENGTH)]);
     void send();
 }
 
@@ -47,6 +54,10 @@ if (isLogging) {
     });
     // an iPhone became fast again after it had been in the background
     document.addEventListener("visibilitychange", () => log(document.visibilityState));
+}
+
+function getTime(): number {
+    return Date.now() + clockLead;
 }
 
 function format(details: Record<string, Value>): string {
@@ -67,7 +78,7 @@ async function send(): Promise<void> {
         if (await post(address, events)) {
             waiting.splice(0, events.length);
             if (lostCount > 0) {
-                waiting.push([performance.now(), getTick(), "lost", `${lostCount} events, the server did not answer`]);
+                waiting.push([getTime(), getTick(), "lost", `${lostCount} events, the server did not answer`]);
                 lostCount = 0;
             }
         } else {
@@ -78,8 +89,7 @@ async function send(): Promise<void> {
 }
 
 async function post(address: string, events: Event[]): Promise<boolean> {
-    const now = performance.now();
-    const body = JSON.stringify(events.map(([time, ...others]) => [now - time, ...others]));
+    const body = JSON.stringify(events);
     try {
         const response = await fetch(address, {
             method: "POST", headers: { "Content-Type": "application/json" }, body,

@@ -31,7 +31,9 @@ export function logMoments(playback: Playback, viewPort: ViewportControl): void 
         const view = describeView(viewPort, world.size);
         const moment = JSON.stringify([world.tick, view]);
         if (moment == seen && moment != logged) {
-            log("paused", { ...view, checksum: checksum(world.simulation.read()) });
+            const { cycle } = world; // then nobody paused it, see Playback.step()
+            const repeats = cycle && `${cycle.start}+${cycle.period}`;
+            log("paused", { ...view, repeats, checksum: checksum(world.simulation.read()) });
             logged = moment;
         }
         seen = moment;
