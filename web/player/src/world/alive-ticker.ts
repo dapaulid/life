@@ -1,3 +1,4 @@
+import { NEIGHBORS } from "./rule";
 import { type AliveBits, wordsPerRow } from "./segments";
 
 // Calculates on the CPU which cells live after the next tick, as the GPU does.
@@ -7,8 +8,6 @@ import { type AliveBits, wordsPerRow } from "./segments";
 // with 6 cells, and a table has the answer for each such block.
 
 const BLOCK_BITS = 18;
-// from the bit in the index of a rule to the neighbor, see Simulation.setRule()
-const NEIGHBORS = [[0, 0], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 
 export class AliveTicker {
     private readonly size: number;

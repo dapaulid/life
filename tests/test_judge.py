@@ -1,14 +1,21 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 from bigbang import library, scenes
+from bigbang.bands import has_bands
 from bigbang.cycle import Cycle, CycleFinder
 from bigbang.judge import Category, Outcome, can_have_creatures, describe_life, judge
 from bigbang.random_rules import random_rule
 from bigbang.rule import NEIGHBORS, RULE_SIZE, Rule
 from bigbang.world import Start, World
+
+# The player has the same judge in TypeScript, see tools/player/checks/dice.ts.
+VERDICTS = json.loads((Path(__file__).parent / "data" / "verdicts.json").read_text("utf-8"))
 
 RAIN = "0a3HRN07sw2E4Nn0yN7r18IX0ETXEyqPY2n0VoO1q08g8PkEMkQyyWy6Ia0hJiKE4z5iG99do426wgjkhg9a-3"
 CLOUDS = "22640xE9151C8ghOhzQgja0V0j2o86g9dw2k28322084tqywUa1k2283db62Y0o8NhaeHwwe81gSA1040pq202"
@@ -102,3 +109,12 @@ def test_without_creatures_every_pattern_grows() -> None:
 def _extent(world: World) -> int:
     rows, columns = np.nonzero(world.cells)
     return int(np.ptp(rows) + np.ptp(columns))
+
+
+@pytest.mark.parametrize("expected", VERDICTS, ids=lambda expected: expected["outcome"])
+def test_same_verdicts_as_in_the_player(expected: dict[str, object]) -> None:
+    rule = Rule.decode(str(expected["rule"]))
+    verdict = judge(rule, with_life=False)
+    assert (verdict.outcome, verdict.story) == (expected["outcome"], expected["story"])
+    if "has_bands" in expected:
+        assert has_bands(rule) is expected["has_bands"]

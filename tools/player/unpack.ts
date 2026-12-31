@@ -17,10 +17,13 @@ export async function unpack(commit: string, folder: string): Promise<string> {
     const source = path.join(old, "src", "main.ts");
     if (fs.existsSync(source)) { // it was plain JavaScript before
         const { build } = await import("esbuild"); // options as in pls.yml
-        await build({
-            entryPoints: [source], outfile: path.join(old, "player.js"),
-            bundle: true, format: "iife", target: "es2022",
-        });
+        const bundle = (entry: string, outfile: string) =>
+            build({ entryPoints: [entry], outfile, bundle: true, format: "iife", target: "es2022" });
+        const worker = path.join(old, "src", "dice-worker.ts"); // since 2026-12-31
+        if (fs.existsSync(worker)) {
+            await bundle(worker, path.join(folder, "build", "dice-worker.txt"));
+        }
+        await bundle(source, path.join(old, "player.js"));
     }
     return pathToFileURL(path.join(old, "index.html")).href;
 }

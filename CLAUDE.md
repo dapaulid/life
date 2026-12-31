@@ -73,6 +73,8 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `web/player/src/page/` | the page: `controls.ts` is the only place that reads and writes its elements; `legend.ts` explains the colors, with those the things are painted in; address; `settings.ts` decides how a world is shown, from the link, the browser or the default; errors shown on the page |
 | `web/player/src/stopwatch.ts`, `page/measurements.ts` | how long each step takes, as a table over the picture with `measure=SECONDS` in the address; for phones |
 | `web/player/src/page/log.ts`, `look.ts`, `moments.ts` | tells `pls serve` what happens, never anybody else; the button to show Claude something; what is to be seen while paused |
+| `web/player/src/dice.ts`, `dice-worker.ts` | 🎲: rolls rules in several threads until a world is worth a look. The worker is bundled first, into `build/dice-worker.txt`, and becomes part of `player.js` as text |
+| `web/player/src/world/judge.ts`, `bands.ts`, `random-rule.ts`, `bare-world.ts` | is a world worth a look? The same as `judge.py`, `bands.py` and `random_rules.py`, without browser and GPU. The beginning of a core for player and tools |
 | `web/player/src/shaders/`, `gl/` | the simulation itself runs in the fragment shader (`ca2d-frag.ts`); small helpers for WebGL |
 | `web/player/src/hall-of-fame.ts` | the worlds that can be chosen in the player, taken from `data/worlds/`. A new one in `docs/hall-of-fame.md` has to be added here, too, and to `tests/data/famous-names.json`; tests compare them. A name must never change its rule, links contain only the name |
 | `web/player/src/cycles.json`, `tools/player/cycles.ts` | when the worlds of the hall of fame repeat, for each size; the tick slider shows it. The tool adds what is missing |
@@ -98,6 +100,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `tools/serve.py`, `src/bigbang/logbook.py` | `pls serve`: a small web server, only for `web/player/`; the logs it writes |
 | `tools/player/` | `pls player`, in TypeScript, which Node runs without a build. `checks/` has one file per topic, `page.ts` runs functions in the page, `browser.ts` controls Chrome. `bench.ts` is `pls bench`. Only `--compare` needs a package to run, esbuild |
 | `tests/data/player.json` | cells and labels recorded from the real player in Chrome. Must only change when the player's simulation changes on purpose |
+| `tests/data/verdicts.json` | rules and how `judge.py` judges them; Python and the player have to agree |
 | `src/life.py` | the search of 2020: random rules until one passes a filter, then a live plot. Overwrites `data/rules/last_random.json` |
 | `src/rule.py`, `src/world.py` | rule and world of 2020 |
 | `src/metrics/` | measurements of a world, one class per file, base class in `src/metric.py` |

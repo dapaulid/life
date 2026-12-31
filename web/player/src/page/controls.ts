@@ -66,6 +66,7 @@ export class Controls {
     private readonly cbxInitial = findElement("cbxInitial", HTMLSelectElement);
     private readonly cbxColors = findElement("cbxColors", HTMLSelectElement);
     private readonly nbrDensity = findInput("nbrDensity");
+    private readonly btnRandom: HTMLButtonElement;
     private readonly cbxFade: HTMLInputElement;
     private readonly cbxBuffering: HTMLInputElement;
     private readonly cbxLegend: HTMLInputElement;
@@ -98,7 +99,7 @@ export class Controls {
         findButton("btnSaveWorld", actions.saveWorld);
         findButton("btnMutate", actions.mutate);
         findButton("btnInvert", actions.invert);
-        findButton("btnRandom", actions.random);
+        this.btnRandom = findButton("btnRandom", actions.random);
         this.btnLabel = findButton("btnLabel", actions.labelPatterns);
         this.btnRule = findButton("btnRule", () => {
             this.showRuleRow(!this.isRuleOpen);
@@ -162,6 +163,10 @@ export class Controls {
             rule: this.edtRule.value.trim(),
             initial: this.cbxInitial.value,
         };
+    }
+
+    get initial(): string {
+        return this.cbxInitial.value;
     }
 
     get worldSize(): number {
@@ -231,6 +236,11 @@ export class Controls {
 
     enterRule(rule: string): void {
         this.edtRule.value = rule;
+    }
+
+    // while the dice looks for a world
+    showRolling(isRolling: boolean): void {
+        this.btnRandom.ariaBusy = String(isRolling);
     }
 
     // from big bang to inv bang and back, a random start stays

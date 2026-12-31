@@ -49,8 +49,11 @@ tasks:
   build:
     desc: bundle the TypeScript of the player to web/player/player.js
     deps: [packages]
-    # one plain script: browsers load no modules from file://
-    run: npx --no -- esbuild web/player/src/main.ts --bundle --format=iife --target=es2022 --outfile=web/player/player.js
+    # one plain script: browsers load no modules from file://. The threads of the dice
+    # are part of it as text, so they come first. tools/player/unpack.ts does the same.
+    run: |
+      npx --no -- esbuild web/player/src/dice-worker.ts --bundle --minify --format=iife --target=es2022 --outfile=build/dice-worker.txt
+      npx --no -- esbuild web/player/src/main.ts --bundle --format=iife --target=es2022 --outfile=web/player/player.js
     sources: [web/player/src/**, data/worlds/**, package-lock.json]
     outputs: [web/player/player.js]
 

@@ -1,0 +1,5 @@
+// esbuild puts the content of such a file into the bundle
+declare module "*.txt" {
+    const text: string;
+    export default text;
+}

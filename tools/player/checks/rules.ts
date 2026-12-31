@@ -64,7 +64,7 @@ export async function checkRuleButtons(browser: Browser, report: Report, world: 
             const { rule, isNew } = press("btnRandom");
             return { isNew, text: rule.join(""), living: rule.filter(state => state == 1).length };
         };
-        const random = Array.from({ length: 5 }, () => pressRandom(""));
+        const random = Array.from({ length: 5 }, () => pressRandom("50"));
         const isRandom = random.every(({ isNew }) => isNew) && new Set(random.map(({ text }) => text)).size > 1;
         const isEmptyQuiet = random.every(({ text }) => text[0] == "0");
         const density = ["0", "100"].map(density => pressRandom(density).living).join();
@@ -73,7 +73,7 @@ export async function checkRuleButtons(browser: Browser, report: Report, world: 
     report(seen.isInverted, "inverting shows the negative of the world");
     report(seen.isBack, "inverting twice leads back");
     report(seen.isMutated, "a mutation changes one entry of the rule and starts again");
-    report(seen.isRandom && seen.isEmptyQuiet, "random gives another rule, where nothing comes from nothing");
+    report(seen.isRandom && seen.isEmptyQuiet, "random with a density gives another rule, where nothing comes from nothing");
     report(seen.density == "0,511", "the density tells how many entries bring life");
 }
 

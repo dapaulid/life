@@ -9,15 +9,19 @@ import { offerLook, takePicture } from "./page/look";
 import { showMeasurements } from "./page/measurements";
 import { chooseSettings, forgetSettings, rememberSetting, type SettingName, withDefaultPanels } from "./page/settings";
 import { describeMoment, logMoments } from "./moments";
+import { Dice } from "./dice";
 import { Playback } from "./playback";
 import { ThingFollower } from "./things";
 import { Timer } from "./timer";
 import { Pursuit } from "./pursuit";
 import { Renderer } from "./view/renderer";
 import type { Area } from "./view/viewport";
+import { hasBands } from "./world/bands";
 import { CycleDetector } from "./world/cycle";
 import { History } from "./world/history";
+import { judge } from "./world/judge";
 import { PackedCells } from "./world/packed-cells";
+import { mirror, randomRule } from "./world/random-rule";
 import { Rule } from "./world/rule";
 import { createCellPrograms, setFade } from "./world/simulation";
 import { World } from "./world/world";
@@ -29,6 +33,7 @@ const DEFAULT_CONFIG: WorldConfig = {
     initial: "bigbang",
     rule: examples.creatures,
 };
+const DICE_INITIAL = "invbang";
 const STATUS_INTERVAL_MS = 100;
 const SLOW_SHARE = 0.8; // of the speed that was chosen; for the log
 // A click may miss a thing by so much, because most of them move.
@@ -92,6 +97,7 @@ controls.showView(viewPort.isDonut);
 // from the link, until it becomes another world
 let name = link.name ?? null;
 
+const dice = new Dice();
 let lastRate = 0; // ticks per second
 let isSlow = false;
 let pressed: { things: ThingFollower, id: number | null } | null = null; // see pressCanvas()
@@ -193,8 +199,29 @@ function invert(): void {
     }
 }
 
+// A world worth a look. But whoever chooses the density or another start is experimenting,
+// and gets any rule: most have no such world, and the dice only knows the inv bang.
 function random(): void {
-    controls.enterRule(Rule.random(2, controls.density).encode());
+    if (controls.density != null || controls.initial != DICE_INITIAL) {
+        controls.enterRule(Rule.random(2, controls.density).encode());
+        reset();
+    } else if (!dice.isRolling) {
+        void rollDice();
+    }
+}
+
+async function rollDice(): Promise<void> {
+    const { world } = playback;
+    const start = performance.now();
+    controls.showRolling(true);
+    const roll = await dice.roll();
+    controls.showRolling(false);
+    if (playback.world != world) {
+        dice.putBack(roll); // somebody has chosen another world in the meantime
+        return;
+    }
+    log("dice", { ms: Math.round(performance.now() - start), tried: roll.tried });
+    controls.enterRule(roll.rule);
     reset();
 }
 
@@ -438,6 +465,11 @@ const playerForChecks = {
     PackedCells,
     History,
     CycleDetector,
+    Rule,
+    judge,
+    hasBands,
+    randomRule,
+    mirror,
 };
 export type PlayerForChecks = typeof playerForChecks;
 Object.assign(window, { player: playerForChecks });

@@ -6,5 +6,5 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["player"]
+  "include": ["player", "../web/player/src/text-files.d.ts"]
 }

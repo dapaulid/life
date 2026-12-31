@@ -14,6 +14,17 @@ const B64_SHIFT = BigInt(6);
 
 const NEIGH_SIZE = 9; // size of a 3x3 Moore neighborhood including center
 
+// From the bit in the index of a rule to the neighbor, y pointing up. For two states,
+// see also Simulation.setRule().
+export const NEIGHBORS: readonly (readonly [dx: number, dy: number])[] =
+    [[0, 0], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+
+// the entry of a rule for two states, if only these neighbors live
+export function findIndex(alive: readonly (readonly [dx: number, dy: number])[]): number {
+    return NEIGHBORS.reduce((index, [dx, dy], bit) =>
+        index | Number(alive.some(([x, y]) => x == dx && y == dy)) << bit, 0);
+}
+
 export class Rule {
     readonly array: number[];
     readonly states: number;
