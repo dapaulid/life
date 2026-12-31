@@ -212,6 +212,7 @@ There is no randomness and a world has a limited size, so sooner or later it mus
 | `cathedral` | 256 | 9507 | 1536 |
 
 * All periods are multiples of the size: in the end things only walk around the world, on lanes where they no longer meet.
+  Not in all worlds: in `sisyphus` two things meet in every round, see "Has Sisyphus relatives?" (2026-12-31).
 * **The tick from which a world repeats tells how long its story lasts.** Candidate for the metric "change over time": one number, no thresholds, cheap. To be compared with dull worlds first. A world that never settles (chaos) would get a high number too, so it only works together with room.
 * In `oncoming-traffic` "down" wins, as Dani saw: from tick 600 to the end 6 to 8 things walk up and 75 to 95 down (size 256). Its mothers seem not to survive: none at ticks 2400 and 2688.
 
@@ -651,3 +652,48 @@ The first two only calculate ticks. All rules of the first step, and the 328 of 
 * **The whole search would only become about 2.4 times faster** (calculated), as long as species and pictures stay as they are: they need 40 % of the time.
 * **Not measured:** noticing on the GPU when a world repeats, species in TypeScript, phones.
 * **For the dice** that is plenty: one rule in about 250 was a find, and the GPU sorts out most of the others in a fraction of a second.
+
+### Measured: has Sisyphus relatives? (2026-12-31)
+
+In `sisyphus` (hall of fame) somebody runs around the world and pushes the same stone two cells further each time. So in a world of size n a round takes n + 2 ticks, and after n / 2 rounds the stone is back where it was: the world repeats every (n + 2) * n / 2 ticks. That is right for all sizes from 32 to 512; for 512 it was calculated first (131,584) and then measured.
+
+**If things only walk on lanes where they do not meet, the period doubles with the size. If two of them meet in each round and one is moved, it becomes four times as long.** So Claude looked for that in all 28,413 finds, at sizes 64 and 128 (4 minutes on 4 cores, up to tick 6,000 and 24,000):
+
+| Finds | How many |
+|---|---|
+| period below 8 rounds at size 64 | 22,147 |
+| no repeat at one of the two sizes until we gave up | 2,630 |
+| long period, becomes about four times as long (3 to 5) | 1,799 |
+| of these with something that rests for half a round, is moved, and rests again | 30 |
+| of these a stone that moves by one cell in each round, as in `sisyphus` | 8 |
+
+* **Claude's first guess was wrong:** nearly all of the 1,799 are no relatives. In the four Claude looked at, the end is one row of cells that walks through the world and draws Sierpinski triangles; such patterns have long periods by themselves. The most common one is (n - 2) * n / 2, 1,464 times.
+* **The eight, all with the inv bang.** Their period at size 256 is what the number of steps says, each time:
+
+| World | What | Ticks per round | Period at size 256 |
+|---|---|---|---|
+| `find-04198` | one stone, a lone runner beside a field of crumbs | n + 1 | 65,792 |
+| `find-04929` | two stones in the same column, nearly nothing else in the world | n + 1 | 65,792 |
+| `find-10276` | one stone, pushed by a whole row that sweeps through the world | n + 1 | 65,792 |
+| `find-03227` | one stone, pushed by a slanted row | n + 1 | 65,792 |
+| `find-09549` | one stone, comes towards the runner | n - 1 | 65,280 |
+| `find-03377` | one stone that also hops left and right in turn | n - 1 | 65,280 |
+| `find-09973` | two stones in different columns | n - 1 | 65,280 |
+| `find-07779` | a stone of two cells | n + 2 | 66,048 |
+
+* The other 22 have stones, too, but move them in other ways; not looked at.
+* **Why it matters:** two things meet again and again, and both survive it. That is level 3 of our goal, "meeting others changes what it does, instead of only destroying it", and it can be recognized without looking. But it is the smallest story there is, always the same: good to find encounters, not to find good worlds.
+* An idea: count in running worlds how often something that rests is moved and survives. Not tried.
+
+`finds/` is not in Git, so here are the rules:
+
+```
+find-04198  2w84g0w209E0066044xy604i4w45G0g4dA02q4o8D0wA4201424A2022mx17y21g5n2wo4A8w042WwM4ya0202
+find-04929  2010hg03020EaM1ew2058000c00e4w0wU850g0Ago9902E4cM9Gy00yxm00412Ay0EUghJ844l8E084600y002
+find-10276  0e101000208202i0M00008w404a08008bg0020800080gM202000200000808000302008g0808200002g0002
+find-03227  a890Fo494a0802g01g102880w00088cg80aM0y00U461ga010g002049w8029602004M2E80M820k1l80i8m12
+find-09549  2O010yN0212101w0gg404002810G2x1w560Myw82E000wg000g404w02AFw4G11x142wwA8yy0g22390010932
+find-03377  8cap2810g80600g0Fc000w5011w0141008w004hg0I20sA00a010004000a005084oc1020w0gw1800l591xg2
+find-09973  2w1512x000210P1g11b1Dw07MAA1H1cBkg4gwA8gM101031zN151rcwB844811w540gMwwg0ol0002284w1083
+find-07779  480g0E4y200000004g0w8o000008gewcB00g000004060204ig300000g10021008140wc0o0s0w2020008002
+```
