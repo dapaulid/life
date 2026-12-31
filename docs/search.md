@@ -697,3 +697,25 @@ find-03377  8cap2810g80600g0Fc000w5011w0141008w004hg0I20sA00a010004000a005084oc1
 find-09973  2w1512x000210P1g11b1Dw07MAA1H1cBkg4gwA8gM101031zN151rcwB844811w540gMwwg0ol0002284w1083
 find-07779  480g0E4y200000004g0w8o000008gewcB00g000004060204ig300000g10021008140wc0o0s0w2020008002
 ```
+
+### Looked at: a frozen world with three bridges (2026-12-31)
+
+Dani marked it while rolling the dice: his friend Sierpinski, but stationary and with a limited area, and "funny connecting pieces in the middle". At size 512, start `invbang`:
+
+```
+81222ae0d0ygg0E013800g80w1gy8E1g284IM8ix80y1w0g000gb8g18BGkkwg6k8o0eM281wAgh50ak1kg8g2
+```
+
+The big bang draws a large triangle until it meets itself across the edge. Then nearly everything freezes: from tick 1000 to 4000 only 394 of the 262,144 cells ever change, all of them in three bridges, each two rows high, between the left and the right half.
+
+**On the bridges runs rule 90**: a cell lives if exactly one of its two neighbors in the row lived. That is the rule that draws Sierpinski's triangle, one row per tick. So the triangle is there twice: frozen in space, and in the bridges in time.
+
+| Bridge | Cells | Period | How we know |
+|---|---|---|---|
+| upper | 84 | 510 | measured, and calculated from rule 90 |
+| middle | 52 | 134,217,726 | calculated: 2 · (2^26 − 1). Measured: no repeat in 294,507 ticks |
+| lower | about 60 | 120 | measured, from tick 2489 on. Looks like rule 90, but its ends behave differently, not checked |
+
+Together the world repeats after 45,634,026,840 ticks, about 29 years at 50 TPS. The shortest bridge has by far the longest period: what counts is not the length but the number theory of cells + 1 (85 and 53).
+
+**What it teaches:** a very long period does not mean a rich world. This one never surprises anybody after tick 2500, although its period is longer than any other we have measured or calculated.
