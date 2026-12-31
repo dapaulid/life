@@ -10,7 +10,7 @@ const SIZES = [16, 32, 64, 256]; // tiny ones see themselves across the edge
 
 export async function checkAlive(browser: Browser, report: Report): Promise<void> {
     await browser.open(PLAYER);
-    const seen = await inPage(browser, ({ player, choose, click, packAlive }, { TICKS, SIZES }) => {
+    const seen = await inPage(browser, ({ player, element, choose, click, packAlive }, { TICKS, SIZES }) => {
         const isSame = () => {
             const real = packAlive(player.getCurrentState());
             const calculated = player.findAlive();
@@ -34,7 +34,8 @@ export async function checkAlive(browser: Browser, report: Report): Promise<void
             choose("cbxSize", size);
             for (let world = 0; world < 3; world++) {
                 choose("cbxInitial", "random");
-                click("btnRandom"); // another rule each time
+                element("edtRule").value = player.Rule.random().encode();
+                click("btnResetWorld");
                 let before = "";
                 for (let i = 0; i < TICKS; i++) {
                     player.step(1);

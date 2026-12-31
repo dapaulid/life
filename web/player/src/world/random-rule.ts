@@ -14,7 +14,7 @@ export function rollRule(): Rule {
 
 // With a number of breaks, left and right are alike except for so many entries.
 export function randomRule(breaks: number | null): Rule {
-    const { array } = Rule.random(2, null);
+    const { array } = Rule.random();
     if (breaks != null) {
         array.forEach((_, i) => array[i] = array[Math.min(i, mirror(i))]);
         const lopsided = array.map((_, i) => i).filter(i => mirror(i) != i);

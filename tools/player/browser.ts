@@ -17,7 +17,7 @@ const PROGRAMS = [
 // so slowly that the checks seem to hang.
 const GPU_OPTIONS = process.platform == "linux" ? ["--use-angle=gl"] : [];
 const POLL_MS = 100;
-const PATIENCE_MS = 20000;
+const PATIENCE_MS = 60000; // the dice once took 17 s in the invisible browser
 
 interface Page {
     id: string;

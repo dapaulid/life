@@ -74,13 +74,10 @@ export class Rule {
         return new Rule(array);
     }
 
-    // density in percent, by chance without it
-    static random(states: number, density: number | null): Rule {
-        if (states != 2) {
-            throw Error("Only 2 states supported so far");
-        }
-        const n = Math.pow(states, NEIGH_SIZE);
-        const t = density != null ? 1.0 - (density / 100) : Math.random();
+    // for two states; how many entries bring life is random, too
+    static random(): Rule {
+        const n = Math.pow(2, NEIGH_SIZE);
+        const t = Math.random();
         const array: number[] = [];
         for (let i = 0; i < n; i++) {
             array[i] = Math.random() <= t ? 0 : 1;

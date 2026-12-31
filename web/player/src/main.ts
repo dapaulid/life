@@ -33,7 +33,7 @@ const DEFAULT_CONFIG: WorldConfig = {
     initial: "bigbang",
     rule: examples.creatures,
 };
-const DICE_INITIAL = "invbang";
+const DICE_INITIAL = "invbang"; // the only one the dice judges
 const STATUS_INTERVAL_MS = 100;
 const SLOW_SHARE = 0.8; // of the speed that was chosen; for the log
 // A click may miss a thing by so much, because most of them move.
@@ -199,12 +199,9 @@ function invert(): void {
     }
 }
 
-// A world worth a look. But whoever chooses the density or another start is experimenting,
-// and gets any rule: most have no such world, and the dice only knows the inv bang.
+// a world worth a look
 function random(): void {
-    if (controls.density != null || controls.initial != DICE_INITIAL) {
-        showRolled(Rule.random(2, controls.density).encode());
-    } else if (!dice.isRolling) {
+    if (!dice.isRolling) {
         void rollDice();
     }
 }
@@ -220,14 +217,9 @@ async function rollDice(): Promise<void> {
         return;
     }
     log("dice", { ms: Math.round(performance.now() - start), tried: roll.tried });
-    showRolled(roll.rule);
-}
-
-// Runs at once, also after a pause: nobody rolls the dice to see a single cell.
-function showRolled(rule: string): void {
-    controls.enterRule(rule);
+    controls.enterConfig({ size: controls.config.size, initial: DICE_INITIAL, rule: roll.rule });
     reset();
-    playback.resume();
+    playback.resume(); // nobody rolls the dice to see a single cell
 }
 
 // goes to the tick and the area of a link, if it has any, and pauses there

@@ -60,8 +60,15 @@ export async function checkDice(browser: Browser, report: Report): Promise<void>
     await browser.open(`${PLAYER}?name=smokers&size=64`);
     const look = () => inPage(browser, ({ player, element }) => ({
         rule: player.world.config.rule, tick: player.world.tick, paused: player.paused,
+        initial: player.world.config.initial,
         isRolling: element("btnRandom").ariaBusy == "true",
+        isTurning: element("btnRandom").classList.contains("rolling"),
+        turns: Number(element("btnRandom").dataset.turns ?? 0),
     }));
+    const isFind = (rules: string[]) => inPage(browser, ({ player }, rules) => rules.every(text => {
+        const rule = player.Rule.decode(text);
+        return player.judge(rule).outcome == "find" && !player.hasBands(rule);
+    }), rules);
     const roll = async () => {
         const before = await look();
         const isBusy = await inPage(browser, ({ player, click, element }, { LATE }) => {
@@ -75,12 +82,20 @@ export async function checkDice(browser: Browser, report: Report): Promise<void>
         await waitFor(async () => (await look()).rule != before.rule);
         return { ...await look(), isBusy };
     };
-    const rolls = [await roll(), await roll(), await roll()];
-    const isGood = await inPage(browser, ({ player }, rules) => rules.every(text => {
-        const rule = player.Rule.decode(text);
-        return player.judge(rule).outcome == "find" && !player.hasBands(rule);
-    }), rolls.map(({ rule }) => rule));
-    report(isGood && new Set(rolls.map(({ rule }) => rule)).size == rolls.length,
+    await inPage(browser, ({ element }) => {
+        const { dataset } = element("btnRandom");
+        element("btnRandom").addEventListener("animationiteration", () =>
+            dataset.turns = String(Number(dataset.turns ?? 0) + 1));
+    });
+    const rolls = [], turns = [];
+    for (let i = 0; i < 4; i++) { // the last ones are ready before the click
+        const before = (await look()).turns;
+        rolls.push(await roll());
+        await waitFor(async () => !(await look()).isTurning);
+        turns.push((await look()).turns - before);
+    }
+    report(turns.every(count => count >= 1), `the dice always turns to the end, also if a world is ready: ${turns.join()}`);
+    report(await isFind(rolls.map(({ rule }) => rule)) && new Set(rolls.map(({ rule }) => rule)).size == rolls.length,
         "the dice finds worlds with room and a long story");
     report(rolls[0].isBusy && rolls.every(({ isRolling, tick }) => !isRolling && tick < LATE),
         "it rolls until then, and the world starts from the beginning");
@@ -110,17 +125,8 @@ export async function checkDice(browser: Browser, report: Report): Promise<void>
     report(chosen.isRolling && (await look()).rule == chosen.rule,
         "somebody who has chosen another world in the meantime keeps it");
 
-    const plain = await inPage(browser, ({ player, element, click, choose }) => {
-        const isAtOnce = () => {
-            const before = player.world.config.rule;
-            click("btnRandom");
-            return player.world.config.rule != before && element("btnRandom").ariaBusy != "true";
-        };
-        choose("nbrDensity", 30);
-        const withDensity = isAtOnce();
-        choose("nbrDensity", "");
-        choose("cbxInitial", "bigbang");
-        return withDensity && isAtOnce();
-    });
-    report(plain, "with a density or another start, any rule comes at once");
+    await browser.open(`${PLAYER}?name=smokers&initial=bigbang&size=64`);
+    const other = await roll();
+    report(other.initial == "invbang" && await isFind([other.rule]),
+        "after another start it goes back to the inv bang, the only one it judges");
 }

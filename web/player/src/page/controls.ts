@@ -65,8 +65,8 @@ export class Controls {
     private readonly cbxSize = findElement("cbxSize", HTMLSelectElement);
     private readonly cbxInitial = findElement("cbxInitial", HTMLSelectElement);
     private readonly cbxColors = findElement("cbxColors", HTMLSelectElement);
-    private readonly nbrDensity = findInput("nbrDensity");
     private readonly btnRandom: HTMLButtonElement;
+    private hasToTurnAgain = false; // the dice
     private readonly cbxFade: HTMLInputElement;
     private readonly cbxBuffering: HTMLInputElement;
     private readonly cbxLegend: HTMLInputElement;
@@ -100,6 +100,7 @@ export class Controls {
         findButton("btnMutate", actions.mutate);
         findButton("btnInvert", actions.invert);
         this.btnRandom = findButton("btnRandom", actions.random);
+        this.btnRandom.addEventListener("animationiteration", () => this.endTurn());
         this.btnLabel = findButton("btnLabel", actions.labelPatterns);
         this.btnRule = findButton("btnRule", () => {
             this.showRuleRow(!this.isRuleOpen);
@@ -165,17 +166,8 @@ export class Controls {
         };
     }
 
-    get initial(): string {
-        return this.cbxInitial.value;
-    }
-
     get worldSize(): number {
         return Number(this.cbxSize.value);
-    }
-
-    // of living entries in a random rule, in percent; null if it does not matter
-    get density(): number | null {
-        return this.nbrDensity.value ? Number(this.nbrDensity.value) : null;
     }
 
     get chosenTick(): number {
@@ -238,9 +230,22 @@ export class Controls {
         this.edtRule.value = rule;
     }
 
-    // while the dice looks for a world
+    // While the dice looks for a world. It always turns to the end, also if there was
+    // one at once: otherwise it would seem to be broken.
     showRolling(isRolling: boolean): void {
+        const { classList } = this.btnRandom;
         this.btnRandom.ariaBusy = String(isRolling);
+        if (isRolling) {
+            this.hasToTurnAgain = classList.contains("rolling"); // this turn may be almost over
+            classList.add("rolling");
+        }
+    }
+
+    private endTurn(): void {
+        if (!this.hasToTurnAgain && this.btnRandom.ariaBusy != "true") {
+            this.btnRandom.classList.remove("rolling");
+        }
+        this.hasToTurnAgain = false;
     }
 
     // from big bang to inv bang and back, a random start stays

@@ -30,7 +30,7 @@ export async function checkLayout(browser: Browser, report: Report, world: Recor
             }
             check("cbxLegend", true);
             const ids = ["outTPS", "outFPS", "outCycle", "outDoing", "outCells", "outAge", "outEvent", "legend"];
-            const shown = ids.map(boxOf).filter(box => box.width > 0);
+            const shown = [...ids, "btnRandom"].map(boxOf).filter(box => box.width > 0);
             const isCut = ids.some(id => element(id).scrollWidth > element(id).clientWidth);
             const legend = boxOf("legend");
             const behind = document.elementFromPoint(legend.left + 20, legend.top + 20);
