@@ -63,6 +63,7 @@ export async function checkDice(browser: Browser, report: Report): Promise<void>
         initial: player.world.config.initial,
         isRolling: element("btnRandom").ariaBusy == "true",
         isTurning: element("btnRandom").classList.contains("rolling"),
+        isQuick: element("btnRandom").classList.contains("quick"),
         turns: Number(element("btnRandom").dataset.turns ?? 0),
     }));
     const isFind = (rules: string[]) => inPage(browser, ({ player }, rules) => rules.every(text => {
@@ -88,13 +89,18 @@ export async function checkDice(browser: Browser, report: Report): Promise<void>
             dataset.turns = String(Number(dataset.turns ?? 0) + 1));
     });
     const rolls = [], turns = [];
-    for (let i = 0; i < 4; i++) { // the last ones are ready before the click
+    const isQuick = [];
+    for (let i = 0; i < 3; i++) {
         const before = (await look()).turns;
         rolls.push(await roll());
         await waitFor(async () => !(await look()).isTurning);
-        turns.push((await look()).turns - before);
+        const after = await look();
+        turns.push(after.turns - before);
+        isQuick.push(after.isQuick);
+        await waitFor(() => inPage(browser, ({ player }) => player.dice.isReady));
     }
-    report(turns.every(count => count >= 1), `the dice always turns to the end, also if a world is ready: ${turns.join()}`);
+    report(isQuick.join() == "false,true,true", "it is quicker if a world is ready");
+    report(turns.every(count => count >= 1) && turns[2] == 1, `the dice always turns to the end, also if a world is ready: ${turns.join()}`);
     report(await isFind(rolls.map(({ rule }) => rule)) && new Set(rolls.map(({ rule }) => rule)).size == rolls.length,
         "the dice finds worlds with room and a long story");
     report(rolls[0].isBusy && rolls.every(({ isRolling, tick }) => !isRolling && tick < LATE),

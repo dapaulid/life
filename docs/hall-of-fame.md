@@ -98,7 +98,7 @@ Bred on 2026-12-29 by two Claudes, three flips away from `find-19638`, a descend
 
 ## Claude's favorites
 
-From the first night (2026-12-28), chosen before Dani told his.
+Most are from the first night (2026-12-28), chosen before Dani told his. The last three he rolled on New Year's Eve and left to Claude: his own places are for worlds that take more than a click to find.
 
 ### campfires
 
@@ -171,3 +171,39 @@ Triangles made of triangles, like Sierpinski's, but built from small falling thi
 | Category | Story | Alive | Directions | Velocities | Mothers |
 | --- | --- | --- | --- | --- | --- |
 | one-way | over 5000 | 3.05% | 1 | 1 | 0 |
+
+### fireworks
+
+Rolled by Dani with 🎲 on 2026-12-31
+
+Glowing clouds burst, and comets fly out of them: some to the right, others slowly down to the left. Rolled on New Year's Eve, so the name chose itself. At size 256 it is over soon after tick 1000 and only a few comets are left; best at size 512.
+
+[![fireworks](images/favorites/fireworks.png)](../web/player/index.html#size=512&initial=invbang&rule=whEYl8z89018M1g4ao0jqUogicg5008aCQ4m1sa0Ic6wxq64k81wPs2U2w050k1ghM480Dwo0C40owNchwxy42&name=fireworks&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| several-directions | 3356 | 0.23% | 2 | 2 | 0 |
+
+### downpour
+
+Rolled by Dani with 🎲 on 2026-12-31
+
+Heavy rain that runs down a window, with embers glowing in it. Everything falls, at one and the same speed, and yet it does not look like stripes.
+
+[![downpour](images/favorites/downpour.png)](../web/player/index.html#size=512&initial=invbang&rule=840389jF0w1sgMt8aoii2w0jww0wDyk26Wj4W163m1cioehaWigs00A00j8MkQboi82mP4Qb61dxex60DJQD53&name=downpour&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| one-way | 1069 | 3.51% | 1 | 1 | 0 |
+
+### sisyphus
+
+Rolled by Dani with 🎲 on 2026-12-31
+
+Somebody runs around the world along a wall, forever, and each time he pushes the same stone two cells further. At size 256 a round takes 258 ticks. After 128 rounds the stone is back where it was, and all begins again: 33,024 ticks. At size 512 that makes 514 * 256 = 131,584, and that is what the player found. Dani saw it first, when he wondered why the player did not notice any repetition.
+
+[![sisyphus](images/favorites/sisyphus.png)](../web/player/index.html#size=256&initial=invbang&rule=2080g30308z2I0wwA0gk2a1d1c1090001w80000810ygwyw0ec0gw00x010152Bi110082w0080B24d950xc02&name=sisyphus&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| unknown | 379 | 4.60% | 1 | 2 | 0 |

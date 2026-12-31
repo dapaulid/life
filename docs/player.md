@@ -254,7 +254,7 @@ Dani: "a lot of junk". Until then 🎲 rolled each entry of the rule independent
 * **In up to four threads** (`dice.ts`, Web Workers), two cores stay free. The world on the screen goes on at full speed meanwhile (50 of 50 ticks per second, `smokers` at 512).
 * **The first click takes 1 to 3 seconds**, measured 8 times: 0.9 to 3.1, half of them below 1.3. The dice turns until then. After that a few worlds are kept ready, so usually the next one comes at once. The threads only start with the first click, and rest once four worlds are ready.
 * **Large over the picture, at the bottom right** (Dani, from three previews): for somebody new it is the most exciting button. Rejected: small beside the list of worlds, easily missed; there with the text "New world", it would be the only button with a text.
-* **It always turns to the end**, also if a world is ready. Without that, Dani would have taken it for a bug from the second click on.
+* **It always turns to the end**, also if a world is ready. Without that, Dani would have taken it for a bug from the second click on. Then it is quicker, 0.25 instead of 0.6 seconds (Dani).
 * **It always starts with the inv bang**, whatever was chosen before, because the verdict only holds for that. Until then, another start or a density gave any random rule: a trap for somebody who came from a world with a big bang. The density is gone, nothing else used it. Rejected: a second button 🎰 for any rule, nobody needs it and it confuses (Dani).
 * **A rolled world runs at once**, also if the one before was paused, for example after 🙋 (Dani).
 * **Whoever chooses another world while it rolls keeps that**, the find waits for the next click.

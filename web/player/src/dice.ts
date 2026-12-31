@@ -20,6 +20,11 @@ export class Dice {
         return this.take != null;
     }
 
+    // whether the next roll comes at once
+    get isReady(): boolean {
+        return this.ready.length > 0;
+    }
+
     // Not while it is rolling.
     roll(): Promise<Roll> {
         if (!this.hasWorkers) {

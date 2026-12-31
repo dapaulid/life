@@ -5,6 +5,8 @@ import campfires from "../../../data/worlds/invbang/campfires.json";
 import creatures from "../../../data/worlds/invbang/creatures.json";
 import crystals from "../../../data/worlds/invbang/crystals.json";
 import dandelion from "../../../data/worlds/invbang/dandelion.json";
+import downpour from "../../../data/worlds/invbang/downpour.json";
+import fireworks from "../../../data/worlds/invbang/fireworks.json";
 import footbridge from "../../../data/worlds/invbang/footbridge.json";
 import lastEmbers from "../../../data/worlds/invbang/last-embers.json";
 import loom from "../../../data/worlds/invbang/loom.json";
@@ -13,6 +15,7 @@ import mirage from "../../../data/worlds/invbang/mirage.json";
 import nomads from "../../../data/worlds/invbang/nomads.json";
 import pyramids from "../../../data/worlds/invbang/pyramids.json";
 import roadworks from "../../../data/worlds/invbang/roadworks.json";
+import sisyphus from "../../../data/worlds/invbang/sisyphus.json";
 import smokers from "../../../data/worlds/invbang/smokers.json";
 import CYCLES from "./cycles.json";
 import type { WorldConfig } from "./page/link";
@@ -24,7 +27,7 @@ export const HALL_OF_FAME: Record<string, Record<string, WorldConfig>> = {
         creatures, dandelion, crystals, "last-embers": lastEmbers, roadworks, mirage, smokers,
     },
     "Claude's favorites": {
-        campfires, loom, nomads, footbridge, minuet, pyramids,
+        campfires, loom, nomads, footbridge, minuet, pyramids, fireworks, downpour, sisyphus,
     },
 };
 

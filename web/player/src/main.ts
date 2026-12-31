@@ -209,7 +209,7 @@ function random(): void {
 async function rollDice(): Promise<void> {
     const { world } = playback;
     const start = performance.now();
-    controls.showRolling(true);
+    controls.showRolling(true, dice.isReady);
     const roll = await dice.roll();
     controls.showRolling(false);
     if (playback.world != world) {
@@ -450,6 +450,7 @@ const playerForChecks = {
     },
     get pursuit() { return playback.pursuit; },
     viewPort,
+    dice,
     gl,
     step: (ticks?: number) => playback.step(ticks),
     render: () => renderer.render(),

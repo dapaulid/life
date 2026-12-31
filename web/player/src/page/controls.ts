@@ -231,19 +231,30 @@ export class Controls {
     }
 
     // While the dice looks for a world. It always turns to the end, also if there was
-    // one at once: otherwise it would seem to be broken.
-    showRolling(isRolling: boolean): void {
+    // one at once: otherwise it would seem to be broken. But then it is quick.
+    showRolling(isRolling: boolean, isQuick = false): void {
         const { classList } = this.btnRandom;
         this.btnRandom.ariaBusy = String(isRolling);
-        if (isRolling) {
-            this.hasToTurnAgain = classList.contains("rolling"); // this turn may be almost over
+        if (!isRolling) {
+            return;
+        }
+        if (classList.contains("rolling")) {
+            this.hasToTurnAgain = true; // this turn may be almost over
+        } else {
+            classList.toggle("quick", isQuick);
             classList.add("rolling");
         }
     }
 
     private endTurn(): void {
-        if (!this.hasToTurnAgain && this.btnRandom.ariaBusy != "true") {
-            this.btnRandom.classList.remove("rolling");
+        const { classList, ariaBusy } = this.btnRandom;
+        const isBusy = ariaBusy == "true";
+        if (!isBusy && !this.hasToTurnAgain) {
+            classList.remove("rolling");
+        } else if (isBusy && classList.contains("quick")) { // this time it takes longer
+            classList.remove("rolling", "quick");
+            void this.btnRandom.offsetWidth; // or the browser would not notice, and jump
+            classList.add("rolling");
         }
         this.hasToTurnAgain = false;
     }

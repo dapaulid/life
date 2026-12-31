@@ -50,5 +50,17 @@
   "pyramids": {
     "initial": "invbang",
     "rule": "8g800agj0g2w1k0tw61c40E010q1NEe8xwl6cqg7021ki1cqo8C5kl47k4omIC009hE46p8f5Iqc8u8w01yxC2"
+  },
+  "fireworks": {
+    "initial": "invbang",
+    "rule": "whEYl8z89018M1g4ao0jqUogicg5008aCQ4m1sa0Ic6wxq64k81wPs2U2w050k1ghM480Dwo0C40owNchwxy42"
+  },
+  "downpour": {
+    "initial": "invbang",
+    "rule": "840389jF0w1sgMt8aoii2w0jww0wDyk26Wj4W163m1cioehaWigs00A00j8MkQboi82mP4Qb61dxex60DJQD53"
+  },
+  "sisyphus": {
+    "initial": "invbang",
+    "rule": "2080g30308z2I0wwA0gk2a1d1c1090001w80000810ygwyw0ec0gw00x010152Bi110082w0080B24d950xc02"
   }
 }
