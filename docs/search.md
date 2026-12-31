@@ -623,6 +623,30 @@ Check first, then build: the points have to put `creatures` and the world of `wa
 * **Coordinates in the player** under the mouse, so that Dani can tell Claude a spot: dropped for the log of `pls serve` (2026-12-30, see `player.md`).
 * **Replacing the search of 2020:** the files directly in `src/` stay until the new search takes over their job, then they go. `rule_gen.py` and the metrics are the parts worth a look.
 * **One file format** for `data/rules` and `data/worlds`. Not decided.
-* **Only TypeScript, without Python?** (Dani, 2026-12-30, to be discussed.) The player on the GPU looked for cycles about 15 times faster than Python on the CPU, and there would be one language instead of two. To think of: that was one large world at a time (size 1024), but `pls search` looks at many small ones in several processes, which is not measured. Python is also the independent proof that the player calculates correctly, and has the albums, species and films. A first step would be to measure the search on the GPU.
+* **Only TypeScript, without Python?** (Dani, 2026-12-30, to be discussed.) The player on the GPU looked for cycles about 15 times faster than Python on the CPU, and there would be one language instead of two. To think of: that was one large world at a time (size 1024), but `pls search` looks at many small ones in several processes, which is not measured. Python is also the independent proof that the player calculates correctly, and has the albums, species and films. A first step would be to measure the search on the GPU. **Measured on 2026-12-31, see below.**
 * **A better dice in the player** (Dani, 2026-12-30: "a lot of junk", maybe use symmetry). The button rolls all entries independently, while `pls search` rolls half of its rules mirrored with a few breaks, which gave more finds (see "Symmetry pays"). Options: roll the same way in the player, throw away dull worlds before showing them, or offer a random one of the stored finds. Not decided.
 * **Entropy as a measure of worlds** (Dani, 2026-12-30). Dani's search of 2020 already had a relative of it: `src/metrics/compressibility.py`, how well zlib packs a world. The new search has nothing like it. High entropy alone is only noise and low entropy only emptiness, so the interesting worlds should lie between, and how it changes over time may tell more than one number. Not measured; Dani's ratings could tell whether it helps.
+
+### Measured: how fast would the search be in TypeScript? (2026-12-31)
+
+An experiment outside of the player, not decided what follows from it. 5,088 random rules, drawn as `pls search` does, on the PC (GeForce GTX 1050 Ti). Where Python spends its time, in 206 seconds of four processes:
+
+| Step | Rules | Share of the time |
+|---|---|---|
+| room at size 128 | 1,819 | 31 % |
+| story at size 256 | 328 | 29 % |
+| recognizing species | 20 | 34 % |
+| picture | 15 | 6 % |
+
+The first two only calculate ticks. All rules of the first step, and the 328 of the second:
+
+| | Size 128, per rule | Size 256 | Same verdicts as Python |
+|---|---|---|---|
+| Python, each of four processes | 35 ms | 180 ms per rule, up to tick 5,000 | |
+| TypeScript on the CPU, one process alone | 10 ms | 80 ms per rule, up to tick 5,000 | all |
+| TypeScript on the GPU, many worlds in one texture | 0.44 ms | 2.8 ms per 1,000 ticks | all 1,792 at size 128 |
+
+* **On the GPU, one bit per cell** (WebGL 2, 32 cells in a number): 17 to 24 billion cells per second. All worlds of a batch run to the end there, Python stops early, so the real advantage per tick is even larger.
+* **The whole search would only become about 2.4 times faster** (calculated), as long as species and pictures stay as they are: they need 40 % of the time.
+* **Not measured:** noticing on the GPU when a world repeats, species in TypeScript, phones.
+* **For the dice** that is plenty: one rule in about 250 was a find, and the GPU sorts out most of the others in a fraction of a second.
