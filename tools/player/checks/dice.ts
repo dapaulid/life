@@ -10,6 +10,8 @@ import type { Report } from "../report.ts";
 // calculated in Python, see tests/test_judge.py
 const VERDICTS = path.join(ROOT, "tests", "data", "verdicts.json");
 
+const LATE = 1000; // ticks, more than a new world gets to until we look at it
+
 interface ExpectedVerdict {
     rule: string;
     outcome: string;
@@ -57,18 +59,19 @@ export async function checkMirrored(browser: Browser, report: Report): Promise<v
 export async function checkDice(browser: Browser, report: Report): Promise<void> {
     await browser.open(`${PLAYER}?name=smokers&size=64`);
     const look = () => inPage(browser, ({ player, element }) => ({
-        rule: player.world.config.rule, tick: player.world.tick,
+        rule: player.world.config.rule, tick: player.world.tick, paused: player.paused,
         isRolling: element("btnRandom").ariaBusy == "true",
     }));
     const roll = async () => {
         const before = await look();
-        const isBusy = await inPage(browser, ({ player, click, element }) => {
+        const isBusy = await inPage(browser, ({ player, click, element }, { LATE }) => {
             if (!player.paused) {
                 click("btnPause");
             }
+            player.step(LATE);
             click("btnRandom");
             return element("btnRandom").ariaBusy == "true";
-        });
+        }, { LATE });
         await waitFor(async () => (await look()).rule != before.rule);
         return { ...await look(), isBusy };
     };
@@ -79,15 +82,29 @@ export async function checkDice(browser: Browser, report: Report): Promise<void>
     }), rolls.map(({ rule }) => rule));
     report(isGood && new Set(rolls.map(({ rule }) => rule)).size == rolls.length,
         "the dice finds worlds with room and a long story");
-    report(rolls[0].isBusy && rolls.every(({ isRolling, tick }) => !isRolling && tick == 0),
+    report(rolls[0].isBusy && rolls.every(({ isRolling, tick }) => !isRolling && tick < LATE),
         "it rolls until then, and the world starts from the beginning");
+    report(rolls.every(({ paused }) => !paused), "and runs at once, also after a pause");
 
     // on a new page nothing is ready yet
     await browser.open(`${PLAYER}?name=smokers&size=64`);
-    await inPage(browser, ({ click, choose }) => {
+    const isStill = await inPage(browser, ({ click, choose, element }) => {
+        if (element("ruleRow").hidden) {
+            click("btnRule");
+        }
         click("btnRandom");
+        const { documentElement: page } = document;
+        const animations = document.getAnimations();
+        const fits = Array.from({ length: 8 }, (_, i) => {
+            for (const animation of animations) {
+                animation.currentTime = i * 75; // an eighth of a turn
+            }
+            return page.scrollWidth <= innerWidth && page.scrollHeight <= innerHeight;
+        });
         choose("cbxFamous", "creatures");
+        return animations.length > 0 && fits.every(fit => fit);
     });
+    report(isStill, "the page gets no scrollbars while the dice turns");
     const chosen = await look();
     await waitFor(async () => !(await look()).isRolling);
     report(chosen.isRolling && (await look()).rule == chosen.rule,

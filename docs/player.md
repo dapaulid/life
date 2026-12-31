@@ -254,6 +254,7 @@ Dani: "a lot of junk". Until then 🎲 rolled each entry of the rule independent
 * **In up to four threads** (`dice.ts`, Web Workers), two cores stay free. The world on the screen goes on at full speed meanwhile (50 of 50 ticks per second, `smokers` at 512).
 * **The first click takes 1 to 3 seconds**, measured 8 times: 0.9 to 3.1, half of them below 1.3. The dice turns until then. After that a few worlds are kept ready, so usually the next one comes at once. The threads only start with the first click, and rest once four worlds are ready.
 * **With a density or another start than the inv bang, any rule comes at once**, as before: the verdict only holds for the inv bang, and most densities have no such worlds. Provisional, by Claude, like the turning dice.
+* **A rolled world runs at once**, also if the one before was paused, for example after 🙋 (Dani).
 * **Whoever chooses another world while it rolls keeps that**, the find waits for the next click.
 * **The threads are part of `player.js` as text**: a page opened from disk must not load a worker from a file. So `pls build` bundles them first.
 * **Python is the proof:** `tests/data/verdicts.json` has rules with their verdicts, `pls check` and `pls player` compare both sides with it. When it was built, all of 1,819 random rules got the same verdict.

@@ -113,6 +113,12 @@ export class Playback {
         this.onChange();
     }
 
+    resume(): void {
+        if (this.isPaused) {
+            this.togglePause();
+        }
+    }
+
     togglePause(): void {
         this.isPausedByRest = false;
         this.isPaused = !this.isPaused;

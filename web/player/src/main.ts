@@ -203,8 +203,7 @@ function invert(): void {
 // and gets any rule: most have no such world, and the dice only knows the inv bang.
 function random(): void {
     if (controls.density != null || controls.initial != DICE_INITIAL) {
-        controls.enterRule(Rule.random(2, controls.density).encode());
-        reset();
+        showRolled(Rule.random(2, controls.density).encode());
     } else if (!dice.isRolling) {
         void rollDice();
     }
@@ -221,8 +220,14 @@ async function rollDice(): Promise<void> {
         return;
     }
     log("dice", { ms: Math.round(performance.now() - start), tried: roll.tried });
-    controls.enterRule(roll.rule);
+    showRolled(roll.rule);
+}
+
+// Runs at once, also after a pause: nobody rolls the dice to see a single cell.
+function showRolled(rule: string): void {
+    controls.enterRule(rule);
     reset();
+    playback.resume();
 }
 
 // goes to the tick and the area of a link, if it has any, and pauses there
