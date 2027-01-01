@@ -973,3 +973,50 @@ odd-2-4034  aH0FL8yGwg2ChaxlzIIU0Edq2Fy2wXwDoMGMwyuHwydEGkw81MkyGF8wA3GM1Ciqzywj
 ```
 
 Scripts in `scratchpad/`, not in Git: `crawl.py`, `crawl_all.py`, `crawl_paths.py`.
+
+### Bred: things that survive crumb after crumb (2027-01-01)
+
+**Billiard:** a mover meets a crumb in every possible way, each in its own tile of one grid. That takes 0.1 seconds per rule. Children only change entries that are needed *during* such meetings, never those of the mover itself, so most changes hit the right spot. A world is only looked at as a whole if the billiard got no worse. Founders were 410 children of the turned food worlds of this day, about 20,000 children in 45 minutes.
+
+Three measures, each better than the one before:
+
+| Measure | What went wrong |
+|---|---|
+| survives the first crumb | rose from 56 to 81 %, but in a field of crumbs things lived no longer: often something else came out of the meeting, which died at the next crumb. Also, the tracker of `crawl.py` follows the largest piece, even if only a small one lives on |
+| survives a chain of crumbs: what comes out has to go on, too | better, used to sort out quickly |
+| **descendants:** one mover in a field of crumbs, are there still movers after 400 and 800 ticks? Not too many, and the crumbs still there | the most honest one, decides in the end |
+
+Checked with 40 new fields of crumbs (128x128, one crumb per 12x12) that were not used for breeding, for `voyagers` and `reunion` with their most common mover. Share of the fields in which something still moves:
+
+| World | Tick 100 | 200 | 400 | 800 |
+|---|---|---|---|---|
+| voyagers | 38 % | 12 % | 2 % | 0 % |
+| reunion | 22 % | 8 % | 5 % | 2 % |
+| `odd-2-3584`, the founder | 38 % | 25 % | 12 % | 12 % |
+| `chain-1-6250` | 52 % | 38 % | 35 % | 35 % |
+| `chain-1-5197` | 48 % | 42 % | 35 % | 30 % |
+| `chain-1-6020` | 52 % | 42 % | 42 % | 38 % |
+
+On the fields used for breeding it was 50 to 62 % at the end, so part of the gain was luck with these fields; three times the founder is what remains. (40 fields: differences of less than about 15 points may be chance.)
+
+**As whole worlds**, at size 512, share of the blocks of 16x16 with movement:
+
+| World | Tick 700 | 2,000 | 4,000 | 7,000 | 12,000 |
+|---|---|---|---|---|---|
+| `chain-1-6250`, scene `drifters` | 10 % | 10 % | 40 % | 55 % | 63 % |
+| `chain-1-5197`, scene `crawlers` | 17 % | 27 % | 30 % | 48 % | 44 % |
+| `chain-1-6020` | 21 % | 34 % | 67 % | 67 % | 65 % |
+| voyagers | 3 % | 15 % | 32 % | 83 % | 83 % |
+
+Food is everywhere now, 1,800 to 2,000 lone or resting things at tick 6,000. Life begins rare, spreads, and no longer fills the world. The movers go at 27, 117, 207 and 297 degrees, so the whole world looks a little tilted. Between them colonies fizz.
+
+**What it is not yet:** between two crumbs a thing still glides straight. The ways are winding only because there are so many crumbs. Dani has not seen these worlds yet.
+
+```
+chain-1-6250  216gpy1bi48Bo0i4xpjw60E39g4rjaeyq3oOId0G0E5ipkC308iw8hz2OhlwsA05l2E1x84Krxk4E1B0aA5542
+chain-1-5197  216gpy1bi48Bo0i4xpjy60E39g6rjaayq3oOEc0G0H5ipkC30aiw8hz2OhlwoD04l2E1x84Grwn4G1B3aA4542
+chain-1-6020  216gpy1bi48Bo0i4xpjw60E39g4rjaeyq3oOIc0a0E5ipkC308iw8hz2OgkwsA14l2E1x84Kr0k4E1A0aA4542
+chain-1-5684  2114110Nxi0Mo62MNx8F920h8E9FXbT7p0IDyMqL0285EgO809nAeAa7600y0yhg1POiFqE3cwe0J8wqhacgu2
+```
+
+Scripts in `scratchpad/`, not in Git: `billiard.py` (first measure), `billiard_chain.py`, `lineage.py`, `chain_check.py`.

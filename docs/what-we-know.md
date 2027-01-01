@@ -18,6 +18,7 @@ How sure: **proven** by an argument, **solid** (measured on many worlds or twice
 | What moves in a random rule mostly lives from a "wind": the rule treats the directions differently. Of 107 finds with things at odd angles none has one that could live in a rule that treats all quarter turns alike | proven for these 107 |
 | If all quarter turns are alike, with a few breaks, a creature that exists goes in all four directions equally often. Such a creature can be built into other rules of this kind, the world around it may suffer | solid, 13 creatures; 500 children of `homecoming` |
 | Life that is rare at first and then spreads: possible, but most such worlds become full | weak, 36 children followed up to tick 8,000 |
+| Nothing crawls between crumbs by itself: things glide, and most die at the first or second crumb. Surviving crumbs can be bred, by changing only entries that are used when things meet crumbs: three times as many fields of crumbs still have movement after 800 ticks (35 instead of 12 %) | solid, 40 new fields; but one family of worlds |
 
 ## `smokers`, the liveliest world so far
 
