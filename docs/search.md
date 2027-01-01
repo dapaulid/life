@@ -719,3 +719,24 @@ The big bang draws a large triangle until it meets itself across the edge. Then 
 Together the world repeats after 45,634,026,840 ticks, about 29 years at 50 TPS. The shortest bridge has by far the longest period: what counts is not the length but the number theory of cells + 1 (85 and 53).
 
 **What it teaches:** a very long period does not mean a rich world. This one never surprises anybody after tick 2500, although its period is longer than any other we have measured or calculated.
+
+Dani, the day after: on the donut it looked as if the triangle had stopped although there was room. On the square one sees that its left and right corners touch.
+
+### Measured: still food, and movement in many directions (2027-01-01)
+
+Dani rolled two worlds that look alike, dots spread evenly and clouds moving between them, and asked whether we can recognize such conditions:
+
+```
+look 15  2i2k8xCAZ1E1ABx5x5IkE0oob817kGB5yEwN4E058o0h8WEOwkwo25B09NcwAohFq3sWti04yIxx64mxyk4K32
+phone    226pig12i44Ut4305h2L9qge4dmn2id68cpI2kkw8V0519v64rUx0GRil1Gm2ll9ksac1o8MAEgMw0Jt40RIk2
+```
+
+**They are not related, but they share 9 entries.** The rules differ in 226 of 512 entries, as many as two unrelated ones (about 227 expected). Their fingerprints are 0.09 apart, 0.45 is the median to 120 random finds. In both **a lone cell rests**: it survives, and gives birth to nothing. So every crumb stays where it is until something comes by: food. Only 571 of 28,413 finds (2 %) have this. It can be read from the rule, without simulating.
+
+**Movement in many directions** is harder. First try: how do the moving cells shift within 12 ticks, in patches of 64x64? Fooled by stripes and blinkers, they took most of the first places. Second try, better: food in at least 85 % of the patches of 32x32, and only moving cells that do not repeat within 24 ticks. 70 of 277 finds pass (out of 446 looked at, those that still had food and movement at tick 1200). Among the first nine are still about three with mostly straight stripes.
+
+Best to look at, for Claude, from still pictures: `find-07205`, `find-02940`, `find-09712`, `find-08521`. Dani has not judged them yet. A cloud counts as moving up, too, if it only grows upwards: the directions are an estimate.
+
+**Building the food in:** setting the 9 entries while rolling gives room in 209 of 745 rules, instead of 58 of 1,018. But only one of the 209 had food everywhere and movement at tick 1500. So it makes still worlds more likely, not livelier ones; the test for movement is still needed.
+
+Scripts in `scratchpad/`, not in Git: `food.py`, `food2.py`. Nothing built yet.
