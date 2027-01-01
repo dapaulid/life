@@ -824,3 +824,86 @@ home-1389  231k920b109Q8CigPa302083E00bra8m914wE02S5o4585O3w84w643020k08wh4j2Uj2
 ```
 
 Scripts in `scratchpad/`: `homecoming_breed.py`, `pop.py`.
+
+Dani on 1355 and 1416: very nice with the four directions, but the two are rather alike. He likes 1355 better, it is not so "overpopulated". He noticed that the big bang is even in both, unlike in `homecoming`, but that is no criterion: how a big bang works is not for us to say.
+
+### More than four directions? (2027-01-01)
+
+Dani's dream: diagonals, too, or even "360°". Measured with the small things that move when they are alone:
+
+| Worlds | With movers | Directions, of 8 | With a diagonal |
+|---|---|---|---|
+| finds with food | 489 | at most 3 | 15 |
+| children of `homecoming` | 509 | 4 in 507 of them | 0 |
+
+In `homecoming` and the 25 children looked at more closely, everything moves exactly along the axes, and always at 1 cell per tick.
+
+Ideas, not built yet:
+
+* **Eight directions:** a quarter turn maps the grid onto itself, an eighth does not. So diagonals never come for free, they need a second species. In a turned rule one diagonal species should give all four diagonals.
+* **Any slope:** a creature that moves 2 to the right and 1 up per period goes at 27°. With turns and mirror images alike, one such species should give eight directions. Every single species still has a fixed angle.
+* **Zigzag** (Dani's name; "360°" stays reserved for the real thing): a creature that turns when it meets a crumb zigzags, and seen from afar it can get anywhere, like a bacterium (E. coli swims straight, tumbles, swims on).
+
+First test of the turning, one mover against one crumb, 205 of 583 worlds in the time given: in 167 of them at least one meeting leaves exactly one mover with another direction. It is rare in `homecoming` (2 of 48 meetings) and 1355 (1 of 44), and does not occur in 1416 (0 of 45) or `popcorn` (0 of 19). Most often in `find-06190` (14 of 33) and `find-09738` (12 of 36). Not looked at yet, and not tested whether the creature turns again at the next crumb.
+
+### Bred: zigzag (2027-01-01)
+
+Goal: all four directions, and things that turn at crumbs, several times if possible. The measure: each kind of mover meets a crumb in every possible way, what comes out meets the next one, and so on; this gives the expected number of turns in a life. Founders were `homecoming` and its four children, entries also came from five finds that turn a lot. 8 minutes, 4 processes, 2,032 children, 596 of them fully measured.
+
+It rose from 0.04 (1355) to 0.33 turns per life and stayed there. `find-06190` has 1.62, but in its real world none of the 8 things followed turned.
+
+Counted in the real world, too (size 256, ticks 1500 to 1740, things of at most 40 cells, legs of at least 10 ticks): how many things turn at least once? This also counts turns after meeting something else than a crumb. Moving cells are at size 512.
+
+| World | Turning | Turns, at most | Moving at 700 / 2000 / 6000 |
+|---|---|---|---|
+| 1355, the parent | 5 % | 1 | 3657 / 3179 / 2377 |
+| `zig-1355`, best measure (not the parent!) | 13 % | 2 | 4306 / 8251 / 8029 |
+| `zig-1395` | 20 % | 3 | 4412 / 3913 / 2159 |
+| `zig-1317` | 18 % | 2 | 3745 / 3943 / 3697 |
+| `zig-221` | 18 % | 2 | 880 / 1434 / 1834 |
+| `zig-1341` | 16 % | 4 | 5466 / 4009 / 3357 |
+
+* **The winners of the measure are overpopulated**, the calmer children turn more often in the real world. Differences of a few percent may be chance.
+* **The price:** in the best ones no meeting with a crumb ends in a cloud any more, so popcorn is lost there. Clouds still come from other meetings.
+* A turn is still the exception: four of five things never turn while they are followed.
+
+```
+zig-221   211A100Vxg0Ms6A4Nw80g20hcE0J-HV3pwwxEMqz4195EgQg0Ihw2B01M4w48B10FOM68iwb0EdkE10102s1e2
+zig-1317  2114100Xxg0gs64khz8M830jcE8LZHP7pwIzwMqL0285Egk00InweA03w40Q0Chg1OgmXrE3cwe4I0Mqgbcgv2
+zig-1341  2114100Xxg0Ms64mNz8gE30jcG8LZHP7pwIzwMqL0285EhQ00InweA03w44k2Chk1OMmrrG3cwe4I0kqgbcmv2
+zig-1395  2114100Xxg0Ms64kNx8M830jcE8LZHP7pwIzwMqL0285EgQ00InweA03w40Q0Chg1OMmVrE3cwe4I0Mqgbcgv2
+```
+
+Dani: both very lively, `zig-221` is better. With the colors "Kinds" the zigzag can hardly be seen, because a thing gets a new color when it turns; with "Story" and following a single thing he could trace several turns. Towards the end `zig-221` becomes calm. It repeats from tick 26,997 with period 10: 44 cells still move, 1,986 rest. Among them is a small "crystal" of 7 cells, each two cells from the next, 2,689 ticks old when Dani found it (tick 27,002, at 117, -110).
+
+### Idea of Dani: life should be rare at first (2027-01-01)
+
+Life should emerge slowly, instead of being there since the big bang and then dying out. It would also make the history of a world easier to follow.
+
+Measure: the share of the blocks of 16 x 16 cells in which something moves, at size 512. The big bang itself has to be left out: with inv bang the world starts full and needs about 500 ticks to clear, in every world. So "the beginning" is tick 700.
+
+| World | 700 | 2000 | 7000 | 19000 | 26900 | Story |
+|---|---|---|---|---|---|---|
+| `homecoming` | 16 % | 67 % | 69 % | 66 % | 58 % | spreads, then full |
+| `zig-221` | 14 % | 26 % | 31 % | 21 % | 1 % | spreads slowly, dies out |
+| 1355 | 46 % | 39 % | 36 % | 25 % | 47 % | there from the beginning |
+| `popcorn` | 35 % | 18 % | 1 % | 0 % | 0 % | dies out |
+| `smokers` | 69 % | 72 % | 52 % | 65 % | 69 % | always full |
+
+`smokers` and `popcorn`, the two with 4 points, do not do it. So it is a wish for clarity, not a condition for a good world.
+
+Of 736 children of both breedings, the median has 54 % at tick 700. The 36 rarest (2 to 11 %) up to tick 8000: most fill up to 60 to 90 %, few spread and leave room. The most promising:
+
+| World | 700 | 1500 | 3000 | 5000 | 8000 |
+|---|---|---|---|---|---|
+| `zig-466` | 2 % | 26 % | 21 % | 37 % | 33 % |
+| `zig-259` | 8 % | 18 % | 40 % | 30 % | 44 % |
+| `home-12` | 10 % | 17 % | 19 % | 21 % | 2 % |
+
+```
+zig-466  211A920Vxg0Ms6A4NE00i28hcE0J-HVjpwE18MiH4g95EgQg0Ih0aB01MAA4E414xMM60qwrEwck81402is5e2
+zig-259  211A100Vxg0Ms6I4NM80g20hcU0Z-HV3pwExEMqX4095EgQg0IhwaB01Mcwc8A10xOMe8iMb8UckE10002s1e2
+home-12  2114100Xxg0gs644hw80g20jcw0L-HV3pwExEMqHw2d5Egkg0IhwGB0xw4048C101Mg68iwb8EekEx0202s1e2
+```
+
+Not judged by Dani yet.
