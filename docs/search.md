@@ -943,3 +943,33 @@ odd-2-5466  aH0FL8yGwg0ChaxlzIIU0Edq2Fy2wXwDoMGAwyuHwydEGkw81MkyGF8ww2HM1Cjqzywj
 **Dani on `odd-2-2818`: 4.1 points, the best so far.** Now [voyagers](hall-of-fame.md#voyagers). He likes the plain big bang, life that spreads from the edge, ships in all directions, things that stay, and explosions when things meet (ticks 3614 and 3700 around -170, -174; there 10 cells become 44 within 75 ticks and fall back to 19).
 
 **What is missing for a 5** (Dani): it reminds him of space, because the middle is so empty and ships cross it purposefully. In a drop of water under a microscope he imagines very many crumbs of food, and things that *crawl around* between them instead of only gliding. So for the next search: food everywhere, not only near the colonies, and movement that is slow and winding.
+
+### Measured: does anything crawl between crumbs? (2027-01-01)
+
+**The guess was:** a thing alone can only glide, because it repeats itself. So winding ways need something to bump into, and in a field of crumbs our movers might crawl by themselves. Tested with one mover in a field of lone cells at random places (128x128, one crumb per 12x12 cells), followed for up to 800 ticks.
+
+| World | Life in ticks | Turns in a life | Speed in cells per tick |
+|---|---|---|---|
+| voyagers | 94 | 0.3 | 0.30 |
+| reunion | 82 | 1.2 | 0.93 |
+| popcorn | 116 | 2.2 | 0.38 |
+| homecoming | 76 | 0.8 | 0.94 |
+
+(6 walks for each of 4 kinds of movers, so small differences mean nothing.)
+
+**The guess was wrong as it stands: they do not crawl, they die.** Most are gone, or stuck, after the first crumbs. So a crawler has to *survive* crumbs, and that is rare. Of 880 stored worlds with food (all finds, and a sample of the children), 777 have movers; the median is 0.3 turns in a life of 90 ticks, and only 5 worlds have 3 or more. Pictures of the paths showed what these are:
+
+| World | Turns | What it is |
+|---|---|---|
+| `odd-2-4034`, a relative of `voyagers` | 4.2 | a real one: a single thing that bounces off crumbs and goes on, slowly (0.23 cells per tick). But its world has little food: 152 lone cells at size 512 and tick 5,000 |
+| `find-02412` | 4.2 | no crawler: what falls breaks up into a swarm that spreads while falling, and the tracker jumps between its parts. But its world has food everywhere, about 2,000 lone cells. Movement fades: 34 % of the blocks at tick 700, 4 % at 3,000 |
+| `find-10000`, `find-00789` | 8.0, 6.5 | wobble on a straight way |
+| `find-07231` | 3.9 | goes back and forth on a line |
+
+**So both halves exist, but not in the same world:** things that bounce, and food everywhere. Next idea: breed from `odd-2-4034`, and keep what bounces longer *and* leaves more food. The number of turns alone is not enough as a measure, it has to ignore wobbling and the swarm.
+
+```
+odd-2-4034  aH0FL8yGwg2ChaxlzIIU0Edq2Fy2wXwDoMGMwyuHwydEGkw81MkyGF8wA3GM1CiqzywjYsxx8Aa4IFXqgwaoo2
+```
+
+Scripts in `scratchpad/`, not in Git: `crawl.py`, `crawl_all.py`, `crawl_paths.py`.
