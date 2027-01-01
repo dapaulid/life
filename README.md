@@ -4,7 +4,7 @@ Searching for tiny worlds that resemble life, like a drop of water under a micro
 
 [![smokers](docs/images/favorites/smokers.png)](https://dapaulid.github.io/life/web/player/#name=smokers&size=512)
 
-**[Open the player](https://dapaulid.github.io/life/web/player/)** and watch, zoom in, click on a creature to follow it, or roll the dice 🎲 for a world nobody has seen before.
+**[Open the player](https://dapaulid.github.io/life/web/player/)** and watch: turn the donut, drag the slider through time, click on a creature to follow it, or roll the dice 🎲 for a world nobody has seen before.
 
 ## The idea
 
@@ -41,9 +41,12 @@ All the others are in the [hall of fame](docs/hall-of-fame.md).
 | Feb 2021 | The project falls asleep |
 | 26 Dec 2026 | Dani and Claude wake it up. The computer learns to recognize species, and mothers that bear children |
 | 28 Dec 2026 | The first night of random search: 1.9 million rules, 10,291 of them worth a closer look. Nearly symmetric rules bring three times as many worlds with mothers |
+| 28 Dec 2026 | A world has no edge: what leaves on the right comes back on the left. So the player now shows it as what it is, a donut floating in space |
 | 28 Dec 2026 | Breeding instead of dice: children of good worlds are worth a look 100 times more often than random rules |
 | 29 Dec 2026 | [smokers](docs/hall-of-fame.md#smokers), the first world in which we saw a creature eat: it swallows a crumb, gets wider, and only therefore hits the next one |
 | 29 Dec 2026 | A proof which rules can never have creatures. Most random rules need not be tried at all |
+| 30 Dec 2026 | The slider shows the whole story of a world, like a video: drag it back into the past, or ahead into a future the player is already calculating |
+| 31 Dec 2026 | The dice 🎲 rolls on by itself until a world is worth a look |
 | 1 Jan 2027 | [homecoming](docs/hall-of-fame.md#homecoming): food everywhere, and things that wander up, down, left and right equally often |
 | 1 Jan 2027 | [voyagers](docs/hall-of-fame.md#voyagers): ships in eight directions, most of them at odd angles |
 | 1 Jan 2027 | The first things bred to survive crumbs: they bounce off and go on |
