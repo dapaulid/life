@@ -13,6 +13,7 @@ import loom from "../../../data/worlds/invbang/loom.json";
 import minuet from "../../../data/worlds/invbang/minuet.json";
 import mirage from "../../../data/worlds/invbang/mirage.json";
 import nomads from "../../../data/worlds/invbang/nomads.json";
+import popcorn from "../../../data/worlds/invbang/popcorn.json";
 import pyramids from "../../../data/worlds/invbang/pyramids.json";
 import roadworks from "../../../data/worlds/invbang/roadworks.json";
 import sisyphus from "../../../data/worlds/invbang/sisyphus.json";
@@ -24,7 +25,7 @@ import type { Cycle } from "./world/cycle";
 // Links may contain only the name. So a name has to lead to the same world forever.
 export const HALL_OF_FAME: Record<string, Record<string, WorldConfig>> = {
     "Dani's favorites": {
-        creatures, dandelion, crystals, "last-embers": lastEmbers, roadworks, mirage, smokers,
+        creatures, dandelion, crystals, "last-embers": lastEmbers, roadworks, mirage, smokers, popcorn,
     },
     "Claude's favorites": {
         campfires, loom, nomads, footbridge, minuet, pyramids, fireworks, downpour, sisyphus,

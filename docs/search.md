@@ -735,7 +735,28 @@ phone    226pig12i44Ut4305h2L9qge4dmn2id68cpI2kkw8V0519v64rUx0GRil1Gm2ll9ksac1o8
 
 **Movement in many directions** is harder. First try: how do the moving cells shift within 12 ticks, in patches of 64x64? Fooled by stripes and blinkers, they took most of the first places. Second try, better: food in at least 85 % of the patches of 32x32, and only moving cells that do not repeat within 24 ticks. 70 of 277 finds pass (out of 446 looked at, those that still had food and movement at tick 1200). Among the first nine are still about three with mostly straight stripes.
 
-Best to look at, for Claude, from still pictures: `find-07205`, `find-02940`, `find-09712`, `find-08521`. Dani has not judged them yet. A cloud counts as moving up, too, if it only grows upwards: the directions are an estimate.
+Best to look at, for Claude, from still pictures: `find-07205`, `find-02940`, `find-09712`, `find-08521`. Dani:
+
+| World | Dani |
+|---|---|
+| `find-07205` | 4 of 5, now [popcorn](hall-of-fame.md#popcorn). "Interaction!" Fallers start in regions without food; when they meet food, clouds arise |
+| `find-02940` | everything falls, not so exciting |
+| `find-09712` | clouds to the right and slightly up, not exciting |
+
+**The interaction is real.** One faller (3 cells, one row down every 2 ticks) and one crumb in an empty world. Alone, the faller falls unchanged for 400 ticks. The result depends on where the crumb lies, and hardly on how far away:
+
+| Column of the crumb, 0 is the left end of the faller | After 60 ticks | After 400 ticks |
+|---|---|---|
+| -3, 3 | 2 cells, resting | the same |
+| -2, 2 | 9 to 16 cells | 14 cells, something goes on moving |
+| -1 | 9 or 10 cells | 4 cells |
+| 0 | 2 cells, resting | the same |
+| 1 | 9 or 11 cells | 61 cells in an area of 35 x 229: it goes on |
+| 4, 5 | the faller and the crumb, untouched | the same |
+
+So what counted for Dani was not the number of directions but that things meet and something comes of it: one direction of fallers is enough. That can be tested for every world with food: put each of its movers in front of a crumb.
+
+A cloud counts as moving up, too, if it only grows upwards: the directions are an estimate.
 
 **Building the food in:** setting the 9 entries while rolling gives room in 209 of 745 rules, instead of 58 of 1,018. But only one of the 209 had food everywhere and movement at tick 1500. So it makes still worlds more likely, not livelier ones; the test for movement is still needed.
 

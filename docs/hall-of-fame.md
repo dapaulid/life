@@ -10,7 +10,7 @@ Story: ticks until the world repeats itself. Alive: share of living cells at tic
 
 ## Dani's favorites
 
-`creatures` was the first of all, in 2020. The others are from the first night (2026-12-28), the best one first; `smokers` came a day later.
+`creatures` was the first of all, in 2020. The others are from the first night (2026-12-28), the best one first; `smokers` came a day later, `popcorn` on New Year's Day.
 
 ### creatures
 
@@ -95,6 +95,18 @@ Bred on 2026-12-29 by two Claudes, three flips away from `find-19638`, a descend
 | Category | Story | Alive | Directions | Velocities | Mothers |
 | --- | --- | --- | --- | --- | --- |
 | several-directions | over 5000 | 2.64% | 2 | 3 | 0 |
+
+### popcorn
+
+`find-07205`, from the first night, but only noticed on 2027-01-01, when we looked for still food and moving clouds
+
+4 points on our scale of 0 to 5. "Interaction!" Small fallers start where there is no food. When one of them meets a crumb, a cloud pops out of it, and leaves new crumbs behind. It takes a while until the world has filled up with food. In the end everything has popped and only still crumbs are left, at size 512 from tick 7,362 on. What becomes of a meeting depends on the exact spot, see [search.md](search.md#measured-still-food-and-movement-in-many-directions-2027-01-01). Best at size 512.
+
+[![popcorn](images/favorites/popcorn.png)](../web/player/index.html#size=512&initial=invbang&rule=ypwgoNgohh5T9AEPgw1a8i0002nj4g6480x8g0000w64xk81zGX8Mo00c0kI4y460w08ha0w00k2Qgi1m43003&name=popcorn&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| unknown | over 5000 | 2.62% | 1 | 2 | 0 |
 
 ## Claude's favorites
 
