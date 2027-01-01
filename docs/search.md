@@ -906,4 +906,16 @@ zig-259  211A100Vxg0Ms6I4NM80g20hcU0Z-HV3pwExEMqX4095EgQg0IhwaB01Mcwc8A10xOMe8iM
 home-12  2114100Xxg0gs644hw80g20jcw0L-HV3pwExEMqHw2d5Egkg0IhwGB0xw4048C101Mg68iwb8EekEx0202s1e2
 ```
 
-Not judged by Dani yet.
+**Dani on `zig-466`: 4 points**, very exciting, above all the beginning, like a double `homecoming`. He also saw crystals again, and lines of dots towards the end. Checked with trails at size 512: the things meet in the middle around tick 500 and leave crumbs there, only about 100 cells still move, they go once around the world, come back to the middle around tick 1000, hit what they left behind, and from about tick 1150 life spreads. Proposed name: `reunion`.
+
+### Towards a 5: less zigzag, more 360° (2027-01-01)
+
+Dani's wish for the next step. Zigzag still follows the axes, so things are needed that go at an odd angle by themselves. How rare are they? Random finds, size 128, tick 600, things of 2 to 40 cells, alone: of 1,766 finds 1,377 have something that moves, 1,338 along an axis, 59 diagonally, **3 at another angle** (0.2 %):
+
+| World | Cells per period | Angle to the axis | Seen |
+|---|---|---|---|
+| `find-17018` | 1 and 2 in 5 ticks | 27° | 30 |
+| `find-12206` | 2 and 3 in 8 ticks | 34° | 15 |
+| `find-19103` | 2 and 1 in 3 ticks | 27° | 8 |
+
+All three are slower than 1 cell per tick. In a rule in which all quarter turns are alike, each such species should exist in four directions, with mirror images in eight. Not tried: whether it survives being made symmetric. The whole album should have about 50 such worlds, going through it would take about 11 minutes.
