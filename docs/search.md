@@ -1010,7 +1010,11 @@ On the fields used for breeding it was 50 to 62 % at the end, so part of the gai
 
 Food is everywhere now, 1,800 to 2,000 lone or resting things at tick 6,000. Life begins rare, spreads, and no longer fills the world. The movers go at 27, 117, 207 and 297 degrees, so the whole world looks a little tilted. Between them colonies fizz.
 
-**What it is not yet:** between two crumbs a thing still glides straight. The ways are winding only because there are so many crumbs. Dani has not seen these worlds yet.
+**What it is not yet:** between two crumbs a thing still glides straight. The ways are winding only because there are so many crumbs.
+
+**Dani on `crawlers` and `drifters`:** very nice to look at, but similar to each other. In `crawlers` he especially likes the start, how the world "bubbles up". `voyagers` stays more interesting: more variety, above all in the beginning.
+
+**His wish for the next step:** now that there is food and movement in many directions, more species in one world: creatures of different shapes, which even eat and grow.
 
 ```
 chain-1-6250  216gpy1bi48Bo0i4xpjw60E39g4rjaeyq3oOId0G0E5ipkC308iw8hz2OhlwsA05l2E1x84Krxk4E1B0aA5542
