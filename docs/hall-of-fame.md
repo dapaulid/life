@@ -10,7 +10,7 @@ Story: ticks until the world repeats itself. Alive: share of living cells at tic
 
 ## Dani's favorites
 
-`creatures` was the first of all, in 2020. The others are from the first night (2026-12-28), the best one first; `smokers` came a day later, `popcorn` on New Year's Day.
+`creatures` was the first of all, in 2020. The others are from the first night (2026-12-28), the best one first; `smokers` came a day later, `popcorn` and `reunion` on New Year's Day.
 
 ### creatures
 
@@ -107,6 +107,18 @@ Bred on 2026-12-29 by two Claudes, three flips away from `find-19638`, a descend
 | Category | Story | Alive | Directions | Velocities | Mothers |
 | --- | --- | --- | --- | --- | --- |
 | unknown | over 5000 | 2.62% | 1 | 2 | 0 |
+
+### reunion
+
+Bred by Claude on 2027-01-01, a descendant of `homecoming`, chosen because life is rare at first, as Dani wished (`zig-466`)
+
+4 points on our scale of 0 to 5. Dani: "like a double homecoming". At size 512 the first wanderers meet in the middle around tick 500, leave some crumbs there, and part again. For a long time hardly anything moves. They go around the world, and when they come back to the middle around tick 1000, they meet what they left behind. From there life spreads. Later there are small crystals, and lines of dots. Best at size 512. How it was found: [search.md](search.md#idea-of-dani-life-should-be-rare-at-first-2027-01-01).
+
+[![reunion](images/favorites/reunion.png)](../web/player/index.html#size=512&initial=invbang&rule=211A920Vxg0Ms6A4NE00i28hcE0J-HVjpwE18MiH4g95EgQg0Ih0aB01MAA4E414xMM60qwrEwck81402is5e2&name=reunion&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| several-directions | over 5000 | 0.47% | 4 | 5 | 0 |
 
 ## Claude's favorites
 

@@ -906,7 +906,7 @@ zig-259  211A100Vxg0Ms6I4NM80g20hcU0Z-HV3pwExEMqX4095EgQg0IhwaB01Mcwc8A10xOMe8iM
 home-12  2114100Xxg0gs644hw80g20jcw0L-HV3pwExEMqHw2d5Egkg0IhwGB0xw4048C101Mg68iwb8EekEx0202s1e2
 ```
 
-**Dani on `zig-466`: 4 points**, very exciting, above all the beginning, like a double `homecoming`. He also saw crystals again, and lines of dots towards the end. Checked with trails at size 512: the things meet in the middle around tick 500 and leave crumbs there, only about 100 cells still move, they go once around the world, come back to the middle around tick 1000, hit what they left behind, and from about tick 1150 life spreads. Proposed name: `reunion`.
+**Dani on `zig-466`: 4 points**, very exciting, above all the beginning, like a double `homecoming`. He also saw crystals again, and lines of dots towards the end. Checked with trails at size 512: the things meet in the middle around tick 500 and leave crumbs there, only about 100 cells still move, they go once around the world, come back to the middle around tick 1000, hit what they left behind, and from about tick 1150 life spreads. Now [reunion](hall-of-fame.md#reunion).
 
 ### Towards a 5: less zigzag, more 360° (2027-01-01)
 
@@ -918,4 +918,26 @@ Dani's wish for the next step. Zigzag still follows the axes, so things are need
 | `find-12206` | 2 and 3 in 8 ticks | 34° | 15 |
 | `find-19103` | 2 and 1 in 3 ticks | 27° | 8 |
 
-All three are slower than 1 cell per tick. In a rule in which all quarter turns are alike, each such species should exist in four directions, with mirror images in eight. Not tried: whether it survives being made symmetric. The whole album should have about 50 such worlds, going through it would take about 11 minutes.
+All three are slower than 1 cell per tick. Then the whole album, 28,413 finds: 107 have things at odd angles.
+
+**None of them can be turned.** A thing uses only some entries of its rule. If two of them that are quarter turns of each other say different things, it cannot live in a rule that treats all quarter turns alike. That can be tested exactly (`scratchpad/portable.py`): of 472 shapes at odd angles all have at least 3 such conflicts. So these, too, live from the "wind" of their rule.
+
+**Searched directly instead:** random rules with food and all quarter turns alike, 64 small random patterns in each, 12 ticks. About 82,000 rules in 8 minutes gave 13 with a mover at an odd angle, 1 in 6,000. What such a mover needs (26 to 99 of the 140 groups of entries) can be built into any other turned rule, and there it goes in four directions for sure; checked for all 13 in `reunion`. The world around it is another matter: in `reunion` all of them made it full or still.
+
+**Bred:** the 13 movers, built into all 1,100 measured relatives of `reunion`, children never touch what the mover needs. Score: how many angles and how evenly, share of odd angles, life that is rare at first and goes on. 8 minutes, 4 processes, 5,520 children, 1,142 with things that move. The best four, all with the same mover of 4 cells (1 and 2 cells in 8 ticks):
+
+| World | Angles at tick 2000, size 512 | 700 | 2000 | 4000 | 7000 | 12000 |
+|---|---|---|---|---|---|---|
+| `odd-2-2818` | 8 | 3 % | 7 % | 15 % | 32 % | 83 % |
+| `odd-2-5466` | 8 | 2 % | 8 % | 23 % | 48 % | 73 % |
+| `odd-2-2634` | 6 | 2 % | 14 % | 17 % | 45 % | 81 % |
+| `odd-2-2607` | 7 | 6 % | 11 % | 19 % | 37 % | 85 % |
+
+(The percentages are the blocks with life, as above.) The eight angles are 0, 90, 270 and 63, 153, 207, 243, 333 degrees; nothing goes exactly to the left. In the pictures small things swim through empty space, slowly and in all directions, and colonies grow from the edge of the world, with crumbs around them. Life starts rare and spreads slowly, but it does not stop: in the end the world is nearly full. That is the next thing to improve.
+
+```
+odd-2-2818  aH0FL8yGwg0ChaxlzIIU0Edq2Fy2wXwDoMGMwyuHwydEGkw81MkyGF8ww3GM1CiqzywjYsxxoAG4IFXqgwaoo2
+odd-2-5466  aH0FL8yGwg0ChaxlzIIU0Edq2Fy2wXwDoMGAwyuHwydEGkw81MkyGF8ww2HM1CjqzywjYsxxsAG4IFWqgwaoo2
+```
+
+Not judged by Dani yet.
