@@ -76,7 +76,7 @@ New code goes into `src/bigbang/`. The files directly in `src/` are the search o
 | `web/player/src/dice.ts`, `dice-worker.ts` | 🎲: rolls rules in several threads until a world is worth a look. The worker is bundled first, into `build/dice-worker.txt`, and becomes part of `player.js` as text |
 | `web/player/src/world/judge.ts`, `bands.ts`, `random-rule.ts`, `bare-world.ts` | is a world worth a look? The same as `judge.py`, `bands.py` and `random_rules.py`, without browser and GPU. The beginning of a core for player and tools |
 | `web/player/src/shaders/`, `gl/` | the simulation itself runs in the fragment shader (`ca2d-frag.ts`); small helpers for WebGL |
-| `web/player/src/hall-of-fame.ts` | the worlds that can be chosen in the player, taken from `data/worlds/`. A new one in `docs/hall-of-fame.md` has to be added here, too, and to `tests/data/famous-names.json`; tests compare them. A name must never change its rule, links contain only the name |
+| `web/player/src/hall-of-fame.ts` | the worlds that can be chosen in the player, taken from `data/worlds/`. A new one in `docs/hall-of-fame.md` has to be added here, too, and with its checksum to `tests/data/famous-names.json`; the failing test shows it. A name must never change its rule, links contain only the name |
 | `web/player/src/cycles.json`, `tools/player/cycles.ts` | when the worlds of the hall of fame repeat, for each size; the tick slider shows it. The tool adds what is missing |
 | `web/player/src/examples.json`, `coloring.json` | example rules; colors of the labels and how far apart the cells of a thing may be. Python reads them, too |
 | `package.json`, `package-lock.json`, `tsconfig.json` | only for `pls build` and the type check: esbuild and TypeScript |
