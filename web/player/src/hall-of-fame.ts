@@ -20,6 +20,7 @@ import reunion from "../../../data/worlds/invbang/reunion.json";
 import roadworks from "../../../data/worlds/invbang/roadworks.json";
 import sisyphus from "../../../data/worlds/invbang/sisyphus.json";
 import smokers from "../../../data/worlds/invbang/smokers.json";
+import voyagers from "../../../data/worlds/invbang/voyagers.json";
 import CYCLES from "./cycles.json";
 import type { WorldConfig } from "./page/link";
 import type { Cycle } from "./world/cycle";
@@ -28,7 +29,7 @@ import type { Cycle } from "./world/cycle";
 export const HALL_OF_FAME: Record<string, Record<string, WorldConfig>> = {
     "Dani's favorites": {
         creatures, dandelion, crystals, "last-embers": lastEmbers, roadworks, mirage, smokers, popcorn,
-        reunion,
+        reunion, voyagers,
     },
     "Claude's favorites": {
         campfires, loom, nomads, footbridge, minuet, pyramids, fireworks, downpour, sisyphus,

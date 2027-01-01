@@ -940,4 +940,6 @@ odd-2-2818  aH0FL8yGwg0ChaxlzIIU0Edq2Fy2wXwDoMGMwyuHwydEGkw81MkyGF8ww3GM1Ciqzywj
 odd-2-5466  aH0FL8yGwg0ChaxlzIIU0Edq2Fy2wXwDoMGAwyuHwydEGkw81MkyGF8ww2HM1CjqzywjYsxxsAG4IFWqgwaoo2
 ```
 
-Not judged by Dani yet.
+**Dani on `odd-2-2818`: 4.1 points, the best so far.** Now [voyagers](hall-of-fame.md#voyagers). He likes the plain big bang, life that spreads from the edge, ships in all directions, things that stay, and explosions when things meet (ticks 3614 and 3700 around -170, -174; there 10 cells become 44 within 75 ticks and fall back to 19).
+
+**What is missing for a 5** (Dani): it reminds him of space, because the middle is so empty and ships cross it purposefully. In a drop of water under a microscope he imagines very many crumbs of food, and things that *crawl around* between them instead of only gliding. So for the next search: food everywhere, not only near the colonies, and movement that is slow and winding.

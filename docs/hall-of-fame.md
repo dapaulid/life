@@ -10,7 +10,7 @@ Story: ticks until the world repeats itself. Alive: share of living cells at tic
 
 ## Dani's favorites
 
-`creatures` was the first of all, in 2020. The others are from the first night (2026-12-28), the best one first; `smokers` came a day later, `popcorn` and `reunion` on New Year's Day.
+`creatures` was the first of all, in 2020. The others are from the first night (2026-12-28), the best one first; `smokers` came a day later, `popcorn`, `reunion` and `voyagers` on New Year's Day.
 
 ### creatures
 
@@ -119,6 +119,18 @@ Bred by Claude on 2027-01-01, a descendant of `homecoming`, chosen because life 
 | Category | Story | Alive | Directions | Velocities | Mothers |
 | --- | --- | --- | --- | --- | --- |
 | several-directions | over 5000 | 0.47% | 4 | 5 | 0 |
+
+### voyagers
+
+Bred by Claude on 2027-01-01, a descendant of `homecoming`, with a creature built in that goes at an odd angle (`odd-2-2818`)
+
+4.1 points on our scale of 0 to 5, for Dani the best so far. The big bang is plain, nothing but space that expands. Then life spreads slowly from the edge of the world: colonies, and crumbs that stay. Small ships cross the great emptiness in the middle, purposefully and in eight directions, most of them at odd angles. When things meet, they sometimes explode, for example around tick 3650. At size 512 something moves in 3 % of the world at tick 700, in 15 % at 4000 and in 83 % at 12000, so it gets crowded in the end. Named after the space probes. Best with the colors "Kinds", at size 512. How it was found: [search.md](search.md#towards-a-5-less-zigzag-more-360-2027-01-01).
+
+[![voyagers](images/favorites/voyagers.png)](../web/player/index.html#size=512&initial=invbang&rule=aH0FL8yGwg0ChaxlzIIU0Edq2Fy2wXwDoMGMwyuHwydEGkw81MkyGF8ww3GM1CiqzywjYsxxoAG4IFXqgwaoo2&name=voyagers&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| several-directions | over 5000 | 1.57% | 6 | 7 | 0 |
 
 ## Claude's favorites
 

@@ -16,6 +16,8 @@ Agreed on 2026-12-28: we look for worlds that resemble **life**, like a drop of 
 | 4. Relations | predator and prey, symbiosis, building together | no |
 | 5. Emergence | many together form something new with a behavior of its own | no |
 
+How Dani imagines the drop of water (2027-01-01): very many crumbs of food, and things that crawl around between them. Ships that glide purposefully through emptiness, as in `voyagers`, look more like space.
+
 Dani was inspired by Lisa Simpson, who creates life in a tooth ("The Genesis Tub"), and by Bender, on whom a tiny civilization settles while he drifts through space ("Godfellas", Futurama). We will hardly get that far, but one may dream.
 
 Beautiful worlds that do not serve this goal go into the [hall of fame](hall-of-fame.md).

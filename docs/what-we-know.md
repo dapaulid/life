@@ -1,6 +1,6 @@
 # What we believe today
 
-One page instead of the diary in [search.md](search.md), as of 2026-12-29. When a new measurement changes something here, change this page; the diary keeps how we got there.
+One page instead of the diary in [search.md](search.md), as of 2027-01-01. When a new measurement changes something here, change this page; the diary keeps how we got there.
 
 How sure: **proven** by an argument, **solid** (measured on many worlds or twice independently), **weak** (few worlds, or could be chance), **opinion**.
 
@@ -14,6 +14,10 @@ How sure: **proven** by an argument, **solid** (measured on many worlds or twice
 | A few cells in an empty world, an "egg", are often enough for something to grow, in 38 to 46 % of the random finds | solid, 150 worlds |
 | Most of what grows from an egg is a machine that repeats itself. 53 of 300 finds have an egg that still makes new things after 248 ticks | solid, 44 to 64 with other limits; it says nothing about later |
 | The size of the world decides how its story ends, and often how long it lasts. `smokers` (see below) lives about 900 ticks at size 64, 6,600 at 128 and 40,000 at 192, on average over random starts | solid |
+| A lone cell that rests is food: crumbs stay until somebody comes. It can be read from the rule; 2 % of the finds have it | proven |
+| What moves in a random rule mostly lives from a "wind": the rule treats the directions differently. Of 107 finds with things at odd angles none has one that could live in a rule that treats all quarter turns alike | proven for these 107 |
+| If all quarter turns are alike, with a few breaks, a creature that exists goes in all four directions equally often. Such a creature can be built into other rules of this kind, the world around it may suffer | solid, 13 creatures; 500 children of `homecoming` |
+| Life that is rare at first and then spreads: possible, but most such worlds become full | weak, 36 children followed up to tick 8,000 |
 
 ## `smokers`, the liveliest world so far
 
