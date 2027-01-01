@@ -375,7 +375,7 @@ export async function checkDonutClicks(browser: Browser, report: Report, world: 
         viewPort.moveTo(1, 1); // the big bang in front
         viewPort.zoom(4);
         const errors = [countErrors()];
-        viewPort.moveTo(0.8, 0.9);
+        viewPort.moveTo(0.8, 1.025); // where many cells live
         viewPort.tilt = 0.4;
         errors.push(countErrors());
         click("btnResetView");

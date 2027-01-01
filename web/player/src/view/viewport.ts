@@ -3,7 +3,6 @@ import * as m3 from "../gl/m3";
 
 const MIN_ZOOM = 0.02;
 const MAX_ZOOM = 100;
-const START_TILT = 0.9; // radians: the hole looks like a narrow eye, the big bang is right behind it
 const MAX_TILT = Math.PI / 2; // from straight above to straight below
 const RIGHT_BUTTON = 2;
 const MIN_DRAG_PIXELS = 4; // a hand is never quite still while it clicks
@@ -43,7 +42,7 @@ export class ViewportControl {
     center: Position = [0, 0]; // the position in the middle of the picture
     zoomFactor = 1;
     isDonut = false;
-    tilt = START_TILT; // only of the donut
+    tilt = donut.START_TILT; // only of the donut
 
     // state variables for observers
     inputHandled = false;
@@ -96,7 +95,7 @@ export class ViewportControl {
     reset(): void {
         this.center = [0, 0];
         this.zoomFactor = 1;
-        this.tilt = START_TILT;
+        this.tilt = donut.START_TILT;
         this.pull = 0;
         this.canvas.width = this.canvas.clientWidth;
         this.canvas.height = this.canvas.clientHeight;
@@ -134,7 +133,7 @@ export class ViewportControl {
 
     // how far the world is rolled, as a share of its size
     get offset(): Position {
-        return [this.center[0] / 2, this.center[1] / 2];
+        return [this.center[0] / 2, this.center[1] / 2 + (this.isDonut ? donut.START_ROLL : 0)];
     }
 
     // the position in the world at a point of the window, null outside of the picture

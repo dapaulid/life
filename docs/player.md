@@ -311,6 +311,7 @@ Wishes by Dani and ideas by Claude, one after the other. What can be seen is pro
 | the checks in TypeScript, too (Dani) | done, in `tools/player/`. Compared with the old `player.mjs`: the same 80 messages, and the same 19 complaints about players broken on purpose in 16 ways |
 | click on a thing and follow it, the view goes with it | done, see "Following a thing". The one Dani likes most. The click that turned a pattern red was meant for this, but was too primitive and never worked well (Dani), so it is gone |
 | click on a thing on the donut | done, see "Following a thing" |
+| the big bang comes together in the middle of the front of the donut (Dani, 2027-01-01) | done: at the start, the skin is rolled by a sixteenth of the world (`START_ROLL` in `donut.ts`), so that the edge of the square faces us exactly. Before, it was at the lower rim, seen at an angle. The square stays as it was |
 | tidy up the controls, a legend for the colors | done, see "The controls" |
 | what a picture looks like in the address, too, so that a link shows everybody the same (Dani, 2026-12-29) | done, see "What a link says" |
 | coordinates under the mouse, to show Claude a spot | dropped (2026-12-30): rule, size and tick would still be missing. Instead, see "The log" |

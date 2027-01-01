@@ -74,7 +74,7 @@ export async function checkViewButtons(browser: Browser, report: Report, world: 
 export async function checkDonut(browser: Browser, report: Report, world: RecordedWorld): Promise<void> {
     await browser.open(`${linkTo(world)}&tick=300`);
     const seen = await inPage(browser, ({ player, element, click, cells, useView }) => {
-        const { viewPort, gl, drag, picture, isSamePicture } = useView();
+        const { viewPort, gl, drag, picture, isSamePicture, isClose } = useView();
         const square = picture();
         for (let i = 0; i < 100; i++) {
             player.step(1);
@@ -88,6 +88,8 @@ export async function checkDonut(browser: Browser, report: Report, world: Record
         labels.push(button.textContent);
         const front = picture();
         const isDrawn = gl.getError() == 0 && !isSamePicture(front, square);
+        // the edge of the square is on both sides, -1 is the same as 1
+        const isEdgeInFront = viewPort.focus.every(x => isClose(Math.abs(x), 1));
         const { tilt } = viewPort;
         drag(0, 20);
         const isTilted = viewPort.tilt > tilt && viewPort.center.every(x => x == 0);
@@ -106,9 +108,10 @@ export async function checkDonut(browser: Browser, report: Report, world: Record
         click("btnResetView");
         click("btnResetWorld");
         player.step(300);
-        return { isLabeled: labels.join() == "🍩,⬛,🍩", isDrawn, isTilted, isTurned, isRolled, isSame, isBack: isSamePicture(picture(), square) };
+        return { isLabeled: labels.join() == "🍩,⬛,🍩", isDrawn, isEdgeInFront, isTilted, isTurned, isRolled, isSame, isBack: isSamePicture(picture(), square) };
     });
     report(seen.isDrawn, "the donut is drawn");
+    report(seen.isEdgeInFront, "what is opposite of the big bang faces us");
     report(seen.isLabeled, "the button shows where it leads to");
     report(seen.isTilted && seen.isTurned, "it can be turned and tilted");
     report(seen.isRolled, "and its skin rolled with the right button");
