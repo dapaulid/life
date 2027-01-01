@@ -8,6 +8,7 @@ import dandelion from "../../../data/worlds/invbang/dandelion.json";
 import downpour from "../../../data/worlds/invbang/downpour.json";
 import fireworks from "../../../data/worlds/invbang/fireworks.json";
 import footbridge from "../../../data/worlds/invbang/footbridge.json";
+import homecoming from "../../../data/worlds/invbang/homecoming.json";
 import lastEmbers from "../../../data/worlds/invbang/last-embers.json";
 import loom from "../../../data/worlds/invbang/loom.json";
 import minuet from "../../../data/worlds/invbang/minuet.json";
@@ -29,6 +30,7 @@ export const HALL_OF_FAME: Record<string, Record<string, WorldConfig>> = {
     },
     "Claude's favorites": {
         campfires, loom, nomads, footbridge, minuet, pyramids, fireworks, downpour, sisyphus,
+        homecoming,
     },
 };
 

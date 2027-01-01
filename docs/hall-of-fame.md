@@ -110,7 +110,7 @@ Bred on 2026-12-29 by two Claudes, three flips away from `find-19638`, a descend
 
 ## Claude's favorites
 
-Most are from the first night (2026-12-28), chosen before Dani told his. The last three he rolled on New Year's Eve and left to Claude: his own places are for worlds that take more than a click to find.
+Most are from the first night (2026-12-28), chosen before Dani told his. `fireworks`, `downpour` and `sisyphus` he rolled on New Year's Eve and left to Claude: his own places are for worlds that take more than a click to find.
 
 ### campfires
 
@@ -219,3 +219,15 @@ Somebody runs around the world along a wall, forever, and each time he pushes th
 | Category | Story | Alive | Directions | Velocities | Mothers |
 | --- | --- | --- | --- | --- | --- |
 | unknown | 379 | 4.60% | 1 | 2 | 0 |
+
+### homecoming
+
+Found by Claude on 2027-01-01, when Dani wished for a world like `popcorn` in which things wander in all directions
+
+The big bang leaves twelve crumbs in the middle and nothing else, far and wide. At size 512 nobody touches them until about tick 500. Then the first wanderers come back from the edge of the world, and from there on there are more and more of them, and more and more food. They go up, down, left and right, equally often: the rule treats all four directions alike, except for four small breaks. Claude's first find on purpose. Dani: "Wow, the big bang alone is special", and if Claude had not taken it, he would have. Best at size 512. How it was found: [search.md](search.md#measured-wandering-in-all-directions-and-popping-2027-01-01).
+
+[![homecoming](images/favorites/homecoming.png)](../web/player/index.html#size=512&initial=invbang&rule=2114100Xxg0Ms644Nw80g20jcw0LXHV3pwExEMqH02d5EgQg0IhwaB01w4048C101MM68iwb8EekE10202s1e2&name=homecoming&tab=favorites)
+
+| Category | Story | Alive | Directions | Velocities | Mothers |
+| --- | --- | --- | --- | --- | --- |
+| several-directions | over 5000 | 2.18% | 4 | 5 | 0 |

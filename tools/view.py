@@ -47,6 +47,9 @@ MAGNIFIER_TICKS = 4
 PORTRAIT_TICKS = 400
 AREA_SIZE = 24  # cells, width and height unless given
 MAX_FILE_NAME_LENGTH = 40  # rule strings would make very long names
+NO_SERVER = (
+    "(from disk; while pls serve runs, the links lead there, with the button to show something)"
+)
 OUTDATED_SCENE = (
     "WARNING: this is not what the scene showed when it was saved, the checksum differs. "
     "The simulation or the labels have changed since; git log on the scene file leads to "
@@ -152,11 +155,14 @@ def main(arguments: Sequence[str] | None = None, folders: Folders | None = None)
         )
 
     print()
+    page = player.served_page()
     if image:
         print(f"Image   {image}")
     if first_tick:
-        print(f"Moment  {player.link(stored, first_tick, area)}")
-    print(f"Player  {player.link(stored)}")
+        print(f"Moment  {player.link(stored, first_tick, area, page)}")
+    print(f"Player  {player.link(stored, page=page)}")
+    if not page:
+        print(NO_SERVER)
     if image:
         _open_in_vscode(image)
     return 1 if is_outdated else 0

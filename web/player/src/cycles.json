@@ -15,5 +15,6 @@
     "pyramids": { "16": { "start": 25, "period": 48 }, "32": { "start": 38, "period": 96 }, "64": { "start": 53, "period": 192 }, "128": { "start": 119, "period": 1152 }, "256": { "start": 206, "period": 11520 } },
     "fireworks": { "16": { "start": 219, "period": 1 }, "32": { "start": 168, "period": 224 }, "64": { "start": 459, "period": 448 }, "128": { "start": 1054, "period": 896 }, "256": { "start": 3356, "period": 3584 }, "512": { "start": 8115, "period": 7168 }, "1024": { "start": 13395, "period": 2048 } },
     "downpour": { "16": { "start": 26, "period": 16 }, "32": { "start": 37, "period": 32 }, "64": { "start": 71, "period": 192 }, "128": { "start": 153, "period": 384 }, "256": { "start": 1069, "period": 768 }, "512": { "start": 2275, "period": 1536 }, "1024": { "start": 5449, "period": 3072 } },
-    "sisyphus": { "16": { "start": 53, "period": 1 }, "32": { "start": 43, "period": 544 }, "64": { "start": 91, "period": 2112 }, "128": { "start": 187, "period": 8320 }, "256": { "start": 379, "period": 33024 }, "512": { "start": 763, "period": 131584 } }
+    "sisyphus": { "16": { "start": 53, "period": 1 }, "32": { "start": 43, "period": 544 }, "64": { "start": 91, "period": 2112 }, "128": { "start": 187, "period": 8320 }, "256": { "start": 379, "period": 33024 }, "512": { "start": 763, "period": 131584 } },
+    "homecoming": { "16": { "start": 45, "period": 1 }, "32": { "start": 362, "period": 32 }, "64": { "start": 1008, "period": 1 }, "128": { "start": 5668, "period": 1 } }
 }

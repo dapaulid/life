@@ -28,9 +28,9 @@ from urllib.parse import urlsplit
 
 from bigbang import logbook
 from bigbang.logbook import Event, Logbook
+from bigbang.player import SERVER_PORT
 
 PLAYER = Path(__file__).parents[1] / "web" / "player"
-PORT = 8100  # always the same, so that the address on the phone stays valid
 MEASURE_SECONDS = 5
 UNNAMED = "unnamed"
 MAX_REPORT_BYTES = 1_000_000
@@ -51,7 +51,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--port", type=int, default=PORT, help="0 for any free one")
+    parser.add_argument("--port", type=int, default=SERVER_PORT, help="0 for any free one")
     parser.add_argument("--logs", type=Path, default=logbook.FOLDER, help="folder for the logs")
     options = parser.parse_args(arguments)
     if isinstance(sys.stdout, io.TextIOWrapper):

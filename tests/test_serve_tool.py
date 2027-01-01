@@ -5,13 +5,14 @@ import threading
 import time
 from collections.abc import Iterator
 from http.client import HTTPConnection, HTTPResponse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
 import serve
 from serve import PLAYER, PNG_SIGNATURE, PlayerServer, parse_report
 
-from bigbang import logbook
+from bigbang import logbook, player
 from bigbang.logbook import Logbook
 
 JSON = "application/json"
@@ -46,6 +47,21 @@ def test_offers_the_player_always_fresh(server: PlayerServer) -> None:
     assert response.headers["Cache-Control"] == "no-store"
     assert b'id="canvas"' in response.read()
     assert get(server, "/phone/main.css").status == 200
+
+
+def test_links_find_the_server(server: PlayerServer) -> None:
+    page = player.served_page(server.server_port)
+    assert page == f"http://localhost:{server.server_port}/pc/"
+
+
+def test_links_do_not_take_another_server_for_ours() -> None:
+    with ThreadingHTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler) as other:
+        thread = threading.Thread(target=other.serve_forever, args=[0.01])
+        thread.start()
+        assert player.served_page(other.server_port) is None
+        other.shutdown()
+        thread.join()
+    assert player.served_page(other.server_port) is None  # now nobody is there
 
 
 def test_only_our_server_switches_the_log_on(server: PlayerServer) -> None:

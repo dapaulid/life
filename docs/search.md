@@ -754,10 +754,43 @@ Best to look at, for Claude, from still pictures: `find-07205`, `find-02940`, `f
 | 1 | 9 or 11 cells | 61 cells in an area of 35 x 229: it goes on |
 | 4, 5 | the faller and the crumb, untouched | the same |
 
-So what counted for Dani was not the number of directions but that things meet and something comes of it: one direction of fallers is enough. That can be tested for every world with food: put each of its movers in front of a crumb.
+So what counted for Dani was that things meet and something comes of it. His hope, though: something like `popcorn` without a main direction (see the next section). That can be tested for every world with food: put each of its movers in front of a crumb.
 
 A cloud counts as moving up, too, if it only grows upwards: the directions are an estimate.
 
 **Building the food in:** setting the 9 entries while rolling gives room in 209 of 745 rules, instead of 58 of 1,018. But only one of the 209 had food everywhere and movement at tick 1500. So it makes still worlds more likely, not livelier ones; the test for movement is still needed.
 
 Scripts in `scratchpad/`, not in Git: `food.py`, `food2.py`. Nothing built yet.
+
+### Measured: wandering in all directions, and popping (2027-01-01)
+
+Dani's hope: a world like `popcorn`, in which no direction dominates, so that things wander everywhere and meet. He also saw small things in `popcorn` that go left and right. He is right: of 296 sightings of movers in 37 moments, one went left and one right, all others down.
+
+**In the finds:** all 552 worlds with food and without bands, at 6 moments up to tick 3000. Counted: small things that move when they are alone, by direction; and the popcorn test, the six most common movers against a crumb (it "pops" if at least 25 cells are there later).
+
+| | Worlds |
+|---|---|
+| something moves | 489 |
+| something pops | 246 |
+| no direction has more than 60 % | 17 |
+| both | 16 |
+| four directions or more | 0 |
+
+`dandelion`, Dani's "Wow!" of the first night, came out fourth, and four of its children are among the first seven. The measure knew nothing of his opinion. The best: `find-10389`, 4 flips from `dandelion`: 59 up, 38 right, 25 left. Looked at only in still pictures, not judged by Dani.
+
+**Forcing it:** if a rule treats the four quarter turns alike, whatever falls down can also go left, right and up. 140 free choices instead of 512, food built in, and a few entries flipped so that the world does not become a kaleidoscope.
+
+| Flipped entries | Rolled | Room | Something moves | Four directions | Pops |
+|---|---|---|---|---|---|
+| 4 | 1,269 | 242 | 3 | 1 | 0 |
+| 12 | 1,137 | 248 | 2 | 0 | 0 |
+
+The one with four directions: 40 right, 37 left, 48 up, 38 down. Not repeated up to tick 12,000 at size 256:
+
+```
+2114100Xxg0Ms644Nw80g20jcw0LXHV3pwExEMqH02d5EgQg0IhwaB01w4048C101MM68iwb8EekE10202s1e2
+```
+
+Now [homecoming](hall-of-fame.md#homecoming) in the hall of fame. Dani: the big bang leaves food only in the middle, the world stays empty until things fly back there, and then they multiply, and the food, too. Measured at size 512: 12 resting cells in the middle, untouched until about tick 500.
+
+So it is possible, but rare: most of these worlds only rest. One hit is no statistics. Scripts in `scratchpad/`: `movers.py`, `movers_all.py`, `turned.py`.

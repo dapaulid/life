@@ -8,13 +8,19 @@ import pytest
 import view
 from view import Folders
 
-from bigbang import scenes
+from bigbang import player, scenes
 
 
 @pytest.fixture(autouse=True)
 def outside_of_vscode(monkeypatch: pytest.MonkeyPatch) -> None:
     """Otherwise the tests would open tabs when started in the terminal of VS Code."""
     monkeypatch.delenv("TERM_PROGRAM", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def without_server(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Dani may be running pls serve during the tests."""
+    monkeypatch.setattr(player, "served_page", lambda: None)
 
 
 def test_without_arguments_lists_the_worlds(capsys: pytest.CaptureFixture[str]) -> None:
@@ -27,7 +33,18 @@ def test_only_a_name_gives_the_link_into_the_player(capsys: pytest.CaptureFixtur
     assert view.main(["creatures"]) == 0
     output = capsys.readouterr().out
     assert "Player  file:" in output
+    assert "pls serve" in output
     assert "Image" not in output
+
+
+def test_links_lead_to_a_running_server(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(player, "served_page", lambda: "http://localhost:8100/pc/")
+    assert view.main(["creatures"]) == 0
+    output = capsys.readouterr().out
+    assert "Player  http://localhost:8100/pc/?size=256&" in output
+    assert "file:" not in output
 
 
 def test_magnifier_at_a_spot(capsys: pytest.CaptureFixture[str]) -> None:
@@ -54,7 +71,7 @@ def test_trail_writes_an_image(tmp_path: Path, capsys: pytest.CaptureFixture[str
         "worlds-invbang-creatures-trail-5-3-32-at-3--4-24-24.png",
         "worlds-invbang-creatures-trail-5-3-32.png",
     ]
-    image, moment, whole = capsys.readouterr().out.splitlines()[-3:]
+    image, moment, whole = capsys.readouterr().out.splitlines()[-4:-1]
     assert image.startswith("Image   ")
     assert moment.startswith("Moment  file:///")
     assert moment.endswith("&tick=5&x=3&y=-4&width=24&height=24")
