@@ -794,3 +794,33 @@ The one with four directions: 40 right, 37 left, 48 up, 38 down. Not repeated up
 Now [homecoming](hall-of-fame.md#homecoming) in the hall of fame. Dani: the big bang leaves food only in the middle, the world stays empty until things fly back there, and then they multiply, and the food, too. Measured at size 512: 12 resting cells in the middle, untouched until about tick 500.
 
 So it is possible, but rare: most of these worlds only rest. One hit is no statistics. Scripts in `scratchpad/`: `movers.py`, `movers_all.py`, `turned.py`.
+
+### Bred: children of `homecoming` that also pop (2027-01-01)
+
+`homecoming` wanders in all directions, but nothing comes of a wanderer that meets a crumb. So we bred it for both: 9 minutes, 4 processes, 1,446 children. A throwaway script, `pls breed` is unchanged.
+
+* **Changes:** mostly whole groups of entries that belong together by quarter turns, which keeps the four directions alike; sometimes single entries; sometimes groups taken from `popcorn`.
+* **Score:** how evenly the movers go in all directions, times how often a cloud comes of a meeting.
+
+**The first score was cheated.** It asked for at least 25 cells after the meeting. After 25 seconds nearly all of the best had exactly 32: a few things flying apart, no cloud. Now there have to be at least 20 cells 90 ticks after the meeting, and at least 10 different numbers of cells in the last 40 ticks. Things that fly or blink give few different numbers, a cloud many. Lesson: try a score for half a minute and look at what wins, before a long run.
+
+| World | Meetings with a cloud | Largest cloud, cells | Movers up, right, down, left |
+|---|---|---|---|
+| `popcorn` | 6 of 19 | 55 | nearly all down |
+| `dandelion` | 1 of 28 | 48 | no down |
+| `homecoming` | 0 of 32 | | 49, 30, 44, 37 |
+| `home-1416` | 6 of 30 | 505 | 18, 23, 22, 28 |
+| `home-1355` | 6 of 29 | 451 | 19, 22, 13, 14 |
+| `home-1406` | 5 of 30 | 290 | 23, 17, 19, 17 |
+| `home-1389` | 4 of 28 | 338 | 19, 23, 19, 25 |
+
+The first child with a cloud was number 599. In the end 161 of the 523 that got as far as the test had one, and all 161 move in four directions. At size 512 all four are still lively at tick 6,000: from 700 to 6,000 the moving cells went from 3,657 to 2,377 in `home-1355`, and did not get fewer in the others. The food stays about the same, while in `popcorn` it grows until all is still. From still pictures, `home-1355` is the calmest and easiest to follow, `home-1416` the wildest. Not judged by Dani yet. All four are close relatives.
+
+```
+home-1355  211kb20b109Q8CigNa302083E00brb8n915wE02D5o4585O3w84x643020k08wh4h2Uj280r7w41I040qg4443
+home-1416  211kb20b909QECqgNa302083E0wbrb8nF15wE02D5o458BO3w8Ax643028k88wh4h2Ur280r7w41I040qg4443
+home-1406  211Qb20b109Q8COgNa202083E00brban915yE02D5o4585O3w86x643220Q08wp4N2Uj280r6y41I048qh4443
+home-1389  231k920b109Q8CigPa302083E00bra8m914wE02S5o4585O3w84w643020k08wh4j2Uj280q7M41I040qg4443
+```
+
+Scripts in `scratchpad/`: `homecoming_breed.py`, `pop.py`.
