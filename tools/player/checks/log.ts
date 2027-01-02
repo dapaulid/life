@@ -59,14 +59,25 @@ export async function checkLog(browser: Browser, report: Report, world: Recorded
             setTimeout(() => { throw Error("on purpose"); });
         });
         await waitForLine("error");
+        // never the real clipboard, somebody may be working on this computer
+        await inPage(browser, () => {
+            const copied: string[] = [];
+            const writeText = (text: string) =>
+                copied.push(text) == 1 ? Promise.resolve() : Promise.reject(Error("not allowed"));
+            Object.defineProperty(navigator, "clipboard", { value: { writeText } });
+            Object.assign(window, { copied });
+        });
         // paused, because while it runs, the thing may die at any time
         const still = await inPage(browser, showSomething);
         const look = await waitForLine("look");
+        const readNote = () => document.querySelector<HTMLOutputElement>("#look output")!.value;
+        const firstNote = await inPage(browser, readNote);
         await inPage(browser, ({ click }: PageTools) => click("btnPause"));
         await waitForLine("run");
         const running = await inPage(browser, showSomething);
         await waitFor(() => readLog().filter(({ what }) => what == "look").length == 2);
-        const note = await inPage(browser, () => document.querySelector<HTMLOutputElement>("#look output")!.value);
+        const note = await inPage(browser, readNote);
+        const copied = await inPage(browser, () => (window as any).copied as string[]);
         await inPage(browser, ({ click }: PageTools) => click("btnResetEverything"));
         await waitFor(() => readLog().filter(({ what }) => what == "start").length == 2);
 
@@ -89,10 +100,12 @@ export async function checkLog(browser: Browser, report: Report, world: Recorded
         // width and height stand at a fixed place
         const pngSize = [png.readUInt32BE(16), png.readUInt32BE(20)];
         const secondLook = lines.filter(({ what }) => what == "look")[1];
-        report(running.isPaused && running.tick > still.tick && secondLook.tick == running.tick && note == "Noted: look-2" &&
+        report(running.isPaused && running.tick > still.tick && secondLook.tick == running.tick &&
             look.details.includes("picture=look-1.png") && pngSize.join() == still.size.join() &&
             !png.equals(secondPng), // empty ones would be the same
             "the button to show something pauses and saves a picture");
+        report(copied[0] == "(look: 1)" && firstNote == "Copied: (look: 1)" && note == "Noted: (look: 2)",
+            "it copies what to type into the chat, and says so if it could");
         report(calculate(world, look).includes(checksumOf(look)) && ["name=", "size=256", "start=invbang", "colors=kinds",
             "fade=", 'thing="', "thing_at=", `rule=${world.rule}`].every(text => look.details.includes(text)),
             "its line says everything");

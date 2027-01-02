@@ -292,8 +292,8 @@ function logClick(clientX: number, clientY: number, isOnThing: boolean): void {
 }
 
 // Shows Claude what is to be seen now. Its line in the log says everything, so that
-// nobody has to search in the others.
-async function look(): Promise<string> {
+// nobody has to search in the others. Returns the name of the picture.
+async function look(): Promise<string | null> {
     const rate = lastRate;
     if (!playback.paused) {
         playback.togglePause();
@@ -316,7 +316,7 @@ async function look(): Promise<string> {
     const blob = await picture;
     const file = blob && await sendPicture("look", blob);
     log("look", { picture: file ?? "missing", ...details }, storyTick);
-    return file ? `Noted: ${file.replace(".png", "")}` : "Noted, but without a picture";
+    return file || null;
 }
 
 // the id of the thing closest to this point of the window, null if there is none

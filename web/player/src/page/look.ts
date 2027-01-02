@@ -7,8 +7,8 @@ import { findElement } from "./elements";
 const NOTE_MS = 4000;
 const SPACE_COLOR = "#37306a"; // about as in main.css
 
-// onLook: returns what to tell the user
-export function offerLook(onLook: () => Promise<string>): void {
+// onLook: returns the name of the saved picture, null if there is none
+export function offerLook(onLook: () => Promise<string | null>): void {
     if (!isLogging) {
         return;
     }
@@ -27,12 +27,32 @@ export function offerLook(onLook: () => Promise<string>): void {
     let hiding: ReturnType<typeof setTimeout> | undefined;
     button.addEventListener("click", async () => {
         button.disabled = true;
-        note.value = await onLook();
+        note.value = await describe(await onLook());
         note.hidden = false;
         button.disabled = false;
         clearTimeout(hiding);
         hiding = setTimeout(() => note.hidden = true, NOTE_MS);
     });
+}
+
+// Also copies what the user would otherwise type into the chat.
+async function describe(picture: string | null): Promise<string> {
+    if (!picture) {
+        return "Noted, but without a picture";
+    }
+    const reference = `(look: ${picture.match(/\d+/)})`;
+    return await copy(reference) ? `Copied: ${reference}` : `Noted: ${reference}`;
+}
+
+async function copy(text: string): Promise<boolean> {
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch {
+        // Not allowed, or there is no clipboard at all: browsers only offer it with HTTPS
+        // or on localhost, so not on a phone in the WLAN. The note still tells the number.
+        return false;
+    }
 }
 
 // Space shines through the canvas. Without it, a white donut would be lost.
