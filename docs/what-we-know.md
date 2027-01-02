@@ -1,6 +1,6 @@
 # What we believe today
 
-One page instead of the diary in [search.md](search.md), as of 2027-01-01. When a new measurement changes something here, change this page; the diary keeps how we got there.
+One page instead of the diary in [search.md](search.md), as of 2027-01-02. When a new measurement changes something here, change this page; the diary keeps how we got there.
 
 How sure: **proven** by an argument, **solid** (measured on many worlds or twice independently), **weak** (few worlds, or could be chance), **opinion**.
 
@@ -19,6 +19,7 @@ How sure: **proven** by an argument, **solid** (measured on many worlds or twice
 | If all quarter turns are alike, with a few breaks, a creature that exists goes in all four directions equally often. Such a creature can be built into other rules of this kind, the world around it may suffer | solid, 13 creatures; 500 children of `homecoming` |
 | Life that is rare at first and then spreads: possible, but most such worlds become full | weak, 36 children followed up to tick 8,000 |
 | Nothing crawls between crumbs by itself: things glide, and most die at the first or second crumb. Surviving crumbs can be bred, by changing only entries that are used when things meet crumbs: three times as many fields of crumbs still have movement after 800 ticks (35 instead of 12 %) | solid, 40 new fields; but one family of worlds |
+| Eating and growing is common: 508 of 840 random finds with food have something that gets larger with two or more meals in a row, and then looks different each time. But these worlds mostly move in one direction, and those with many directions eat little | solid for single meetings; in whole worlds checked in 8 of them, where 0 to 8 % of the movers grow within 40 ticks because of a crumb |
 
 ## `smokers`, the liveliest world so far
 

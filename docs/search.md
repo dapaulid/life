@@ -1024,3 +1024,51 @@ chain-1-5684  2114110Nxi0Mo62MNx8F920h8E9FXbT7p0IDyMqL0285EgO809nAeAa7600y0yhg1P
 ```
 
 Scripts in `scratchpad/`, not in Git: `billiard.py` (first measure), `billiard_chain.py`, `lineage.py`, `chain_check.py`.
+
+### Measured: what eats and grows? (2027-01-02)
+
+Until now we knew one creature that eats, the riser in `smokers`. To find others, the billiard has a new question: when a mover meets food, is the food gone, and does a single, **larger** thing go on? What comes out meets food again, so we see how many meals in a row make it larger. Food is a lone cell if it rests, otherwise the most common small resting thing of the world: in `smokers` a blinking pair. Checked first with the riser in `smokers`: 5, 8, 11 cells, as found before with separate code.
+
+5,925 rules: our turned families, and a sample of random finds without bands.
+
+| | With food and movers | One meal | Two or more in a row |
+|---|---|---|---|
+| random finds | 840 | 169 | **508**, up to 10 |
+| children of `homecoming`, `voyagers` and others | 3,360 | 916 | 7, at most 2 |
+
+* **Eating is not rare at all.** More than half of the random finds with food have something that grows meal after meal. We had never asked.
+* **Eating makes variety**, as hoped: after each meal it is another kind, with another shape. In the 20 best of these worlds 5 to 55 kinds live at once (effective number), in `voyagers` relatives about 5.
+* **But nearly all of them go in one direction.** In 16 of the 20 best worlds practically everything goes the same way. The families with many directions eat little. So far it is one or the other.
+
+**Bred for all at once** (food, kinds, directions, growing), 40 minutes, 4,474 children stored, from eight founders. Two parents were the best: `find-14578`, the best child has three directions, 200 crumbs and 15 kinds at size 256 and tick 2,500 (the parent: 84 crumbs, 8 kinds), and `find-10556`, whose children begin quietly. The relatives of `voyagers` hardly improved: they still eat at most twice.
+
+**Does it happen in the whole world, too?** In six moments, for up to 70 movers each: does it grow within 40 ticks, and does it stay the same if we take away one crumb?
+
+| World | Grow only because of a crumb |
+|---|---|
+| `find-01377`, one direction | 35 of 420 |
+| `smokers` | 30 of 414 |
+| `eat-2-3418`, child of `find-14578` | 24 of 391 |
+| `find-14578` | 19 of 420 |
+| `eat-2-5715`, child of `find-14578` | 16 of 403 |
+| `eat-2-4328` | 8 of 420 |
+| `eat-2-5873`, child of `find-10556` | 4 of 252 |
+| `eat-2-2447`, relative of `voyagers` | 0 of 99 |
+
+The children have more food and more kinds than their parent, but do not clearly eat more often.
+
+Scene `caterpillar`, in `eat-2-3418`: a thing eats a row of crumbs one after the other and grows from 9 to 14 cells. Without the row it has 6 to 7.
+
+**A mistake on the way:** the first version of this check took away the wrong cells, because `find_patterns` counts from the middle of the world and the script from the corner. It was noticed because a thing that visibly ate did not show up in the numbers.
+
+**What it is not yet:** the directions are left, right and down, no odd angles. Things do not starve, and whether a large thing divides after eating has not been looked at. Dani has not seen these worlds yet.
+
+```
+eat-2-3418  8P65MGq6HkGGA02wB45A2z310PAwC05g2z0rgioVsx314Ci96hEw1iM30OsIla760U0eo27F8N03ANa0KCoED2
+eat-2-5715  8P65MGq6HkGGA02wB45S2z310PAwC0lk2z0rgioVsx314Ci96hEw1iM7xOsIla760U0eo2798N034Na0aA9ED2
+eat-2-5873  218A4086PFw5001jh4e01UAxwxNM3M908xkR2wIq1kCxAl1e1i5xc4h88W1V.01M2x1k8E05sc8Ewwyg0Xwjg3
+```
+
+Also noted: `find-28338` and `find-21247`, rods and wedges of many sizes that move at odd angles, too, but little food.
+
+Scripts in `scratchpad/`, not in Git: `eaters.py`, `eater_worlds.py`, `eater_breed.py`, `real_meals.py`, `caterpillar.py`.
