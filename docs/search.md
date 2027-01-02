@@ -1061,7 +1061,15 @@ Scene `caterpillar`, in `eat-2-3418`: a thing eats a row of crumbs one after the
 
 **A mistake on the way:** the first version of this check took away the wrong cells, because `find_patterns` counts from the middle of the world and the script from the corner. It was noticed because a thing that visibly ate did not show up in the numbers.
 
-**What it is not yet:** the directions are left, right and down, no odd angles. Things do not starve, and whether a large thing divides after eating has not been looked at. Dani has not seen these worlds yet.
+**What it is not yet:** the directions are left, right and down, no odd angles. Things do not starve, and whether a large thing divides after eating has not been looked at.
+
+**Dani on the three worlds below:** very similar to each other, and more industrial than organic, probably because everything moves at right angles and looks busy; nothing is rare. He would not have noticed the eating by just watching (tried as a square, with "Story" and "Kinds"). The caterpillar he likes, but saw it only after the film had run twice.
+
+**His idea for the next step:** many directions and **rarity**, so that a single interaction stands out when it happens. Agreed with Claude:
+
+* **Rare are the living things**, those that move and interact. Food may lie around in any number: with the colors "Kinds" it is gray and stays in the background.
+* **Variety over time, not at once:** a single creature that eats and becomes another one, rather than many species side by side.
+* **Not everything in one world.** Odd angles, rarity, eating, growing and a lasting balance pull against each other. Different worlds may each show one of them at its best.
 
 ```
 eat-2-3418  8P65MGq6HkGGA02wB45A2z310PAwC05g2z0rgioVsx314Ci96hEw1iM30OsIla760U0eo27F8N03ANa0KCoED2
@@ -1072,3 +1080,29 @@ eat-2-5873  218A4086PFw5001jh4e01UAxwxNM3M908xkR2wIq1kCxAl1e1i5xc4h88W1V.01M2x1k
 Also noted: `find-28338` and `find-21247`, rods and wedges of many sizes that move at odd angles, too, but little food.
 
 Scripts in `scratchpad/`, not in Git: `eaters.py`, `eater_worlds.py`, `eater_breed.py`, `real_meals.py`, `caterpillar.py`.
+
+### Bred: calm worlds with many directions (2027-01-02)
+
+Rewarded at ticks 1,500, 4,000 and 9,000 of a world of size 512: something moves in few places (up to 12 % of the blocks of 16x16 cells), at least 8 movers, many directions, and events: a quiet place becomes loud and quiet again within 400 ticks. Food and eating were not rewarded. 40 minutes, 3,441 children of 150 founders, most of them relatives of `voyagers`. Only 20 of the founders passed at all, 580 worlds with the children.
+
+Blocks in which something moves, the best ones of different families and `voyagers`:
+
+| World | 1,500 | 4,000 | 9,000 | 15,000 | 22,000 | 30,000 |
+|---|---|---|---|---|---|---|
+| voyagers | 6 % | 20 % | 57 % | 91 % | 88 % | 91 % |
+| `calm-2-747` | 4 % | 6 % | 7 % | 19 % | 35 % | 63 % |
+| `calm-2-3326` | 8 % | 7 % | 8 % | 19 % | 33 % | 56 % |
+| `calm-2-1768` | 2 % | 6 % | 12 % | 23 % | 50 % | 64 % |
+| `calm-2-2496` | 6 % | 11 % | 14 % | 17 % | 28 % | 45 % |
+
+* **The calm lasts longer, but not forever.** They reach at tick 15,000 what `voyagers` has at 4,000. Then all seven we followed fill up, too. We only bred up to tick 9,000, and that is what we got.
+* **Why they fill up** (a guess): the colonies, restless clouds, grow a little faster than they die, so the end is only delayed. A lasting balance needs colonies that die out by themselves, while new ones start now and then.
+* They still have 5 to 7 directions, and crumbs everywhere. They hardly eat: one meal at most, like `voyagers`.
+
+```
+calm-2-747   aH0FL8GGEg0ChawlHIIo0Edi2xy2wXwDoUGNwyuHwydEakx89MkyGF9wx3Gg1CiqzGwjssxxoAG4IFrqgwaoo2
+calm-2-3326  aH0FL8yGwg0ChawlzIIW0Edq2Fw2wXwDoMGAMwuHwydEGkx81OkSGF9AB2HM1SrozywjYsxxoCG4.FWigw8oo2
+calm-2-1768  aH0FL8yGwg2ChaxtzcIY0Edq29yywXwLoMGEMwuHUydEGkwc1MsWWFcUEjGMhSkozywjYs1x8CE4QZXugw8oo2
+```
+
+Dani has not seen them yet. Scripts in `scratchpad/`, not in Git: `calm_breed.py`, `calm_look.py`.
